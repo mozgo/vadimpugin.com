@@ -26,6 +26,8 @@
     {
       "id": "the-walled-garden",
       "title": "The Walled Garden",
+      "year": "2026",
+      "medium": "Solo exhibition, Plato, New York",
       "description": "Solo exhibition at Plato, 202 Bowery, New York. Opened June 4, 2026.\n\nWe think of a garden as a refuge, but the Baroque garden worked the other way round: people came to Versailles and Peterhof to be seen. The alley decides where you walk, the axis decides where you look. The garden is a machine for seeing. In advertising technology, a walled garden is the closed data perimeter of the platforms we use every day, built to keep us inside.\n\nIn the gallery an alley of fabric arches guides visitors through the space and leaves rare islands where they can hide from the sculptures' gaze, because here the sculptures watch the people. The alley leads to The Gatekeeper, and Pan with his four nymphs holds the hall. As in Rembrandt, light falls on the figure and the rest stays in shadow: the show makes visible what technology keeps out of the foreground.",
       "featuredImage": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
       "images": [
@@ -39,6 +41,8 @@
     {
       "id": "the-gatekeeper",
       "title": "The Gatekeeper",
+      "year": "2026",
+      "medium": "Glazed stoneware, glass, mirror, cotton",
       "description": "2026. Glazed stoneware, glass, mirror, cotton. 73.7 × 61 × 15.2 cm (29 × 24 × 6 in)\n\nIn a Baroque garden, mascarons stand at its key points, where the axes and alleys end. In The Walled Garden the alley of arches led to this one. Each mascaron is an autonomous agent with a will of its own. Now they live in algorithms, and more and more often they step out into ordinary life.",
       "featuredImage": "/works/the-gatekeeper/00-the-gatekeeper.jpg",
       "images": [
@@ -50,6 +54,8 @@
     {
       "id": "watch-bird",
       "title": "Watch Bird",
+      "year": "2026",
+      "medium": "Glazed stoneware, glass",
       "description": "2026. Glazed stoneware, glass. 73.7 × 39.4 × 15.2 cm (29 × 15.5 × 6 in)\n\nMascarons are faces set into walls, a Baroque tradition: they give a façade its rhythm and look down at passers-by. Watch Bird was made without sketches; the chance forms gathered into a face by themselves. It belongs to the bestiary that populates The Walled Garden.",
       "featuredImage": "/works/watch-bird/00-watch-bird.jpg",
       "images": [
@@ -60,6 +66,8 @@
     {
       "id": "supreme-misleader",
       "title": "Supreme Misleader",
+      "year": "2026",
+      "medium": "Glazed ceramic, glass",
       "description": "2026. Glazed ceramic, glass. 40.6 × 35.6 × 24.1 cm (16 × 14 × 9.5 in)\n\nMirrors and glass inside the mascarons make them static yet interactive: they reflect what happens in the room and follow it. You come to look at the show, and the show looks at you. The space turns slightly paranoid and uncanny, by design.",
       "featuredImage": "/works/supreme-misleader/00-supreme-misleader.jpg",
       "images": [
@@ -70,6 +78,8 @@
     {
       "id": "engagement",
       "title": "Engagement",
+      "year": "2026",
+      "medium": "Glazed ceramic, steel",
       "description": "2026. Glazed ceramic, steel. 61 × 38.1 × 27.9 cm (24 × 15 × 11 in)\n\nThe green square of the garden is named after the metric media live by. Media build an environment that speaks to our reptile brain. Between the two ceramic parts sits a steel hemisphere polished to a mirror: you see yourself in it, included in the sculpture, already inside.",
       "featuredImage": "/works/engagement/00-engagement.jpg",
       "images": [
@@ -81,6 +91,8 @@
     {
       "id": "profiling",
       "title": "Profiling",
+      "year": "2026",
+      "medium": "Glazed ceramic, glass, mirror, steel",
       "description": "2026. Glazed ceramic, glass, mirror, steel. 43.2 × 38.1 × 17.8 cm (17 × 15 × 7 in)\n\nProfiling is how a portrait of you is assembled from data points, stored and fed with ever more data. At the centre of the work a lens looks at you while you look at it.",
       "featuredImage": "/works/profiling/00-profiling.jpg",
       "images": [
@@ -91,6 +103,8 @@
     {
       "id": "baroque-opera",
       "title": "Baroque Opera",
+      "year": "2026",
+      "medium": "Painted polymer, glass, acrylic mirror, glazed ceramic",
       "description": "2026. Three objects: Act 1: Emulation, Act 2: Sublimation, Act 3: Subversion. Each: painted polymer, glass, acrylic mirror, glazed ceramic. 27.9 × 27.9 × 27.9 cm (11 × 11 × 11 in)\n\nEach object holds a scene from a Baroque opera in an openwork frame, with mirrors and lenses hidden inside. Look in and you see yourself reflected, right in the scene. Three acts for three stages of the Baroque tradition.",
       "featuredImage": "/works/baroque-opera/00-act-1-emulation.jpg",
       "images": [
@@ -103,6 +117,8 @@
     {
       "id": "fold",
       "title": "Fold",
+      "year": "2025",
+      "medium": "Glazed 3D-printed ceramic, hand-built stoneware, tin",
       "description": "2025. Glazed 3D-printed ceramic, hand-built stoneware, tin. 33 × 27.9 × 30.5 cm (13 × 11 × 12 in)\n\nFold joins 3D-printed and hand-built ceramics. Leibniz saw matter folded to infinity; the feed on your phone has no last page either. We keep scrolling not because we are looking for something, but because there is no reason to stop.\n\nFolds, thorns and masks make up Cyber Baroque: an excess that steers attention. Interfaces do the same, hidden behind smooth glass.",
       "featuredImage": "/works/fold/00-fold.jpg",
       "images": [
@@ -132,6 +148,8 @@
     {
       "id": "sea-heart-cradle",
       "title": "Sea Heart Cradle",
+      "year": "2025",
+      "medium": "Glazed earthenware, sea urchin test, aluminum, LED matrix, microcontroller",
       "description": "2025. Glazed earthenware, sea urchin test, aluminum, LED matrix, microcontroller. 71 × 60 × 30.5 cm (28 × 24 × 12 in)\n\nIn 2022, living on the Aegean coast, Vadim began collecting what he found on the seabed, and the dives became a daily ritual. A sea urchin skeleton is as fragile as an eggshell, so he started making ceramic cradles for his finds: reliquaries lit from within. This is among his first large-scale ceramic works. It travelled from the shores of Turkey to New York and was shown at Plato Gallery in 2025.",
       "featuredImage": "/works/sea-heart-cradle/00-sea-heart-cradle.jpg",
       "images": [
@@ -143,6 +161,7 @@
     {
       "id": "the-observer",
       "title": "The Observer",
+      "medium": "Ceramics, steel, mirror, glass",
       "description": "Materials: Ceramics, steel, mirror, glass\n11 in х 5 in х 6,5 in\n\nIn The Observer, reflective surfaces and organic ceramic forms converge to create a deeply interactive experience. The mirrored lens at the sculpture’s core turns onlookers into participants, instilling a subtly disconcerting awareness of surveillance. By sparking a moment of self-recognition in one’s own reflection, The Observer compels us to question who is truly being studied—are we the observers, or are we the observed?",
       "featuredImage": "/works/the-observer/00-76d87d_be019204a97246c9b756017e35ee2706.jpg",
       "images": [

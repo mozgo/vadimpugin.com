@@ -9,6 +9,12 @@ import { WorksSection } from "@/components/WorksSection";
 export default function Home() {
   return (
     <>
+      <a
+        href="#works"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:bg-black focus:px-3 focus:py-2 focus:text-white"
+      >
+        Skip to works
+      </a>
       <Header />
       <main>
         <WorksSection />

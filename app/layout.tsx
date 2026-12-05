@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { site } from "@/lib/site";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Inter Tight (SIL Open Font License, see app/fonts/OFL.txt), self-hosted so
+// the build does not depend on fetching Google Fonts.
+const interTight = localFont({
+  src: "./fonts/InterTight-latin-wght.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-inter-tight",
+  fallback: ["Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -26,14 +26,18 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${cormorant.variable} h-full scroll-smooth`}>
-      <body className="min-h-full bg-[#f7f5f0] font-sans text-black antialiased">
+    <html lang="en" className={`${interTight.variable} h-full scroll-smooth`}>
+      <body className="min-h-full bg-white font-sans text-black antialiased">
         {children}
       </body>
     </html>

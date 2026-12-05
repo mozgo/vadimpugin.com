@@ -7,43 +7,61 @@ type FeaturedEventProps = {
 
 export function FeaturedEvent({ onExplore }: FeaturedEventProps) {
   const { featuredEvent } = site;
+  // "First solo exhibition · Plato, New York · June 2026": the first part is
+  // the kind of show, the rest is the venue and dates line.
+  const [kind, ...details] = featuredEvent.subtitle.split(" · ");
 
   return (
-    <article className="overflow-hidden rounded-sm border border-black/10 bg-white shadow-[0_20px_60px_-40px_rgba(0,0,0,0.45)]">
-      <div className="grid md:grid-cols-[1.1fr_0.9fr]">
-        {featuredEvent.image && (
-          <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[320px]">
-            <Image
-              src={featuredEvent.image}
-              alt={featuredEvent.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 55vw"
-              priority
-            />
-          </div>
-        )}
-        <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
-          <p className="text-xs uppercase tracking-[0.22em] text-black/45">
-            {featuredEvent.subtitle}
-          </p>
-          <h2 className="font-serif text-3xl leading-tight md:text-4xl">
+    <section
+      aria-labelledby="featured-title"
+      className="mx-auto max-w-[1440px] px-4 pb-20 pt-4 sm:px-6 md:pb-32 md:pt-6 lg:px-10"
+    >
+      {featuredEvent.image && (
+        <div className="relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-[4/3] lg:aspect-[16/9]">
+          <Image
+            src={featuredEvent.image}
+            alt={`${featuredEvent.title}, installation view`}
+            fill
+            className="object-cover"
+            sizes="(max-width: 1440px) 100vw, 1440px"
+            loading="eager"
+            fetchPriority="high"
+          />
+        </div>
+      )}
+
+      <div className="mt-5 grid gap-y-5 md:mt-6 md:grid-cols-12 md:gap-x-6">
+        <div className="md:col-span-7 lg:col-span-8">
+          <p className="label mb-3 text-muted">{kind}</p>
+          <h2
+            id="featured-title"
+            className="text-[clamp(2.75rem,8vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.035em]"
+          >
             {featuredEvent.title}
           </h2>
-          <p className="text-base leading-relaxed text-black/70">
+        </div>
+        <div className="flex flex-col gap-4 md:col-span-5 md:pt-7 lg:col-span-4">
+          {details.length > 0 && (
+            <p className="text-lg font-medium leading-snug md:text-xl">
+              {details.join(", ")}
+            </p>
+          )}
+          <p className="max-w-[46ch] text-base leading-relaxed text-black/75">
             {featuredEvent.description}
           </p>
           {onExplore && (
-            <button
-              type="button"
-              onClick={onExplore}
-              className="mt-2 w-fit border-b border-black pb-1 text-sm uppercase tracking-[0.16em] transition-opacity hover:opacity-60"
-            >
-              View work
-            </button>
+            <p>
+              <button
+                type="button"
+                onClick={onExplore}
+                className="text-link text-base font-medium"
+              >
+                View the exhibition
+              </button>
+            </p>
           )}
         </div>
       </div>
-    </article>
+    </section>
   );
 }

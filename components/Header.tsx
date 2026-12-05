@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("works");
+  const [activeSection, setActiveSection] = useState<string | null>(null);
 
   useEffect(() => {
     const sections = navItems.map((item) => document.getElementById(item.id));
@@ -28,60 +28,75 @@ export function Header() {
     return () => observer.disconnect();
   }, []);
 
-  const scrollTo = (id: string) => {
-    setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 768px)").matches) setMenuOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/10 bg-[#f7f5f0]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
-        <button
-          type="button"
-          onClick={() => scrollTo("works")}
-          className="text-left font-serif text-lg tracking-wide transition-opacity hover:opacity-70 md:text-xl"
+    <header className="sticky top-0 z-50 border-b border-hairline bg-white">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 md:h-16 lg:px-10">
+        <a
+          href="#top"
+          onClick={() => setMenuOpen(false)}
+          className="text-[1.0625rem] font-semibold tracking-[-0.01em] md:text-lg"
         >
           {site.artist.name}
-        </button>
+        </a>
 
-        <nav className="hidden items-center gap-8 md:flex">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => scrollTo(item.id)}
-              className={`text-sm uppercase tracking-[0.18em] transition-colors ${
-                activeSection === item.id
-                  ? "text-black"
-                  : "text-black/45 hover:text-black/75"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-7 lg:gap-9">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`text-[0.9375rem] font-medium decoration-1 underline-offset-[0.35em] hover:underline ${
+                      isActive ? "underline" : ""
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
         <button
           type="button"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
           onClick={() => setMenuOpen((open) => !open)}
-          className="flex h-10 w-10 items-center justify-center md:hidden"
+          className="-mr-2 flex h-11 items-center gap-2.5 px-2 text-[0.9375rem] font-medium md:hidden"
         >
-          <span className="relative block h-3.5 w-5">
+          <span aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>
+          <span aria-hidden="true" className="relative block h-2.5 w-4">
             <span
-              className={`absolute left-0 h-px w-full bg-black transition-transform ${
-                menuOpen ? "top-1.5 rotate-45" : "top-0"
+              className={`absolute left-0 h-px w-full bg-black transition-transform duration-200 ${
+                menuOpen ? "top-1 rotate-45" : "top-0"
               }`}
             />
             <span
-              className={`absolute left-0 top-1.5 h-px w-full bg-black transition-opacity ${
-                menuOpen ? "opacity-0" : "opacity-100"
-              }`}
-            />
-            <span
-              className={`absolute left-0 h-px w-full bg-black transition-transform ${
-                menuOpen ? "top-1.5 -rotate-45" : "top-3"
+              className={`absolute left-0 h-px w-full bg-black transition-transform duration-200 ${
+                menuOpen ? "top-1 -rotate-45" : "top-2"
               }`}
             />
           </span>
@@ -89,22 +104,45 @@ export function Header() {
       </div>
 
       {menuOpen && (
-        <nav className="border-t border-black/10 px-5 py-4 md:hidden">
-          <ul className="flex flex-col gap-4">
+        <nav
+          id="mobile-menu"
+          aria-label="Main"
+          className="h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-hairline bg-white px-4 sm:px-6 md:hidden"
+        >
+          <ul>
             {navItems.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => scrollTo(item.id)}
-                  className={`w-full text-left text-sm uppercase tracking-[0.18em] ${
-                    activeSection === item.id ? "text-black" : "text-black/50"
-                  }`}
+              <li key={item.id} className="border-b border-hairline">
+                <a
+                  href={`#${item.id}`}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={activeSection === item.id ? "true" : undefined}
+                  className="flex items-center justify-between py-4 text-[1.75rem] font-medium leading-tight tracking-[-0.02em]"
                 >
                   {item.label}
-                </button>
+                  {activeSection === item.id && (
+                    <span aria-hidden="true" className="h-2 w-2 bg-black" />
+                  )}
+                </a>
               </li>
             ))}
           </ul>
+          <div className="space-y-1 py-6 text-[0.9375rem] text-muted">
+            <p>
+              <a href={`mailto:${site.contacts.email}`} className="text-link">
+                {site.contacts.email}
+              </a>
+            </p>
+            <p>
+              <a
+                href={site.contacts.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link"
+              >
+                Instagram
+              </a>
+            </p>
+          </div>
         </nav>
       )}
     </header>

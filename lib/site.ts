@@ -3,6 +3,10 @@ import siteData from "@/data/site.json";
 export type Work = {
   id: string;
   title: string;
+  /** Year shown in the caption under the image. */
+  year?: string;
+  /** Medium (materials) shown in the caption under the image. */
+  medium?: string;
   description: string;
   featuredImage: string | null;
   images: string[];

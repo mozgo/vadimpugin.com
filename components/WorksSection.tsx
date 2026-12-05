@@ -5,6 +5,26 @@ import { site, type Work } from "@/lib/site";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+function captionLine(work: Work) {
+  return [work.year, work.medium].filter(Boolean).join(", ");
+}
+
+/**
+ * Splits a description into the label line (year, materials, dimensions),
+ * when the first paragraph is one, and the text that follows.
+ */
+function splitDescription(work: Work) {
+  const paragraphs = work.description
+    .split(/\n\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+  const hasCaption = Boolean(work.year || work.medium);
+  if (hasCaption && paragraphs.length > 1 && paragraphs[0].length <= 220) {
+    return { details: paragraphs[0], paragraphs: paragraphs.slice(1) };
+  }
+  return { details: null, paragraphs };
+}
+
 function WorkDetail({
   work,
   onClose,
@@ -15,7 +35,7 @@ function WorkDetail({
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [work.id]);
 
   useEffect(() => {
@@ -26,38 +46,61 @@ function WorkDetail({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const paragraphs = work.description.split(/\n\n+/).filter(Boolean);
+  const { details, paragraphs } = splitDescription(work);
+  const caption = captionLine(work);
 
   return (
     <div
       ref={panelRef}
-      className="work-panel-enter col-span-full overflow-hidden rounded-sm border border-black/10 bg-white"
+      role="region"
+      aria-labelledby={`work-${work.id}-title`}
+      className="work-panel-enter col-span-full scroll-mt-20 border-y border-black py-6 md:scroll-mt-24 md:py-8"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-black/10 px-5 py-4 md:px-6">
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-black/45">
-            Work
-          </p>
-          <h3 className="font-serif text-2xl md:text-3xl">{work.title}</h3>
+      <div className="mb-8 flex items-start justify-between gap-6 md:mb-10">
+        <div className="min-w-0">
+          <h3
+            id={`work-${work.id}-title`}
+            className="text-[2rem] font-medium leading-none tracking-[-0.025em] md:text-[3.25rem]"
+          >
+            {work.title}
+          </h3>
+          {caption && !details && (
+            <p className="mt-3 text-[0.9375rem] text-muted">{caption}</p>
+          )}
         </div>
         <button
           type="button"
           aria-label="Close work details"
           onClick={onClose}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/15 text-xl leading-none transition-colors hover:bg-black hover:text-white"
+          className="-mr-2 flex h-11 shrink-0 items-center gap-2 px-2 text-[0.9375rem] font-medium hover:underline hover:underline-offset-4"
         >
-          ×
+          <span aria-hidden="true">Close</span>
+          <span aria-hidden="true" className="relative block h-3 w-3">
+            <span className="absolute left-0 top-1/2 h-px w-full rotate-45 bg-black" />
+            <span className="absolute left-0 top-1/2 h-px w-full -rotate-45 bg-black" />
+          </span>
         </button>
       </div>
 
-      <div className="grid gap-8 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:p-8">
-        <div className="space-y-4 text-base leading-relaxed text-black/75">
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-          ))}
+      <div className="grid gap-10 md:grid-cols-12 md:gap-x-6">
+        <div className="md:col-span-5 lg:col-span-4">
+          <div className="md:sticky md:top-24">
+            {details && (
+              <p className="mb-6 whitespace-pre-line border-b border-hairline pb-6 text-[0.9375rem] leading-relaxed tabular-nums text-muted">
+                {details}
+              </p>
+            )}
+            <div className="space-y-4 text-base leading-relaxed text-black/80">
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph.slice(0, 40)} className="whitespace-pre-line">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 md:col-span-7 md:space-y-6 lg:col-span-8">
           {work.images.map((image, index) => (
             <Image
               key={image}
@@ -65,9 +108,9 @@ function WorkDetail({
               alt={`${work.title}, image ${index + 1}`}
               width={1600}
               height={2000}
-              className="rounded-sm bg-[#ece7df]"
+              className="bg-surface"
               style={{ width: "100%", height: "auto" }}
-              sizes="(max-width: 768px) 100vw, 45vw"
+              sizes="(max-width: 768px) 100vw, 60vw"
             />
           ))}
 
@@ -77,7 +120,7 @@ function WorkDetail({
               controls
               playsInline
               preload="metadata"
-              className="w-full rounded-sm bg-black"
+              className="w-full bg-black"
             >
               <source src={video} type="video/mp4" />
             </video>
@@ -98,28 +141,38 @@ function WorkCard({
   onSelect: () => void;
 }) {
   if (!work.featuredImage) return null;
+  const caption = captionLine(work);
 
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-expanded={isActive}
-      className="group text-left transition-opacity hover:opacity-80"
+      className="group block w-full min-w-0 text-left"
     >
-      <div
-        className={`relative mb-3 aspect-[4/5] overflow-hidden rounded-sm bg-[#ece7df] ${
-          isActive ? "ring-2 ring-black/80 ring-offset-2 ring-offset-[#f7f5f0]" : ""
-        }`}
-      >
+      <span className="relative mb-3 block aspect-[4/5] overflow-hidden bg-surface">
         <Image
           src={work.featuredImage}
-          alt={work.title}
+          alt=""
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+          className={`object-cover transition-opacity duration-300 group-hover:opacity-90 ${
+            isActive ? "opacity-90" : ""
+          }`}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
-      </div>
-      <h3 className="font-serif text-lg leading-snug md:text-xl">{work.title}</h3>
+      </span>
+      <span
+        className={`block text-[1.0625rem] font-medium leading-snug decoration-1 underline-offset-[0.2em] group-hover:underline ${
+          isActive ? "underline" : ""
+        }`}
+      >
+        {work.title}
+      </span>
+      {caption && (
+        <span className="mt-0.5 line-clamp-2 text-[0.875rem] leading-snug text-muted">
+          {caption}
+        </span>
+      )}
     </button>
   );
 }
@@ -131,63 +184,56 @@ export function WorksSection() {
     setExpandedId((current) => (current === id ? null : id));
   }, []);
 
+  const closeWork = useCallback(() => setExpandedId(null), []);
+
   const openFeaturedWork = useCallback(() => {
     setExpandedId(site.featuredEvent.workId);
-    requestAnimationFrame(() => {
-      document.getElementById("works-grid")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    });
   }, []);
 
   return (
-    <section id="works" className="scroll-mt-24">
-      <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
-        <div className="mb-12 max-w-3xl">
-          <p className="mb-3 text-xs uppercase tracking-[0.22em] text-black/45">
-            Portfolio
-          </p>
-          <h1 className="mb-5 font-serif text-4xl leading-tight md:text-5xl">
-            {site.artist.tagline}
-          </h1>
-          <p className="text-lg leading-relaxed text-black/70">
-            {site.artist.intro}
-          </p>
-        </div>
+    <>
+      <FeaturedEvent onExplore={openFeaturedWork} />
 
-        <div className="mb-14">
-          <FeaturedEvent onExplore={openFeaturedWork} />
-        </div>
-
-        <div
-          id="works-grid"
-          className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {site.works.map((work) => {
-            const expandedWork =
-              expandedId === work.id
-                ? site.works.find((item) => item.id === expandedId)
-                : null;
-
-            return (
-              <div key={work.id} className="contents">
-                <WorkCard
-                  work={work}
-                  isActive={expandedId === work.id}
-                  onSelect={() => openWork(work.id)}
-                />
-                {expandedWork && (
-                  <WorkDetail
-                    work={expandedWork}
-                    onClose={() => setExpandedId(null)}
-                  />
-                )}
+      <section id="works" aria-labelledby="works-title" className="scroll-mt-16">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <div className="border-t border-black pb-20 pt-5 md:pb-32">
+            <div className="mb-10 grid gap-y-5 md:mb-14 md:grid-cols-12 md:gap-x-6">
+              <h2
+                id="works-title"
+                className="text-[1.75rem] font-medium leading-none tracking-[-0.02em] md:col-span-4 md:text-[2.5rem] lg:col-span-3"
+              >
+                Works
+              </h2>
+              <div className="max-w-3xl md:col-span-8 lg:col-span-9">
+                <h1 className="mb-2 text-xl font-medium leading-snug tracking-[-0.01em] md:text-2xl">
+                  {site.artist.name}, {site.artist.tagline}
+                </h1>
+                <p className="text-lg leading-snug text-muted md:text-2xl md:leading-snug">
+                  {site.artist.intro}
+                </p>
               </div>
-            );
-          })}
+            </div>
+
+            <div
+              id="works-grid"
+              className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3"
+            >
+              {site.works.map((work) => (
+                <div key={work.id} className="contents">
+                  <WorkCard
+                    work={work}
+                    isActive={expandedId === work.id}
+                    onSelect={() => openWork(work.id)}
+                  />
+                  {expandedId === work.id && (
+                    <WorkDetail work={work} onClose={closeWork} />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

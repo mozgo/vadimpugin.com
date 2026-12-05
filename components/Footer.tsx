@@ -3,36 +3,36 @@ import { site, tools } from "@/lib/site";
 export function Footer() {
   const year = new Date().getFullYear();
 
+  const links = [
+    { label: "Tools", href: tools.url, external: false },
+    { label: "Email", href: `mailto:${site.contacts.email}`, external: false },
+    { label: "Instagram", href: site.contacts.instagram, external: true },
+    { label: "TikTok", href: site.contacts.tiktok, external: true },
+  ];
+
   return (
-    <footer className="border-t border-black/10 bg-[#f0ece4]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-black/60 md:flex-row md:items-center md:justify-between md:px-8">
-        <p>© {year} {site.artist.name}</p>
-        <div className="flex flex-wrap gap-5">
-          <a href={tools.url} className="transition-colors hover:text-black">
-            Tools
-          </a>
-          <a
-            href={`mailto:${site.contacts.email}`}
-            className="transition-colors hover:text-black"
-          >
-            Mail
-          </a>
-          <a
-            href={site.contacts.tiktok}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-black"
-          >
-            TikTok
-          </a>
-          <a
-            href={site.contacts.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-black"
-          >
-            Instagram
-          </a>
+    <footer className="bg-white">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div className="flex flex-col gap-6 border-t border-black py-6 text-[0.9375rem] md:flex-row md:items-start md:justify-between md:py-8">
+          <div>
+            <p className="font-semibold">{site.artist.name}</p>
+            <p className="text-muted">© {year}</p>
+          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  {...(link.external
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                  className="decoration-1 underline-offset-[0.25em] hover:underline"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
