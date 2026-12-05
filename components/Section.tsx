@@ -14,7 +14,7 @@ export function Section({ id, title, children, className = "" }: SectionProps) {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`scroll-mt-16 ${className}`}
+      className={`scroll-mt-20 md:scroll-mt-24 ${className}`}
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <div className="grid gap-y-8 border-t border-black pb-20 pt-5 md:grid-cols-12 md:gap-x-6 md:pb-32">

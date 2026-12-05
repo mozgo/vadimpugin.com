@@ -194,7 +194,7 @@ export function WorksSection() {
     <>
       <FeaturedEvent onExplore={openFeaturedWork} />
 
-      <section id="works" aria-labelledby="works-title" className="scroll-mt-16">
+      <section id="works" aria-labelledby="works-title" className="scroll-mt-20 md:scroll-mt-24">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <div className="border-t border-black pb-20 pt-5 md:pb-32">
             <div className="mb-10 grid gap-y-5 md:mb-14 md:grid-cols-12 md:gap-x-6">
