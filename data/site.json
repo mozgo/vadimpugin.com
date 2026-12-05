@@ -2,12 +2,13 @@
   "artist": {
     "name": "Vadim Pugin",
     "tagline": "New York based multidisciplinary artist",
-    "intro": "Bridges the tangible and the digital, combining ceramic sculptures, found objects, and algorithms into total installations that re-cut the fabric of the presentness."
+    "intro": "Works at the intersection of physical and digital realms: spaces and installations that combine ceramic sculpture, found objects, prints and algorithmic processes."
   },
-  "statement": "Fusing sculptures, sound installations and cybernetics actors to explore time's fluidity and bending temporal perception through art. My practice merges the tangible and the digital — ceramic sculptures, found objects, and algorithms woven into total installations that re-cut the fabric of the present.",
+  "statement": "My current project, The Walled Garden, reads the Baroque garden as a machine for seeing. At Versailles or Peterhof people came to be seen: the alley decides where you walk, the axis decides where you look. In advertising technology, where I worked for years, a walled garden is the closed data perimeter of the platforms we live in every day.\n\nI call the language of this world Cyber Baroque. Folds, thorns and masks are an excess that steers attention, the same thing interfaces do behind smooth glass. Mascarons watch the room, flowers become screens, and visitors find themselves reflected inside the work.\n\nMost of my pieces are assembled from parts that nest inside each other: hand-built and 3D-printed ceramics, mirrors, lenses, found objects and code. Coincidence is my method. I rarely know how a work will end; I hold separate ideas together until they turn into one.",
   "bio": [
-    "Vadim Pugin (b. 1986, USSR) is a New York–based multidisciplinary artist whose practice merges the tangible and the digital. Bridging ceramic sculptures, found objects, and algorithms into total installations that re-cut the fabric of the present, he challenges conventional notions of presence and perception. Pugin earned a master's degree from the Russian State University for the Humanities (RGGU) and studied contemporary art at the Learning Environment school. He further refined his approach under the mentorship of Dmitry Morozov (::vtol::), Alexander Povzner, and Arseny Zhilyaev.",
-    "Before dedicating himself fully to the arts, Pugin spent 16 years in the AdTech industry, gaining a deep understanding of emerging AI, big data, and surveillance technologies. Among his recent achievements are winning the 2023 Vyksa Festival's Open Competition for Urban Sculptures with Resitor Group and exhibiting at the Tretyakov Gallery's IX Moscow International Biennale of Contemporary Art."
+    "Vadim Pugin (b. 1986, USSR) is a New York–based multidisciplinary artist working at the intersection of physical and digital realms. His practice reconfigures perception through spaces and installations that combine sculpture, found objects, prints and algorithmic processes. He holds a master's degree in marketing from the Russian State University for the Humanities (RSUH) and developed his artistic approach at the Learning Environment art school, in studios led by Dmitry Morozov (::vtol::), Alexander Povzner and Arseny Zhilyaev.",
+    "Before turning fully to art, he held C-level roles in advertising technology, working closely with surveillance infrastructure, AI systems and the commodification of behavioral data. This critical lens informs The Walled Garden, his long-form research project on the architectures of control built into digital platforms, which reconstructs their metaphors (fences, enclosures, portals) through printmaking, sculpture and installation.",
+    "In June 2026 he opened his first solo exhibition, The Walled Garden, at Plato in New York. In 2026 he was an artist in residence at the International Studio, Taoxichuan, in Jingdezhen, China, where he gave the talk Accident and Ornament on the making of Cyber Baroque."
   ],
   "contacts": {
     "email": "vadim.pugin@gmail.com",
@@ -15,26 +16,127 @@
     "tiktok": "https://www.tiktok.com/@mozgotronica"
   },
   "featuredEvent": {
-    "title": "Holy Tech Altars",
-    "subtitle": "Current exhibition theme",
-    "description": "Cult objects for the Holy Tech liturgical space envelop and immerse visitors in a world where spiritual practices are curated by AI. This unique space structures the subconscious not through words, but through data.",
-    "image": "/works/holytech/00-76d87d_6285f31cee0640f4b5cf632207aba30f.png",
-    "workId": "holytech"
+    "title": "The Walled Garden",
+    "subtitle": "First solo exhibition · Plato, New York · June 2026",
+    "description": "An alley of fabric arches, mascarons that watch the room, and Pan with his four nymphs: the Baroque garden as a machine for seeing, and the walled gardens of today's platforms.",
+    "image": "/works/the-walled-garden/00-alley.jpg",
+    "workId": "the-walled-garden"
   },
   "works": [
     {
+      "id": "the-walled-garden",
+      "title": "The Walled Garden",
+      "description": "Solo exhibition at Plato, 202 Bowery, New York. Opened June 4, 2026.\n\nWe think of a garden as a refuge, but the Baroque garden worked the other way round: people came to Versailles and Peterhof to be seen. The alley decides where you walk, the axis decides where you look. The garden is a machine for seeing. In advertising technology, a walled garden is the closed data perimeter of the platforms we use every day, built to keep us inside.\n\nIn the gallery an alley of fabric arches guides visitors through the space and leaves rare islands where they can hide from the sculptures' gaze, because here the sculptures watch the people. The alley leads to The Gatekeeper, and Pan with his four nymphs holds the hall. As in Rembrandt, light falls on the figure and the rest stays in shadow: the show makes visible what technology keeps out of the foreground.",
+      "featuredImage": "/works/the-walled-garden/00-alley.jpg",
+      "images": [
+        "/works/the-walled-garden/00-alley.jpg",
+        "/works/the-walled-garden/01-alley-gatekeeper.jpg",
+        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
+        "/works/the-walled-garden/03-poster.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "the-gatekeeper",
+      "title": "The Gatekeeper",
+      "description": "2026. Glazed stoneware, glass, mirror, cotton. 73.7 × 61 × 15.2 cm (29 × 24 × 6 in)\n\nIn a Baroque garden, mascarons stand at its key points, where the axes and alleys end. In The Walled Garden the alley of arches led to this one. Each mascaron is an autonomous agent with a will of its own. Now they live in algorithms, and more and more often they step out into ordinary life.",
+      "featuredImage": "/works/the-gatekeeper/00-the-gatekeeper.jpg",
+      "images": [
+        "/works/the-gatekeeper/00-the-gatekeeper.jpg",
+        "/works/the-gatekeeper/01-installation-view.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "watch-bird",
+      "title": "Watch Bird",
+      "description": "2026. Glazed stoneware, glass. 73.7 × 39.4 × 15.2 cm (29 × 15.5 × 6 in)\n\nMascarons are faces set into walls, a Baroque tradition: they give a façade its rhythm and look down at passers-by. Watch Bird was made without sketches; the chance forms gathered into a face by themselves. It belongs to the bestiary that populates The Walled Garden.",
+      "featuredImage": "/works/watch-bird/00-watch-bird.jpg",
+      "images": [
+        "/works/watch-bird/00-watch-bird.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "supreme-misleader",
+      "title": "Supreme Misleader",
+      "description": "2026. Glazed ceramic, glass. 40.6 × 35.6 × 24.1 cm (16 × 14 × 9.5 in)\n\nMirrors and glass inside the mascarons make them static yet interactive: they reflect what happens in the room and follow it. You come to look at the show, and the show looks at you. The space turns slightly paranoid and uncanny, by design.",
+      "featuredImage": "/works/supreme-misleader/00-supreme-misleader.jpg",
+      "images": [
+        "/works/supreme-misleader/00-supreme-misleader.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "engagement",
+      "title": "Engagement",
+      "description": "2026. Glazed ceramic, steel. 61 × 38.1 × 27.9 cm (24 × 15 × 11 in)\n\nThe green square of the garden is named after the metric media live by. Media build an environment that speaks to our reptile brain. Between the two ceramic parts sits a steel hemisphere polished to a mirror: you see yourself in it, included in the sculpture, already inside.",
+      "featuredImage": "/works/engagement/00-engagement.jpg",
+      "images": [
+        "/works/engagement/00-engagement.jpg",
+        "/works/engagement/01-engagement-side.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "profiling",
+      "title": "Profiling",
+      "description": "2026. Glazed ceramic, glass, mirror, steel. 43.2 × 38.1 × 17.8 cm (17 × 15 × 7 in)\n\nProfiling is how a portrait of you is assembled from data points, stored and fed with ever more data. At the centre of the work a lens looks at you while you look at it.",
+      "featuredImage": "/works/profiling/00-profiling.jpg",
+      "images": [
+        "/works/profiling/00-profiling.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "baroque-opera",
+      "title": "Baroque Opera",
+      "description": "2026. Three objects: Act 1: Emulation, Act 2: Sublimation, Act 3: Subversion. Each: painted polymer, glass, acrylic mirror, glazed ceramic. 27.9 × 27.9 × 27.9 cm (11 × 11 × 11 in)\n\nEach object holds a scene from a Baroque opera in an openwork frame, with mirrors and lenses hidden inside. Look in and you see yourself reflected, right in the scene. Three acts for three stages of the Baroque tradition.",
+      "featuredImage": "/works/baroque-opera/00-act-1-emulation.jpg",
+      "images": [
+        "/works/baroque-opera/00-act-1-emulation.jpg",
+        "/works/baroque-opera/01-act-2-sublimation.jpg",
+        "/works/baroque-opera/02-act-3-subversion.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "fold",
+      "title": "Fold",
+      "description": "2025. Glazed 3D-printed ceramic, hand-built stoneware, tin. 33 × 27.9 × 30.5 cm (13 × 11 × 12 in)\n\nFold joins 3D-printed and hand-built ceramics. Leibniz saw matter folded to infinity; the feed on your phone has no last page either. We keep scrolling not because we are looking for something, but because there is no reason to stop.\n\nFolds, thorns and masks make up Cyber Baroque: an excess that steers attention. Interfaces do the same, hidden behind smooth glass.",
+      "featuredImage": "/works/fold/00-fold.jpg",
+      "images": [
+        "/works/fold/00-fold.jpg"
+      ],
+      "videos": []
+    },
+    {
       "id": "the-pan-and-his-arms",
       "title": "The Pan and his Arms",
-      "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.",
+      "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
       "featuredImage": "/works/the-pan-and-his-arms/00-76d87d_b868d6007ac2465eb16ffe2936f68aba.jpg",
       "images": [
         "/works/the-pan-and-his-arms/00-76d87d_b868d6007ac2465eb16ffe2936f68aba.jpg",
+        "/works/the-pan-and-his-arms/09-plato-hall.jpg",
+        "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
+        "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
         "/works/the-pan-and-his-arms/01-76d87d_5bc56d7ecfe74d1fb07bf9fa64b133b1.jpg",
         "/works/the-pan-and-his-arms/02-76d87d_2cf76df9ae1f4fed890bf8eb45f6cbf0.jpg",
         "/works/the-pan-and-his-arms/03-76d87d_2e440fa876154cf982fd51fd58def922.jpg",
         "/works/the-pan-and-his-arms/04-76d87d_c7db36d32a5b42519dd28c5a045c36a4.jpg",
         "/works/the-pan-and-his-arms/05-76d87d_fa20f3c8539a471ea36290d8bb11bcab.jpg",
         "/works/the-pan-and-his-arms/06-76d87d_7e17745628de47ceba40df1e288879ba.jpg"
+      ],
+      "videos": []
+    },
+    {
+      "id": "sea-heart-cradle",
+      "title": "Sea Heart Cradle",
+      "description": "2025. Glazed earthenware, sea urchin test, aluminum, LED matrix, microcontroller. 71 × 60 × 30.5 cm (28 × 24 × 12 in)\n\nIn 2022, living on the Aegean coast, Vadim began collecting what he found on the seabed, and the dives became a daily ritual. A sea urchin skeleton is as fragile as an eggshell, so he started making ceramic cradles for his finds: reliquaries lit from within. This is among his first large-scale ceramic works. It travelled from the shores of Turkey to New York and was shown at Plato Gallery in 2025.",
+      "featuredImage": "/works/sea-heart-cradle/00-sea-heart-cradle.jpg",
+      "images": [
+        "/works/sea-heart-cradle/00-sea-heart-cradle.jpg",
+        "/works/sea-heart-cradle/01-sea-heart-cradle-lit.jpg"
       ],
       "videos": []
     },
@@ -146,6 +248,56 @@
       "videos": [
         "/works/baobab-tales/video-0.mp4"
       ]
+    }
+  ],
+  "exhibitions": [
+    {
+      "year": "2026",
+      "title": "The Walled Garden",
+      "venue": "Plato, New York",
+      "note": "Solo exhibition"
+    },
+    {
+      "year": "2026",
+      "title": "International Studio, Taoxichuan",
+      "venue": "Jingdezhen, China",
+      "note": "Residency"
+    },
+    {
+      "year": "2025",
+      "title": "Exaltation",
+      "venue": "Plato Gallery, New York",
+      "note": "Group exhibition"
+    },
+    {
+      "year": "2024",
+      "title": "The New Uncanny",
+      "venue": "The New Uncanny Gallery, New York",
+      "note": "Group exhibition"
+    },
+    {
+      "year": "2023",
+      "title": "Open Competition for Urban Sculpture",
+      "venue": "Vyksa Festival, Russia",
+      "note": "Winner, with Resistor Group"
+    },
+    {
+      "year": "2022",
+      "title": "IX Moscow International Biennale of Contemporary Art",
+      "venue": "Tretyakov Gallery, Moscow",
+      "note": "Group exhibition"
+    },
+    {
+      "year": "2022",
+      "title": "Everything Counts",
+      "venue": "Ground Solyanka, Moscow",
+      "note": "Group exhibition"
+    },
+    {
+      "year": "2022",
+      "title": "Run from Freedom",
+      "venue": "Online",
+      "note": "Group exhibition"
     }
   ]
 }

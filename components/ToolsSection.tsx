@@ -13,7 +13,7 @@ export function ToolsSection() {
           and forms for the laser cutter, the kiln, the 3D printer and the screen.
         </p>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-3">
           {tools.items.map((tool) => (
             <a
               key={tool.url}

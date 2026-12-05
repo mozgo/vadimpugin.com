@@ -9,6 +9,13 @@ export type Work = {
   videos: string[];
 };
 
+export type Exhibition = {
+  year: string;
+  title: string;
+  venue: string;
+  note: string;
+};
+
 export type SiteData = {
   artist: {
     name: string;
@@ -29,6 +36,7 @@ export type SiteData = {
     image: string | null;
     workId: string;
   };
+  exhibitions: Exhibition[];
   works: Work[];
 };
 
@@ -49,8 +57,22 @@ export const tools = {
       name: "Tessellator",
       url: "https://tools.vadimpugin.com/tessellator/",
       description:
-        "Draw one tile that locks with copies of itself, then turn the pattern into laser cuts, 3D prints, porcelain tiles, lit rooms and looping video.",
-      makes: "Laser SVG · STL · Ceramic PDF · Video",
+        "Draw one tile that locks with copies of itself, like Escher’s birds, then cut it, print it or turn it into porcelain tiles.",
+      makes: "SVG · PDF · STL · MP4",
+    },
+    {
+      name: "Dominator",
+      url: "https://tools.vadimpugin.com/dominator/",
+      description:
+        "Build domes from Gaudí’s hanging chains to Shukhov’s steel lattices, then cut them as ribs and rings or print them as a solid.",
+      makes: "SVG · STL · OBJ · GLB",
+    },
+    {
+      name: "arkimetry",
+      url: "https://tools.vadimpugin.com/arkimetry/",
+      description:
+        "Turn surfaces, knots, chords and machine parts into precise line work for the laser, crystal engraving or 3D printing.",
+      makes: "SVG · DXF · STL · OBJ",
     },
   ],
 };

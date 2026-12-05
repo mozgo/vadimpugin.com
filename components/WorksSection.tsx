@@ -59,18 +59,16 @@ function WorkDetail({
 
         <div className="space-y-4">
           {work.images.map((image, index) => (
-            <div
+            <Image
               key={image}
-              className="relative aspect-[4/5] overflow-hidden rounded-sm bg-[#ece7df]"
-            >
-              <Image
-                src={image}
-                alt={`${work.title} — image ${index + 1}`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 45vw"
-              />
-            </div>
+              src={image}
+              alt={`${work.title}, image ${index + 1}`}
+              width={1600}
+              height={2000}
+              className="rounded-sm bg-[#ece7df]"
+              style={{ width: "100%", height: "auto" }}
+              sizes="(max-width: 768px) 100vw, 45vw"
+            />
           ))}
 
           {work.videos.map((video) => (
