@@ -258,12 +258,6 @@
       "note": "Solo exhibition"
     },
     {
-      "year": "2026",
-      "title": "International Studio, Taoxichuan",
-      "venue": "Jingdezhen, China",
-      "note": "Residency"
-    },
-    {
       "year": "2025",
       "title": "Exaltation",
       "venue": "Plato Gallery, New York",
@@ -298,6 +292,12 @@
       "title": "Run from Freedom",
       "venue": "Online",
       "note": "Group exhibition"
+    },
+    {
+      "year": "2026",
+      "title": "International Studio, Taoxichuan",
+      "venue": "Jingdezhen, China",
+      "note": "Residency"
     }
   ]
 }
