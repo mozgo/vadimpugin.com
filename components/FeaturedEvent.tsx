@@ -17,7 +17,7 @@ export function FeaturedEvent({ onExplore }: FeaturedEventProps) {
       className="mx-auto max-w-[1440px] px-4 pb-20 pt-4 sm:px-6 md:pb-32 md:pt-6 lg:px-10"
     >
       {featuredEvent.image && (
-        <div className="relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-[4/3] lg:aspect-[16/9]">
+        <div className="relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-[4/3] md:aspect-auto md:h-[min(64svh,820px)] md:min-h-[360px]">
           <Image
             src={featuredEvent.image}
             alt={`${featuredEvent.title}, installation view`}
