@@ -1,5 +1,6 @@
 import { site } from "@/lib/site";
 import Image from "next/image";
+import Link from "next/link";
 
 type FeaturedEventProps = {
   onExplore?: () => void;
@@ -17,12 +18,12 @@ export function FeaturedEvent({ onExplore }: FeaturedEventProps) {
       className="mx-auto max-w-[1440px] px-4 pb-20 pt-4 sm:px-6 md:pb-32 md:pt-6 lg:px-10"
     >
       {featuredEvent.image && (
-        <div className="relative aspect-[4/5] overflow-hidden bg-surface sm:aspect-[4/3] md:aspect-auto md:h-[min(64svh,820px)] md:min-h-[360px]">
+        <div className="relative aspect-square overflow-hidden bg-black sm:aspect-[4/3] md:aspect-auto md:h-[min(72svh,880px)] md:min-h-[360px]">
           <Image
             src={featuredEvent.image}
-            alt={`${featuredEvent.title}, installation view`}
+            alt={featuredEvent.imageAlt}
             fill
-            className="object-cover"
+            className="object-contain"
             sizes="(max-width: 1440px) 100vw, 1440px"
             loading="eager"
             fetchPriority="high"
@@ -49,8 +50,8 @@ export function FeaturedEvent({ onExplore }: FeaturedEventProps) {
           <p className="max-w-[46ch] text-base leading-relaxed text-black/75">
             {featuredEvent.description}
           </p>
-          {onExplore && (
-            <p>
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
+            {onExplore && (
               <button
                 type="button"
                 onClick={onExplore}
@@ -58,8 +59,11 @@ export function FeaturedEvent({ onExplore }: FeaturedEventProps) {
               >
                 View the exhibition
               </button>
-            </p>
-          )}
+            )}
+            <Link href="/essay" className="text-link text-base font-medium">
+              Read the essay
+            </Link>
+          </p>
         </div>
       </div>
     </section>

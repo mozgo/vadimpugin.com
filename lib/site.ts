@@ -40,6 +40,7 @@ export type SiteData = {
     subtitle: string;
     description: string;
     image: string | null;
+    imageAlt: string;
     workId: string;
   };
   exhibitions: Exhibition[];
@@ -66,6 +67,7 @@ export const featuredWork =
 export const navItems = [
   { id: "works", label: "Works", href: "/#works" },
   { id: null, label: "Archive", href: "/archive" },
+  { id: null, label: "Essay", href: "/essay" },
   { id: "statement", label: "Statement", href: "/#statement" },
   { id: "bio", label: "Bio", href: "/#bio" },
   { id: "tools", label: "Tools", href: "/#tools" },
