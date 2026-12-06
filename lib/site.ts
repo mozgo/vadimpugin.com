@@ -11,6 +11,8 @@ export type Work = {
   featuredImage: string | null;
   images: string[];
   videos: string[];
+  /** "2026" works are on the homepage; "archive" works only on /archive. */
+  section: "2026" | "archive";
 };
 
 export type Exhibition = {
@@ -46,12 +48,28 @@ export type SiteData = {
 
 export const site = siteData as SiteData;
 
+export const currentWorks = site.works.filter(
+  (work) => work.section === "2026" && work.id !== site.featuredEvent.workId,
+);
+
+export const archiveWorks = site.works.filter(
+  (work) => work.section === "archive",
+);
+
+export const featuredWork =
+  site.works.find((work) => work.id === site.featuredEvent.workId) ?? null;
+
+/**
+ * Main menu. Items with an `id` are sections of the homepage; the others are
+ * pages of their own.
+ */
 export const navItems = [
-  { id: "works", label: "Works" },
-  { id: "statement", label: "Statement" },
-  { id: "bio", label: "Bio" },
-  { id: "tools", label: "Tools" },
-  { id: "contacts", label: "Contacts" },
+  { id: "works", label: "Works", href: "/#works" },
+  { id: null, label: "Archive", href: "/archive" },
+  { id: "statement", label: "Statement", href: "/#statement" },
+  { id: "bio", label: "Bio", href: "/#bio" },
+  { id: "tools", label: "Tools", href: "/#tools" },
+  { id: "contacts", label: "Contacts", href: "/#contacts" },
 ] as const;
 
 export const tools = {

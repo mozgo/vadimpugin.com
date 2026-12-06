@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { StatementSection } from "@/components/StatementSection";
 import { ToolsSection } from "@/components/ToolsSection";
 import { WorksSection } from "@/components/WorksSection";
+import { currentWorks } from "@/lib/site";
 
 export default function Home() {
   return (
@@ -17,7 +18,7 @@ export default function Home() {
       </a>
       <Header />
       <main>
-        <WorksSection />
+        <WorksSection works={currentWorks} label="2026" withFeaturedEvent />
         <StatementSection />
         <BioSection />
         <ToolsSection />

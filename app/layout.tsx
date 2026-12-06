@@ -15,6 +15,7 @@ const interTight = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.vadimpugin.com"),
   title: "Vadim Pugin Art",
   description: site.artist.intro,
   openGraph: {
@@ -23,6 +24,11 @@ export const metadata: Metadata = {
     url: "https://www.vadimpugin.com",
     siteName: "Vadim Pugin Art",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vadim Pugin Art",
+    description: site.artist.intro,
   },
 };
 

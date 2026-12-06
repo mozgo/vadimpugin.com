@@ -1,7 +1,7 @@
 "use client";
 
 import { FeaturedEvent } from "@/components/FeaturedEvent";
-import { site, type Work } from "@/lib/site";
+import { featuredWork, site, type Work } from "@/lib/site";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -177,7 +177,20 @@ function WorkCard({
   );
 }
 
-export function WorksSection() {
+type WorksSectionProps = {
+  /** Works shown as cards in the grid. */
+  works: Work[];
+  /** Small label next to the section title, such as "2026". */
+  label: string;
+  /** Homepage only: the exhibition hero above the grid and the intro text. */
+  withFeaturedEvent?: boolean;
+};
+
+export function WorksSection({
+  works,
+  label,
+  withFeaturedEvent = false,
+}: WorksSectionProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const openWork = useCallback((id: string) => {
@@ -190,35 +203,62 @@ export function WorksSection() {
     setExpandedId(site.featuredEvent.workId);
   }, []);
 
+  // The exhibition is shown once, in the hero, and has no card of its own:
+  // "View the exhibition" opens its details at the top of the grid.
+  const featuredOpen =
+    withFeaturedEvent &&
+    featuredWork !== null &&
+    expandedId === featuredWork.id &&
+    !works.some((work) => work.id === site.featuredEvent.workId);
+
   return (
     <>
-      <FeaturedEvent onExplore={openFeaturedWork} />
+      {withFeaturedEvent && <FeaturedEvent onExplore={openFeaturedWork} />}
 
-      <section id="works" aria-labelledby="works-title" className="scroll-mt-20 md:scroll-mt-24">
+      <section
+        id="works"
+        aria-labelledby="works-title"
+        className={`scroll-mt-20 md:scroll-mt-24 ${withFeaturedEvent ? "" : "pt-4 md:pt-6"}`}
+      >
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <div className="border-t border-black pb-20 pt-5 md:pb-32">
             <div className="mb-10 grid gap-y-5 md:mb-14 md:grid-cols-12 md:gap-x-6">
-              <h2
-                id="works-title"
-                className="text-[1.75rem] font-medium leading-none tracking-[-0.02em] md:col-span-4 md:text-[2.5rem] lg:col-span-3"
-              >
-                Works
-              </h2>
-              <div className="max-w-3xl md:col-span-8 lg:col-span-9">
-                <h1 className="mb-2 text-xl font-medium leading-snug tracking-[-0.01em] md:text-2xl">
-                  {site.artist.name}, {site.artist.tagline}
-                </h1>
-                <p className="text-lg leading-snug text-muted md:text-2xl md:leading-snug">
-                  {site.artist.intro}
-                </p>
+              <div className="md:col-span-4 lg:col-span-3">
+                <h2
+                  id="works-title"
+                  className="text-[1.75rem] font-medium leading-none tracking-[-0.02em] md:text-[2.5rem]"
+                >
+                  {withFeaturedEvent ? "Works" : "Archive"}
+                </h2>
+                <p className="label mt-3 text-muted">{label}</p>
               </div>
+              {withFeaturedEvent ? (
+                <div className="max-w-3xl md:col-span-8 lg:col-span-9">
+                  <h1 className="mb-2 text-xl font-medium leading-snug tracking-[-0.01em] md:text-2xl">
+                    {site.artist.name}, {site.artist.tagline}
+                  </h1>
+                  <p className="text-lg leading-snug text-muted md:text-2xl md:leading-snug">
+                    {site.artist.intro}
+                  </p>
+                </div>
+              ) : (
+                <div className="max-w-3xl md:col-span-8 lg:col-span-9">
+                  <h1 className="text-lg leading-snug text-muted md:text-2xl md:leading-snug">
+                    Earlier works by {site.artist.name}: sculpture, installation,
+                    sound and performance.
+                  </h1>
+                </div>
+              )}
             </div>
 
             <div
               id="works-grid"
               className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3"
             >
-              {site.works.map((work) => (
+              {featuredOpen && featuredWork && (
+                <WorkDetail work={featuredWork} onClose={closeWork} />
+              )}
+              {works.map((work) => (
                 <div key={work.id} className="contents">
                   <WorkCard
                     work={work}

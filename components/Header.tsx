@@ -1,14 +1,21 @@
 "use client";
 
 import { navItems, site } from "@/lib/site";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export function Header() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
 
   useEffect(() => {
-    const sections = navItems.map((item) => document.getElementById(item.id));
+    if (!isHome) return;
+    const sections = navItems
+      .map((item) => (item.id ? document.getElementById(item.id) : null))
+      .filter((section): section is HTMLElement => section !== null);
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -21,12 +28,9 @@ export function Header() {
       { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.25, 0.5] },
     );
 
-    sections.forEach((section) => {
-      if (section) observer.observe(section);
-    });
-
+    sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -47,32 +51,38 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  const isActive = (item: (typeof navItems)[number]) =>
+    item.id ? isHome && activeSection === item.id : pathname === item.href;
+
   return (
     <header className="sticky top-0 z-50 border-b border-hairline bg-white">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 md:h-16 lg:px-10">
-        <a
-          href="#top"
+        <Link
+          href={isHome ? "#top" : "/"}
           onClick={() => setMenuOpen(false)}
           className="text-[1.0625rem] font-semibold tracking-[-0.01em] md:text-lg"
         >
           {site.artist.name}
-        </a>
+        </Link>
 
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-7 lg:gap-9">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
+            {navItems.map((item, index) => {
+              const active = isActive(item);
               return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    aria-current={isActive ? "true" : undefined}
-                    className={`text-[0.9375rem] font-medium decoration-1 underline-offset-[0.35em] hover:underline ${
-                      isActive ? "underline" : ""
-                    }`}
+                <li
+                  key={item.label}
+                  className="nav-item-in"
+                  style={{ animationDelay: `${index * 45}ms` }}
+                >
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    data-active={active ? "true" : undefined}
+                    className="nav-link text-[0.9375rem] font-medium"
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
@@ -90,12 +100,12 @@ export function Header() {
           <span aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>
           <span aria-hidden="true" className="relative block h-2.5 w-4">
             <span
-              className={`absolute left-0 h-px w-full bg-black transition-transform duration-200 ${
+              className={`absolute left-0 h-px w-full bg-black transition-all duration-300 ease-out ${
                 menuOpen ? "top-1 rotate-45" : "top-0"
               }`}
             />
             <span
-              className={`absolute left-0 h-px w-full bg-black transition-transform duration-200 ${
+              className={`absolute left-0 h-px w-full bg-black transition-all duration-300 ease-out ${
                 menuOpen ? "top-1 -rotate-45" : "top-2"
               }`}
             />
@@ -103,48 +113,57 @@ export function Header() {
         </button>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="mobile-menu"
-          aria-label="Main"
-          className="h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-hairline bg-white px-4 sm:px-6 md:hidden"
-        >
-          <ul>
-            {navItems.map((item) => (
-              <li key={item.id} className="border-b border-hairline">
-                <a
-                  href={`#${item.id}`}
+      <nav
+        id="mobile-menu"
+        aria-label="Main"
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+        data-open={menuOpen ? "true" : "false"}
+        className="mobile-menu absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-hairline bg-white px-4 sm:px-6 md:hidden"
+      >
+        <ul>
+          {navItems.map((item, index) => {
+            const active = isActive(item);
+            return (
+              <li
+                key={item.label}
+                className="mobile-menu-item border-b border-hairline"
+                style={{ transitionDelay: menuOpen ? `${80 + index * 50}ms` : "0ms" }}
+              >
+                <Link
+                  href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  aria-current={activeSection === item.id ? "true" : undefined}
+                  aria-current={active ? "page" : undefined}
                   className="flex items-center justify-between py-4 text-[1.75rem] font-medium leading-tight tracking-[-0.02em]"
                 >
                   {item.label}
-                  {activeSection === item.id && (
-                    <span aria-hidden="true" className="h-2 w-2 bg-black" />
-                  )}
-                </a>
+                  {active && <span aria-hidden="true" className="h-2 w-2 bg-black" />}
+                </Link>
               </li>
-            ))}
-          </ul>
-          <div className="space-y-1 py-6 text-[0.9375rem] text-muted">
-            <p>
-              <a href={`mailto:${site.contacts.email}`} className="text-link">
-                {site.contacts.email}
-              </a>
-            </p>
-            <p>
-              <a
-                href={site.contacts.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-link"
-              >
-                Instagram
-              </a>
-            </p>
-          </div>
-        </nav>
-      )}
+            );
+          })}
+        </ul>
+        <div
+          className="mobile-menu-item space-y-1 py-6 text-[0.9375rem] text-muted"
+          style={{ transitionDelay: menuOpen ? `${80 + navItems.length * 50}ms` : "0ms" }}
+        >
+          <p>
+            <a href={`mailto:${site.contacts.email}`} className="text-link">
+              {site.contacts.email}
+            </a>
+          </p>
+          <p>
+            <a
+              href={site.contacts.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              Instagram
+            </a>
+          </p>
+        </div>
+      </nav>
     </header>
   );
 }
