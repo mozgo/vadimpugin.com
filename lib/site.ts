@@ -58,8 +58,8 @@ export const tools = {
   url: "https://tools.vadimpugin.com/",
   items: [
     {
-      name: "Tessellator",
-      url: "https://tools.vadimpugin.com/tessellator/",
+      name: "Tessellicious!",
+      url: "https://tools.vadimpugin.com/tessellicious/",
       description:
         "Draw one tile that locks with copies of itself, like Escher’s birds, then cut it, print it or turn it into porcelain tiles.",
       makes: "SVG · PDF · STL · MP4",
