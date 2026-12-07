@@ -72,33 +72,5 @@ export const navItems = [
   { id: null, label: "Essay", href: "/essay" },
   { id: "statement", label: "Statement", href: "/#statement" },
   { id: "bio", label: "Bio", href: "/#bio" },
-  { id: "tools", label: "Tools", href: "/#tools" },
   { id: "contacts", label: "Contacts", href: "/#contacts" },
 ] as const;
-
-export const tools = {
-  url: "https://tools.vadimpugin.com/",
-  items: [
-    {
-      name: "Tessellicious!",
-      url: "https://tools.vadimpugin.com/tessellicious/",
-      description:
-        "Draw one tile that locks with copies of itself, like Escher’s birds, then cut it, print it or turn it into porcelain tiles.",
-      makes: "SVG · PDF · STL · MP4",
-    },
-    {
-      name: "Dominator",
-      url: "https://tools.vadimpugin.com/dominator/",
-      description:
-        "Build domes from Gaudí’s hanging chains to Shukhov’s steel lattices, then cut them as ribs and rings or print them as a solid.",
-      makes: "SVG · STL · OBJ · GLB",
-    },
-    {
-      name: "arkimetry",
-      url: "https://tools.vadimpugin.com/arkimetry/",
-      description:
-        "Turn surfaces, knots, chords and machine parts into precise line work for the laser, crystal engraving or 3D printing.",
-      makes: "SVG · DXF · STL · OBJ",
-    },
-  ],
-};

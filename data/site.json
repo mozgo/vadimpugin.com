@@ -27,25 +27,6 @@
   },
   "works": [
     {
-      "id": "the-pan-and-his-arms",
-      "title": "The Pan and his Arms",
-      "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
-      "featuredImage": "/works/the-walled-garden/02-pan-and-nymphs.jpg",
-      "images": [
-        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
-        "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
-        "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
-        "/works/the-pan-and-his-arms/01-76d87d_5bc56d7ecfe74d1fb07bf9fa64b133b1.jpg",
-        "/works/the-pan-and-his-arms/02-76d87d_2cf76df9ae1f4fed890bf8eb45f6cbf0.jpg",
-        "/works/the-pan-and-his-arms/03-76d87d_2e440fa876154cf982fd51fd58def922.jpg",
-        "/works/the-pan-and-his-arms/04-76d87d_c7db36d32a5b42519dd28c5a045c36a4.jpg",
-        "/works/the-pan-and-his-arms/05-76d87d_fa20f3c8539a471ea36290d8bb11bcab.jpg",
-        "/works/the-pan-and-his-arms/06-76d87d_7e17745628de47ceba40df1e288879ba.jpg"
-      ],
-      "videos": [],
-      "section": "2026"
-    },
-    {
       "id": "the-walled-garden",
       "title": "The Walled Garden",
       "year": "2026",
@@ -149,6 +130,25 @@
       "featuredImage": "/works/fold/00-fold.jpg",
       "images": [
         "/works/fold/00-fold.jpg"
+      ],
+      "videos": [],
+      "section": "2026"
+    },
+    {
+      "id": "the-pan-and-his-arms",
+      "title": "The Pan and his Arms",
+      "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
+      "featuredImage": "/works/the-walled-garden/02-pan-and-nymphs.jpg",
+      "images": [
+        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
+        "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
+        "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
+        "/works/the-pan-and-his-arms/01-76d87d_5bc56d7ecfe74d1fb07bf9fa64b133b1.jpg",
+        "/works/the-pan-and-his-arms/02-76d87d_2cf76df9ae1f4fed890bf8eb45f6cbf0.jpg",
+        "/works/the-pan-and-his-arms/03-76d87d_2e440fa876154cf982fd51fd58def922.jpg",
+        "/works/the-pan-and-his-arms/04-76d87d_c7db36d32a5b42519dd28c5a045c36a4.jpg",
+        "/works/the-pan-and-his-arms/05-76d87d_fa20f3c8539a471ea36290d8bb11bcab.jpg",
+        "/works/the-pan-and-his-arms/06-76d87d_7e17745628de47ceba40df1e288879ba.jpg"
       ],
       "videos": [],
       "section": "2026"

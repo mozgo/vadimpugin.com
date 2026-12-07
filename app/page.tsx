@@ -3,7 +3,6 @@ import { ContactsSection } from "@/components/ContactsSection";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { StatementSection } from "@/components/StatementSection";
-import { ToolsSection } from "@/components/ToolsSection";
 import { WorksSection } from "@/components/WorksSection";
 import { currentWorks } from "@/lib/site";
 
@@ -21,7 +20,6 @@ export default function Home() {
         <WorksSection works={currentWorks} label="2026" withFeaturedEvent />
         <StatementSection />
         <BioSection />
-        <ToolsSection />
         <ContactsSection />
       </main>
       <Footer />

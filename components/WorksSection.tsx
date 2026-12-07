@@ -150,14 +150,16 @@ function WorkCard({
       aria-expanded={isActive}
       className="group block w-full min-w-0 text-left"
     >
-      <span className="relative mb-3 block aspect-[4/5] overflow-hidden">
+      <span className="mb-3 block overflow-hidden">
         <Image
           src={work.featuredImage}
           alt=""
-          fill
-          className={`object-contain object-bottom transition-[opacity,transform] duration-500 group-hover:scale-[1.02] group-hover:opacity-90 ${
+          width={1600}
+          height={2000}
+          className={`w-full transition-[opacity,transform] duration-500 group-hover:scale-[1.02] group-hover:opacity-90 ${
             isActive ? "opacity-90" : ""
           }`}
+          style={{ height: "auto" }}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
       </span>
@@ -222,7 +224,7 @@ export function WorksSection({
       >
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
           <div className="border-t border-black pb-20 pt-5 md:pb-32">
-            <div className="mb-10 grid gap-y-5 md:mb-14 md:grid-cols-12 md:gap-x-6">
+            <div className="mb-8 grid gap-y-5 md:mb-12 md:grid-cols-12 md:gap-x-6">
               <div className="md:col-span-4 lg:col-span-3">
                 <h2
                   id="works-title"
@@ -249,7 +251,7 @@ export function WorksSection({
 
             <div
               id="works-grid"
-              className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3"
+              className="grid grid-cols-1 items-end gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3"
             >
               {featuredOpen && featuredWork && (
                 <WorkDetail work={featuredWork} onClose={closeWork} />
