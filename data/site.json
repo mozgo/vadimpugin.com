@@ -17,10 +17,10 @@
   },
   "featuredEvent": {
     "title": "The Walled Garden",
-    "subtitle": "First solo exhibition · Plato, New York · June 2026",
+    "subtitle": "Solo exhibition · Plato, New York · June 2026",
     "description": "An alley of fabric arches, mascarons that watch the room, and Pan with his four nymphs: the Baroque garden as a machine for seeing, and the walled gardens of today's platforms.",
-    "image": "/works/the-pan-and-his-arms/10-pan-full.jpg",
-    "imageAlt": "The Pan and his Arms, ceramic mask of Pan lit against a dark wall",
+    "image": "/works/the-walled-garden/02-pan-and-nymphs.jpg",
+    "imageAlt": "The Walled Garden at Plato, New York: Pan with his nymphs in the gallery hall",
     "workId": "the-walled-garden"
   },
   "works": [
@@ -31,8 +31,6 @@
       "featuredImage": "/works/the-pan-and-his-arms/10-pan-full.jpg",
       "images": [
         "/works/the-pan-and-his-arms/10-pan-full.jpg",
-        "/works/the-pan-and-his-arms/00-76d87d_b868d6007ac2465eb16ffe2936f68aba.jpg",
-        "/works/the-pan-and-his-arms/09-plato-hall.jpg",
         "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
         "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
         "/works/the-pan-and-his-arms/01-76d87d_5bc56d7ecfe74d1fb07bf9fa64b133b1.jpg",
@@ -53,9 +51,7 @@
       "description": "Solo exhibition at Plato, 202 Bowery, New York. Opened June 4, 2026.\n\nWe think of a garden as a refuge, but the Baroque garden worked the other way round: people came to Versailles and Peterhof to be seen. The alley decides where you walk, the axis decides where you look. The garden is a machine for seeing. In advertising technology, a walled garden is the closed data perimeter of the platforms we use every day, built to keep us inside.\n\nIn the gallery an alley of fabric arches guides visitors through the space and leaves rare islands where they can hide from the sculptures' gaze, because here the sculptures watch the people. The alley leads to The Gatekeeper, and Pan with his four nymphs holds the hall. As in Rembrandt, light falls on the figure and the rest stays in shadow: the show makes visible what technology keeps out of the foreground.",
       "featuredImage": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
       "images": [
-        "/works/the-walled-garden/01-alley-gatekeeper.jpg",
-        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
-        "/works/the-walled-garden/03-poster.jpg"
+        "/works/the-walled-garden/01-alley-gatekeeper.jpg"
       ],
       "videos": [],
       "section": "2026"

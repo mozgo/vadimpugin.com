@@ -8,7 +8,7 @@ type FeaturedEventProps = {
 
 export function FeaturedEvent({ onExplore }: FeaturedEventProps) {
   const { featuredEvent } = site;
-  // "First solo exhibition · Plato, New York · June 2026": the first part is
+  // "Solo exhibition · Plato, New York · June 2026": the first part is
   // the kind of show, the rest is the venue and dates line.
   const [kind, ...details] = featuredEvent.subtitle.split(" · ");
 
@@ -18,12 +18,12 @@ export function FeaturedEvent({ onExplore }: FeaturedEventProps) {
       className="mx-auto max-w-[1440px] px-4 pb-20 pt-4 sm:px-6 md:pb-32 md:pt-6 lg:px-10"
     >
       {featuredEvent.image && (
-        <div className="relative aspect-square overflow-hidden bg-black sm:aspect-[4/3] md:aspect-auto md:h-[min(72svh,880px)] md:min-h-[360px]">
+        <div className="relative aspect-video overflow-hidden bg-surface">
           <Image
             src={featuredEvent.image}
             alt={featuredEvent.imageAlt}
             fill
-            className="object-contain"
+            className="object-cover"
             sizes="(max-width: 1440px) 100vw, 1440px"
             loading="eager"
             fetchPriority="high"

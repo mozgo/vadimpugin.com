@@ -3,10 +3,10 @@
   "kicker": "Essay",
   "author": "Vadim Pugin",
   "hero": {
-    "src": "/works/the-walled-garden/02-pan-and-nymphs.jpg",
-    "caption": "The Pan and his Arms with four nymphs, The Walled Garden, Plato, New York, 2026",
-    "width": 1920,
-    "height": 1080
+    "src": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
+    "caption": "The alley of fabric arches leading to The Gatekeeper, The Walled Garden, Plato, New York, 2026",
+    "width": 1500,
+    "height": 2000
   },
   "readingMinutes": 12,
   "blocks": [
@@ -39,16 +39,16 @@
       "layout": "pair",
       "images": [
         {
-          "src": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
-          "caption": "The alley of fabric arches at Plato, New York",
-          "width": 1500,
-          "height": 2000
-        },
-        {
           "src": "/works/the-gatekeeper/00-the-gatekeeper.jpg",
           "caption": "The Gatekeeper, 2026",
           "width": 1132,
           "height": 1600
+        },
+        {
+          "src": "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
+          "caption": "A nymph of The Pan and his Arms at Plato, 2026",
+          "width": 1500,
+          "height": 2000
         }
       ]
     },
@@ -114,13 +114,13 @@
     },
     {
       "type": "figure",
-      "layout": "wide",
+      "layout": "single",
       "images": [
         {
-          "src": "/works/the-pan-and-his-arms/09-plato-hall.jpg",
-          "caption": "The Pan and his Arms in the hall of Plato, 2026",
-          "width": 1920,
-          "height": 1080
+          "src": "/works/the-pan-and-his-arms/02-76d87d_2cf76df9ae1f4fed890bf8eb45f6cbf0.jpg",
+          "caption": "The Pan and his Arms",
+          "width": 1400,
+          "height": 1400
         }
       ]
     },

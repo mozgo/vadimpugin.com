@@ -109,7 +109,9 @@ export default function EssayPage() {
             </p>
           </header>
 
-          <div className="mb-14 md:mb-20">
+          <div
+            className={`mb-14 md:mb-20 ${essay.hero.height > essay.hero.width ? "mx-auto max-w-[720px]" : ""}`}
+          >
             <Figure image={essay.hero} sizes="(max-width: 1440px) 100vw, 1360px" preload />
           </div>
 
