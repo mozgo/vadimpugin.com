@@ -25,11 +25,20 @@ function splitDescription(work: Work) {
   return { details: null, paragraphs };
 }
 
+type Neighbour = { work: Work; onOpen: () => void } | null;
+
 function WorkDetail({
   work,
+  position,
+  previous,
+  next,
   onClose,
 }: {
   work: Work;
+  /** "03 / 09" when the work is part of the grid, null for the exhibition. */
+  position: string | null;
+  previous: Neighbour;
+  next: Neighbour;
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -41,56 +50,56 @@ function WorkDetail({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight" && next) next.onOpen();
+      if (event.key === "ArrowLeft" && previous) previous.onOpen();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  }, [onClose, next, previous]);
 
   const { details, paragraphs } = splitDescription(work);
   const caption = captionLine(work);
 
   return (
-    <div
+    <article
       ref={panelRef}
-      role="region"
+      key={work.id}
       aria-labelledby={`work-${work.id}-title`}
-      className="work-panel-enter col-span-full scroll-mt-20 border-y border-black py-6 md:scroll-mt-24 md:py-8"
+      className="work-story col-span-full scroll-mt-20 border-y border-black md:scroll-mt-24"
     >
-      <div className="mb-8 flex items-start justify-between gap-6 md:mb-10">
-        <div className="min-w-0">
-          <h3
-            id={`work-${work.id}-title`}
-            className="text-[2rem] font-medium leading-none tracking-[-0.025em] md:text-[3.25rem]"
-          >
-            {work.title}
-          </h3>
-          {caption && !details && (
-            <p className="mt-3 text-[0.9375rem] text-muted">{caption}</p>
-          )}
-        </div>
+      <div className="flex items-center justify-between gap-6 border-b border-hairline py-3">
+        <p className="label tabular-nums text-muted">
+          {position ?? "Exhibition"}
+        </p>
         <button
           type="button"
-          aria-label="Close work details"
+          aria-label="Close"
           onClick={onClose}
-          className="-mr-2 flex h-11 shrink-0 items-center gap-2 px-2 text-[0.9375rem] font-medium hover:underline hover:underline-offset-4"
+          className="close-button -mr-2 flex h-11 shrink-0 items-center gap-2 px-2 text-[0.9375rem] font-medium"
         >
           <span aria-hidden="true">Close</span>
-          <span aria-hidden="true" className="relative block h-3 w-3">
+          <span aria-hidden="true" className="close-cross relative block h-3 w-3">
             <span className="absolute left-0 top-1/2 h-px w-full rotate-45 bg-black" />
             <span className="absolute left-0 top-1/2 h-px w-full -rotate-45 bg-black" />
           </span>
         </button>
       </div>
 
-      <div className="grid gap-10 md:grid-cols-12 md:gap-x-6">
+      <div className="grid gap-10 pb-8 pt-6 md:grid-cols-12 md:gap-x-6 md:pb-10 md:pt-8">
         <div className="md:col-span-5 lg:col-span-4">
-          <div className="md:sticky md:top-24">
-            {details && (
-              <p className="mb-6 whitespace-pre-line border-b border-hairline pb-6 text-[0.9375rem] leading-relaxed tabular-nums text-muted">
-                {details}
+          <div className="story-text md:sticky md:top-24">
+            <h3
+              id={`work-${work.id}-title`}
+              className="text-[2rem] font-medium leading-none tracking-[-0.025em] md:text-[3rem]"
+            >
+              {work.title}
+            </h3>
+            {(details || caption) && (
+              <p className="mt-4 whitespace-pre-line border-b border-hairline pb-6 text-[0.9375rem] leading-relaxed tabular-nums text-muted">
+                {details ?? caption}
               </p>
             )}
-            <div className="space-y-4 text-base leading-relaxed text-black/80">
+            <div className="mt-6 space-y-4 text-base leading-relaxed text-black/80">
               {paragraphs.map((paragraph) => (
                 <p key={paragraph.slice(0, 40)} className="whitespace-pre-line">
                   {paragraph}
@@ -108,9 +117,10 @@ function WorkDetail({
               alt={`${work.title}, image ${index + 1}`}
               width={1600}
               height={2000}
-              className="bg-surface"
-              style={{ width: "100%", height: "auto" }}
+              className="story-image"
+              style={{ width: "100%", height: "auto", animationDelay: `${120 + index * 90}ms` }}
               sizes="(max-width: 768px) 100vw, 60vw"
+              loading={index < 2 ? "eager" : "lazy"}
             />
           ))}
 
@@ -127,17 +137,57 @@ function WorkDetail({
           ))}
         </div>
       </div>
-    </div>
+
+      {(previous || next) && (
+        <nav
+          aria-label="More works"
+          className="grid grid-cols-2 gap-6 border-t border-hairline py-5"
+        >
+          <div>
+            {previous && (
+              <button
+                type="button"
+                onClick={previous.onOpen}
+                className="story-nav group text-left"
+              >
+                <span className="label block text-muted">Previous</span>
+                <span className="mt-1 flex items-center gap-2 text-[1.0625rem] font-medium md:text-xl">
+                  <span aria-hidden="true" className="story-arrow story-arrow-left">←</span>
+                  {previous.work.title}
+                </span>
+              </button>
+            )}
+          </div>
+          <div className="text-right">
+            {next && (
+              <button
+                type="button"
+                onClick={next.onOpen}
+                className="story-nav group ml-auto text-right"
+              >
+                <span className="label block text-muted">Next</span>
+                <span className="mt-1 flex items-center justify-end gap-2 text-[1.0625rem] font-medium md:text-xl">
+                  {next.work.title}
+                  <span aria-hidden="true" className="story-arrow story-arrow-right">→</span>
+                </span>
+              </button>
+            )}
+          </div>
+        </nav>
+      )}
+    </article>
   );
 }
 
 function WorkCard({
   work,
-  isActive,
+  index,
+  visible,
   onSelect,
 }: {
   work: Work;
-  isActive: boolean;
+  index: number;
+  visible: boolean;
   onSelect: () => void;
 }) {
   if (!work.featuredImage) return null;
@@ -146,9 +196,11 @@ function WorkCard({
   return (
     <button
       type="button"
+      data-work-id={work.id}
       onClick={onSelect}
-      aria-expanded={isActive}
-      className="group block w-full min-w-0 text-left"
+      aria-expanded={false}
+      className={`work-card group block w-full min-w-0 text-left ${visible ? "is-visible" : ""}`}
+      style={{ transitionDelay: `${(index % 3) * 80}ms` }}
     >
       <span className="mb-3 block overflow-hidden">
         <Image
@@ -156,18 +208,12 @@ function WorkCard({
           alt=""
           width={1600}
           height={2000}
-          className={`w-full transition-[opacity,transform] duration-500 group-hover:scale-[1.02] group-hover:opacity-90 ${
-            isActive ? "opacity-90" : ""
-          }`}
+          className="w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           style={{ height: "auto" }}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
       </span>
-      <span
-        className={`block text-[1.0625rem] font-medium leading-snug decoration-1 underline-offset-[0.2em] group-hover:underline ${
-          isActive ? "underline" : ""
-        }`}
-      >
+      <span className="card-title block text-[1.0625rem] font-medium leading-snug">
         {work.title}
       </span>
       {caption && (
@@ -194,29 +240,73 @@ export function WorksSection({
   withFeaturedEvent = false,
 }: WorksSectionProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [visibleIds, setVisibleIds] = useState<Set<string>>(() => new Set());
+  const lastClosedId = useRef<string | null>(null);
 
   const openWork = useCallback((id: string) => {
     setExpandedId((current) => (current === id ? null : id));
   }, []);
 
-  const closeWork = useCallback(() => setExpandedId(null), []);
+  const closeWork = useCallback(() => {
+    setExpandedId((current) => {
+      lastClosedId.current = current;
+      return null;
+    });
+  }, []);
 
   const openFeaturedWork = useCallback(() => {
     setExpandedId(site.featuredEvent.workId);
   }, []);
 
+  // Cards fade up as they scroll into view.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const seen = entries
+          .filter((entry) => entry.isIntersecting)
+          .map((entry) => (entry.target as HTMLElement).dataset.workId)
+          .filter((id): id is string => Boolean(id));
+        if (seen.length) {
+          setVisibleIds((current) => new Set([...current, ...seen]));
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    document.documentElement.classList.add("reveal-ready");
+    document
+      .querySelectorAll<HTMLElement>("#works-grid [data-work-id]")
+      .forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [works, expandedId]);
+
+  // After closing a story, bring its card back into view.
+  useEffect(() => {
+    if (expandedId !== null || !lastClosedId.current) return;
+    const card = document.querySelector<HTMLElement>(
+      `#works-grid [data-work-id="${lastClosedId.current}"]`,
+    );
+    lastClosedId.current = null;
+    card?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [expandedId]);
+
   // The exhibition is shown once, in the hero, and has no card of its own:
-  // "View the exhibition" opens its details at the top of the grid.
+  // "View the exhibition" opens its story at the top of the grid.
   const featuredOpen =
     withFeaturedEvent &&
     featuredWork !== null &&
     expandedId === featuredWork.id &&
     !works.some((work) => work.id === site.featuredEvent.workId);
 
+  const neighbour = (index: number): Neighbour =>
+    index >= 0 && index < works.length
+      ? { work: works[index], onOpen: () => setExpandedId(works[index].id) }
+      : null;
+
+  const total = String(works.length).padStart(2, "0");
+
   return (
     <>
       {withFeaturedEvent && <FeaturedEvent onExplore={openFeaturedWork} />}
-
       <section
         id="works"
         aria-labelledby="works-title"
@@ -254,20 +344,34 @@ export function WorksSection({
               className="grid grid-cols-1 items-end gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3"
             >
               {featuredOpen && featuredWork && (
-                <WorkDetail work={featuredWork} onClose={closeWork} />
+                <WorkDetail
+                  work={featuredWork}
+                  position={null}
+                  previous={null}
+                  next={neighbour(0)}
+                  onClose={closeWork}
+                />
               )}
-              {works.map((work) => (
-                <div key={work.id} className="contents">
-                  <WorkCard
+              {works.map((work, index) =>
+                expandedId === work.id ? (
+                  <WorkDetail
+                    key={work.id}
                     work={work}
-                    isActive={expandedId === work.id}
+                    position={`${String(index + 1).padStart(2, "0")} / ${total}`}
+                    previous={neighbour(index - 1)}
+                    next={neighbour(index + 1)}
+                    onClose={closeWork}
+                  />
+                ) : (
+                  <WorkCard
+                    key={work.id}
+                    work={work}
+                    index={index}
+                    visible={visibleIds.has(work.id)}
                     onSelect={() => openWork(work.id)}
                   />
-                  {expandedId === work.id && (
-                    <WorkDetail work={work} onClose={closeWork} />
-                  )}
-                </div>
-              ))}
+                ),
+              )}
             </div>
           </div>
         </div>
