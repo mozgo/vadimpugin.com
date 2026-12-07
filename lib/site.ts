@@ -41,6 +41,8 @@ export type SiteData = {
     description: string;
     image: string | null;
     imageAlt: string;
+    imageWidth: number;
+    imageHeight: number;
     workId: string;
   };
   exhibitions: Exhibition[];
