@@ -60,6 +60,104 @@ body {
   text-decoration-color: transparent;
 }
 
+/* Works: cards fade up on scroll; an opened work unfolds into a story. */
+.work-card {
+  transition:
+    opacity 0.7s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-ready .work-card:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.card-title {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  display: inline;
+  transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-card:hover .card-title,
+.work-card:focus-visible .card-title {
+  background-size: 100% 1px;
+}
+
+@keyframes story-open {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.work-story {
+  animation: story-open 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.story-text {
+  animation: rise-in 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.story-image {
+  animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.story-title {
+  animation: rise-in 0.7s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.round-button {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.close-button:hover,
+.story-link:hover .round-button,
+.close-button:focus-visible,
+.story-link:focus-visible .round-button {
+  background: #000;
+  color: #fff;
+}
+
+.close-cross {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.close-button:hover .close-cross {
+  transform: rotate(90deg);
+}
+
+.story-arrow {
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-link:hover .story-arrow {
+  translate: 2px 0;
+}
+
+.story-link:hover .story-arrow.rotate-180 {
+  translate: -2px 0;
+}
+
 @keyframes work-panel-in {
   from {
     opacity: 0;
@@ -180,8 +278,19 @@ body {
     scroll-behavior: auto;
   }
   .work-panel-enter,
-  .nav-item-in {
+  .nav-item-in,
+  .work-story,
+  .story-title,
+  .story-text,
+  .story-image {
     animation: none;
+  }
+  .reveal-ready .work-card:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+  }
+  .work-card {
+    transition: none;
   }
   .nav-link::after,
   .mobile-menu,
