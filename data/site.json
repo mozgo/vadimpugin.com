@@ -17,9 +17,12 @@
   },
   "featuredEvent": {
     "title": "The Walled Garden",
-    "subtitle": "First solo exhibition · Plato, New York · June 2026",
+    "subtitle": "Solo exhibition · Plato, New York · June 2026",
     "description": "An alley of fabric arches, mascarons that watch the room, and Pan with his four nymphs: the Baroque garden as a machine for seeing, and the walled gardens of today's platforms.",
-    "image": "/works/the-walled-garden/00-alley.jpg",
+    "image": "/works/the-pan-and-his-arms/10-pan-full.jpg",
+    "imageAlt": "The Pan and his Arms: ceramic mask of Pan with horns, lit against a dark wall",
+    "imageWidth": 1600,
+    "imageHeight": 1739,
     "workId": "the-walled-garden"
   },
   "works": [
@@ -31,12 +34,10 @@
       "description": "Solo exhibition at Plato, 202 Bowery, New York. Opened June 4, 2026.\n\nWe think of a garden as a refuge, but the Baroque garden worked the other way round: people came to Versailles and Peterhof to be seen. The alley decides where you walk, the axis decides where you look. The garden is a machine for seeing. In advertising technology, a walled garden is the closed data perimeter of the platforms we use every day, built to keep us inside.\n\nIn the gallery an alley of fabric arches guides visitors through the space and leaves rare islands where they can hide from the sculptures' gaze, because here the sculptures watch the people. The alley leads to The Gatekeeper, and Pan with his four nymphs holds the hall. As in Rembrandt, light falls on the figure and the rest stays in shadow: the show makes visible what technology keeps out of the foreground.",
       "featuredImage": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
       "images": [
-        "/works/the-walled-garden/01-alley-gatekeeper.jpg",
-        "/works/the-walled-garden/00-alley.jpg",
-        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
-        "/works/the-walled-garden/03-poster.jpg"
+        "/works/the-walled-garden/01-alley-gatekeeper.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "the-gatekeeper",
@@ -49,7 +50,8 @@
         "/works/the-gatekeeper/00-the-gatekeeper.jpg",
         "/works/the-gatekeeper/01-installation-view.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "watch-bird",
@@ -61,7 +63,8 @@
       "images": [
         "/works/watch-bird/00-watch-bird.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "supreme-misleader",
@@ -73,7 +76,8 @@
       "images": [
         "/works/supreme-misleader/00-supreme-misleader.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "engagement",
@@ -86,7 +90,8 @@
         "/works/engagement/00-engagement.jpg",
         "/works/engagement/01-engagement-side.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "profiling",
@@ -98,7 +103,8 @@
       "images": [
         "/works/profiling/00-profiling.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "baroque-opera",
@@ -112,7 +118,8 @@
         "/works/baroque-opera/01-act-2-sublimation.jpg",
         "/works/baroque-opera/02-act-3-subversion.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "fold",
@@ -124,16 +131,16 @@
       "images": [
         "/works/fold/00-fold.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "the-pan-and-his-arms",
       "title": "The Pan and his Arms",
       "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
-      "featuredImage": "/works/the-pan-and-his-arms/00-76d87d_b868d6007ac2465eb16ffe2936f68aba.jpg",
+      "featuredImage": "/works/the-walled-garden/02-pan-and-nymphs.jpg",
       "images": [
-        "/works/the-pan-and-his-arms/00-76d87d_b868d6007ac2465eb16ffe2936f68aba.jpg",
-        "/works/the-pan-and-his-arms/09-plato-hall.jpg",
+        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
         "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
         "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
         "/works/the-pan-and-his-arms/01-76d87d_5bc56d7ecfe74d1fb07bf9fa64b133b1.jpg",
@@ -143,7 +150,8 @@
         "/works/the-pan-and-his-arms/05-76d87d_fa20f3c8539a471ea36290d8bb11bcab.jpg",
         "/works/the-pan-and-his-arms/06-76d87d_7e17745628de47ceba40df1e288879ba.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "2026"
     },
     {
       "id": "sea-heart-cradle",
@@ -156,7 +164,8 @@
         "/works/sea-heart-cradle/00-sea-heart-cradle.jpg",
         "/works/sea-heart-cradle/01-sea-heart-cradle-lit.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "archive"
     },
     {
       "id": "the-observer",
@@ -169,7 +178,8 @@
         "/works/the-observer/01-76d87d_0bfd4342c8f4411aae91d620a791fe29.jpg",
         "/works/the-observer/02-76d87d_1ee86bc32fe04540b68610d0c97542dd.jpg"
       ],
-      "videos": []
+      "videos": [],
+      "section": "archive"
     },
     {
       "id": "the-19th-year-of-the-tides",
@@ -181,21 +191,8 @@
         "/works/the-19th-year-of-the-tides/01-76d87d_0e8d93699a334ce5ac38cb10694889a7.jpg",
         "/works/the-19th-year-of-the-tides/02-76d87d_ee3320ef60a448b987529c3cff73e049.jpg"
       ],
-      "videos": []
-    },
-    {
-      "id": "holytech",
-      "title": "Holy Tech Altars",
-      "description": "Cult objects for the Holy Tech liturgical space envelop and immerse visitors in a world where spiritual practices are curated by AI. This unique space structures the subconscious not through words, but through data. The altars are part of the corporate collection of Holy Tech. All rights reserved.",
-      "featuredImage": "/works/holytech/00-76d87d_6285f31cee0640f4b5cf632207aba30f.png",
-      "images": [
-        "/works/holytech/00-76d87d_6285f31cee0640f4b5cf632207aba30f.png",
-        "/works/holytech/01-76d87d_57c352fc966d4220a2b8976fa3bdddb3.jpg",
-        "/works/holytech/02-76d87d_4c4a9943b5d347c1bf3d16eff331fcd8.jpg",
-        "/works/holytech/03-76d87d_bc8d91ab922b494ea62d79db57b6b80d.jpg",
-        "/works/holytech/04-76d87d_3e0889deb3a34c04a1fe83160b060fa1.jpg"
-      ],
-      "videos": []
+      "videos": [],
+      "section": "archive"
     },
     {
       "id": "sculptures-objects-videoart-soundart",
@@ -213,20 +210,8 @@
         "/works/sculptures-objects-videoart-soundart/07-76d87d_23c7f7d547654eaab569b66df41409a3.jpg",
         "/works/sculptures-objects-videoart-soundart/08-76d87d_eab8f1a9a8744317ab55420e7dd19a5b.jpg"
       ],
-      "videos": []
-    },
-    {
-      "id": "rilee",
-      "title": "Fragile sea hearts",
-      "description": "This ceramic cradle contains seven of the thinnest organic shells of sea urchins, known as 'heart urchins' (Echinocardium cordatum). They were retrieved by the artist from depths of 10-20 meters and placed into custom-made slots equipped with LED lighting.\n\nOn the front part of the piece, there's a heart rate monitor installed. It reads the heartbeat of a person and synchronizes it with the lighting, creating a unified and subtly delicate connection with sea hearts.",
-      "featuredImage": "/works/rilee/00-76d87d_f2209e2e859f4201b6086cfd2468f989.jpg",
-      "images": [
-        "/works/rilee/00-76d87d_f2209e2e859f4201b6086cfd2468f989.jpg",
-        "/works/rilee/01-76d87d_42f1001936ff4a96be07c0637c77da1d.jpg",
-        "/works/rilee/02-76d87d_9301dff3470b467db12e9822ac2a4a60.jpg",
-        "/works/rilee/03-76d87d_a9d5c32d50a24728bb8da1f835f61a6a.jpg"
-      ],
-      "videos": []
+      "videos": [],
+      "section": "archive"
     },
     {
       "id": "dunes-secret",
@@ -240,7 +225,8 @@
         "/works/dunes-secret/03-76d87d_27b1d1eac8914dcca9e4b597bdcc1b0b.png",
         "/works/dunes-secret/04-76d87d_9debf922f7bc4129b995bb7758b22fd4.png"
       ],
-      "videos": []
+      "videos": [],
+      "section": "archive"
     },
     {
       "id": "sculptures-art-objects-soundart-videoart",
@@ -253,7 +239,8 @@
       ],
       "videos": [
         "/works/sculptures-art-objects-soundart-videoart/video-0.mp4"
-      ]
+      ],
+      "section": "archive"
     },
     {
       "id": "baobab-tales",
@@ -266,7 +253,8 @@
       ],
       "videos": [
         "/works/baobab-tales/video-0.mp4"
-      ]
+      ],
+      "section": "archive"
     }
   ],
   "exhibitions": [

@@ -1,0 +1,276 @@
+{
+  "title": "The Walled Garden",
+  "kicker": "Essay",
+  "author": "Vadim Pugin",
+  "hero": {
+    "src": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
+    "caption": "The alley of fabric arches leading to The Gatekeeper, The Walled Garden, Plato, New York, 2026",
+    "width": 1500,
+    "height": 2000
+  },
+  "readingMinutes": 12,
+  "blocks": [
+    {
+      "type": "lead",
+      "text": "Walk into a garden and you expect peace — the crunch of gravel, the scent of roses, nature gently coaxed into something pleasing and harmless. A sanctuary."
+    },
+    {
+      "type": "p",
+      "text": "Step into a Baroque garden like Versailles or Peterhof, and that feeling evaporates. The obsessively manicured hedges, the forced perspectives, the unnatural symmetry — this is not a retreat. It is a machine."
+    },
+    {
+      "type": "big",
+      "text": "The Baroque garden was never a sanctuary; it was a machine for watching."
+    },
+    {
+      "type": "p",
+      "text": "A spectacular velvet-lined trap. This is not abundance — it is an apparatus of control. And from the highest window of the palace, hidden behind the glass, the sovereign is watching. Always watching. The same sovereign who opened the gates in order to see his subjects more clearly. You are not a guest. You are a subject, observed inside a perfectly curated situation."
+    },
+    {
+      "type": "p",
+      "text": "After two decades inside the digital media and advertising technology industries, I'm turning that insider knowledge into The Walled Garden — a project that asks what it means to wander, willingly, through an apparatus disguised as a garden."
+    },
+    {
+      "type": "p",
+      "text": "The garden announces that nature itself has been forced to submit to the sovereign's will. Every hedge clipped to a right angle, every tree pruned to a matching silhouette, is a small act of conquest. The wildness has been read, indexed, and made to obey. And once nature is legible, so is everyone walking through it. The geometry that organizes the shrubs also organizes the visitor. Sightlines become surveillance lines. The long gravel axis that draws your eye toward the palace is the same axis along which the palace looks back at you. There is nowhere to disappear. No thicket, no shadow, no corner that has not already been accounted for."
+    },
+    {
+      "type": "figure",
+      "layout": "pair",
+      "images": [
+        {
+          "src": "/works/the-gatekeeper/00-the-gatekeeper.jpg",
+          "caption": "The Gatekeeper, 2026",
+          "width": 1132,
+          "height": 1600
+        },
+        {
+          "src": "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
+          "caption": "A nymph of The Pan and his Arms at Plato, 2026",
+          "width": 1500,
+          "height": 2000
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": "The Baroque garden was never really about plants. It was a technology of vision — a way of seeing subjects, and of letting subjects know they were being seen. The same logic now hums beneath the smooth glass of every device in your pocket. The hedges have become algorithmic interfaces. The sovereign at the window has become a server in a data center. But the geometry is the same."
+    },
+    {
+      "type": "p",
+      "text": "The walls are no longer hedges of yew and boxwood but terms of service, proprietary protocols, closed APIs. The gravel paths have become user flows, carefully engineered to guide you past certain views and away from others. The fountains that once dazzled the courtier are now the infinite scroll, the autoplay, the notification — spectacles designed to hold your gaze exactly where the sovereign wants it held."
+    },
+    {
+      "type": "p",
+      "text": "And as in Versailles, the seduction is not a distraction from the surveillance."
+    },
+    {
+      "type": "big",
+      "text": "The seduction is the surveillance."
+    },
+    {
+      "type": "p",
+      "text": "A garden that repelled the eye would empty out. A platform that felt like a prison would lose its users. So the walls are softened into curated feeds, the watchtowers dissolved into recommendation engines, and the courtier — now the user — is invited to promenade, to perform, to be seen. We come willingly. We even pay for the privilege. This is what I call Cyber Baroque: a logic of excess in which surveillance has learned to dress itself as seduction."
+    },
+    {
+      "type": "p",
+      "text": "This is the unsettling continuity I want the viewer to feel. Not that technology has invented a new kind of power, but that it has inherited a very old one, and dressed it in glass and light."
+    },
+    {
+      "type": "p",
+      "text": "The soil is now data. Inside these platforms, every gesture — every pause over an image, every click, every scroll — is curated, harvested, cultivated. But I want to linger on the aesthetics, because the term I use resists easy grasp. The Baroque, here, is not a visual style but a logic. The question is how that logic reappears in the feeds we scroll through every day."
+    },
+    {
+      "type": "p",
+      "text": "The infinite scroll of a social media feed is the direct contemporary heir to the endless Baroque fold. Reality, in the Baroque imagination, is an infinite nesting of folds within folds — think of the billowing marble drapery of Bernini, fabric that seems to keep unfurling even after the stone has ended. It is an architecture of excess. There is always more."
+    },
+    {
+      "type": "figure",
+      "layout": "single",
+      "images": [
+        {
+          "src": "/works/fold/00-fold.jpg",
+          "caption": "Fold, 2025",
+          "width": 765,
+          "height": 922
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": "The feed is built on the same principle: to disorient through overabundance. You tap a hashtag, and a new feed opens. You tap a user, and their history opens. You tap the link in their bio, and an entire new platform opens."
+    },
+    {
+      "type": "big",
+      "text": "There is no end, no outer wall, no final page — only another fold, and another, and another."
+    },
+    {
+      "type": "p",
+      "text": "You do not browse the maze. You are engulfed by it."
+    },
+    {
+      "type": "p",
+      "text": "And here another term from the art-historical vocabulary applies directly to the platform: chiaroscuro — the violent contrast of light and dark perfected by Caravaggio. This is not the dark mode on your phone. It is something conceptual. Think of what chiaroscuro does in a painting: a single shaft of light falls across a charged, theatrical subject, while the rest of the canvas collapses into impenetrable shadow. Your eye is forced onto one point. The darkness hides the mechanics of the room — the easel, the model's chair, the world beyond the frame."
+    },
+    {
+      "type": "figure",
+      "layout": "single",
+      "images": [
+        {
+          "src": "/works/the-pan-and-his-arms/02-76d87d_2cf76df9ae1f4fed890bf8eb45f6cbf0.jpg",
+          "caption": "The Pan and his Arms",
+          "width": 1400,
+          "height": 1400
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": "Platforms deploy a digital chiaroscuro of exactly this kind. The content is brilliantly lit — the funny video, the message from a friend, the uncannily well-aimed recommendation. Your attention is captured by the radiance of the foreground. Meanwhile, the apparatus of capture operates in pitch black behind it. The algorithmic gears, the bidding markets, the behavioral models — none of it is visible. You see only the illuminated surface the machinery has been built to produce."
+    },
+    {
+      "type": "big",
+      "text": "The light is not there to reveal. It is there to make sure you never look at the dark."
+    },
+    {
+      "type": "p",
+      "text": "The machine grows ever more refined, and only rarely does something I call algorithmic coincidentality break the surface — the uncanny, faintly terrifying moment when the feed shows you an advertisement for the exact pair of boots you were thinking about, or mentioned in passing to a friend in a loud bar the night before. It feels as though the platform has read your mind."
+    },
+    {
+      "type": "p",
+      "text": "The instinct is to reach for the simplest explanation: the phone is listening. The microphone is on. But the truth is stranger, and considerably darker. It is here that the garden begins to show its teeth."
+    },
+    {
+      "type": "p",
+      "text": "This logic is older than the platform. Classical authoritarianism works by subtraction. It censors. It hides. It deletes the inconvenient fact and demands silence in its place. A second mode, inherited from the avant-gardes of the early twentieth century, inverts the operation entirely. It does not hide information — it floods the zone. It funds and amplifies contradictory narratives at once, sponsoring the opposition as eagerly as the loyalists, the conspiracy as eagerly as the official line. Instead of telling you what to think, it offers you ten incompatible things to think, until the search for truth begins to feel naïve, exhausting, beside the point."
+    },
+    {
+      "type": "p",
+      "text": "This is not new. In 1909, Filippo Tommaso Marinetti launched the Italian Futurist movement with a manifesto worshipping speed, machinery, and violence — and by 1919 he had co-authored the Fascist Manifesto and entered Mussolini's inner circle. Avant-garde aesthetics became a technique of authoritarian mobilization: the politicization of art, the aestheticization of politics, the saturation of public space with stylized rupture. A century later, the same genealogy is openly reclaimed. Marc Andreessen, one of the most powerful investors in Silicon Valley, names Marinetti as a \"patron saint\" of techno-optimism in his 2023 Techno-Optimist Manifesto, paraphrasing the Futurist Manifesto line by line. The platforms his firm has funded operate on the same logic at planetary scale — feeds that flood, divide, and aestheticize conflict, producing what political observers now openly call the Balkanization of the United States."
+    },
+    {
+      "type": "p",
+      "text": "This is the weaponization of chaos. Through an overabundance of conflicting signals, the subject becomes untethered — adrift in a sea of competing realities, no shoreline in sight. And here the garden reveals what it had always been preparing for: a visitor too disoriented to notice the walls."
+    },
+    {
+      "type": "p",
+      "text": "The platform thrives on disorientation. When the feed appears to read your mind, you are kept permanently off-balance. And an off-balance subject is a pliant one. The uncanny accuracy makes the algorithm feel omnipotent, almost divine, and in the face of a god, surrender to its recommendations begins to feel reasonable."
+    },
+    {
+      "type": "p",
+      "text": "But the algorithm is not listening through your microphone. It does not need to. It has thousands of other points on you. Your location data, intersected with the location data of the friend beside you at the bar, who searched for the boots three days earlier. Your scroll speed across a similar silhouette last Tuesday. Your demographic, your purchasing history, your hour-by-hour pattern of attention. From these fragments the platform assembles something more invasive than any wiretap: a statistical clone of you, accurate enough to predict desires before you have articulated them to yourself. The result is an inverted panopticon — a structure extended across urban and personal space, hungry for data."
+    },
+    {
+      "type": "big",
+      "text": "The Baroque sovereign is no longer merely watching you walk through the garden. He has calculated, in advance, which flower you will turn toward — and has arranged the path so that you arrive there believing the choice was your own."
+    },
+    {
+      "type": "p",
+      "text": "To make this condition visible, I populate the white cube with autonomous agents that take the form of mascarons — the architectural masks that, in Baroque facades, imposed a strict geometry on the surfaces they inhabited. Here they reprise that role, fixing the rhythm and order of the space."
+    },
+    {
+      "type": "figure",
+      "layout": "pair",
+      "images": [
+        {
+          "src": "/works/watch-bird/00-watch-bird.jpg",
+          "caption": "Watch Bird, 2026",
+          "width": 989,
+          "height": 1600
+        },
+        {
+          "src": "/works/supreme-misleader/00-supreme-misleader.jpg",
+          "caption": "Supreme Misleader, 2026",
+          "width": 1685,
+          "height": 1600
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": "My walled garden is an inverted panopticon. Inverted — because the structure has lost its center. In Petit's hospital, or Bentham's prison, the geometry is clear: one tower, one guard, one directional gaze trained on the many. The watchman may be invisible behind the louvers, but the tower itself is unmissable; you always know exactly where the power is located. The architecture announces itself."
+    },
+    {
+      "type": "p",
+      "text": "The modern walled garden has dissolved the tower. Surveillance is no longer concentrated at a single height — it is ubiquitous, ambient, decentralized into every surface of the room. You are not watched by a man with binoculars at the end of a corridor. You are watched by the microwave, the toothbrush, the smart watch on your wrist. By your location services, the cadence of your typing, the biometric sensors humming inside the phone in your pocket. The guard has been atomized into the wallpaper. In Bentham's design, the prisoner knew, at least, where to direct his unease. In my garden, the gaze comes from everywhere at once — and therefore, in a sense, from nowhere at all. The environment itself is the observer."
+    },
+    {
+      "type": "big",
+      "text": "The walls of the garden are made of eyes."
+    },
+    {
+      "type": "p",
+      "text": "To explain how art can expose this invisible surveillance, I turn to Friedrich Kittler. In his lectures on optical media, Kittler argues that Vermeer's masterpieces were built with the help of the camera obscura — a dark box with a lens that projected the world onto a surface inside. What matters is not that Vermeer traced an image, but that he painted the effects of the lens: the shallow depth of field, the soft circular blurs in the background — optical artifacts the naked eye does not produce. By painting what only the device could see, Vermeer's canvas quietly reveals the device itself. This is Kittler's principle: art made through a medium ends up exposing the medium."
+    },
+    {
+      "type": "p",
+      "text": "We take the infrastructure of the walled garden entirely for granted. We no more see the algorithmic curation of our feeds than we see the currents inside our walls — until something glitches. A Fordlandia collapses in the jungle. An ImageNet returns a racist label for a face. A recommendation lands so precisely it feels like a wiretap. In each case, the invisible tool suddenly becomes an object again, like Heidegger's hammer the moment its handle splinters. This is the operation my exhibition performs by design. Through Cyber Baroque excess — sensors, mirrored lenses, mascarons that stare back — I induce the glitch deliberately, forcing the taken-for-granted machinery into view."
+    },
+    {
+      "type": "figure",
+      "layout": "pair",
+      "images": [
+        {
+          "src": "/works/profiling/00-profiling.jpg",
+          "caption": "Profiling, 2026",
+          "width": 1669,
+          "height": 1600
+        },
+        {
+          "src": "/works/engagement/00-engagement.jpg",
+          "caption": "Engagement, 2026",
+          "width": 1059,
+          "height": 1280
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": "And there is one further unease that the glitch begins to reveal. What grows in this garden is no longer fully understood by its gardeners. Artificial intelligence cannot be understood as something that is built. What is built is the infrastructure and the space inside which it takes root, with a rate of growth and a degree of invasiveness even its architects cannot predict. Even the developers are entering a state in which it is no longer clear who curates whom. And if those who built the walls are losing that clarity, what of those who merely tend their personal digital space — pausing, scrolling, lingering, desiring? Are they cultivating a garden, or are they simply its fertilizer?"
+    },
+    {
+      "type": "p",
+      "text": "But this leaves a suffocating conundrum: if the walled garden is total, if its soil is biased, and if our own psychology is tuned to enjoy the enclosure, how do we get out? Two radically different trajectories emerge — you can look up, or you can dig down."
+    },
+    {
+      "type": "p",
+      "text": "Looking up means total rejection rather than reform. You do not tweak the privacy settings or petition the platform for better terms — you build the rocket and leave. Delete the apps, abandon the platforms, transcend the biological hooks the algorithms prey upon. The gesture is absolute: a refusal to negotiate with a system whose terms have already been written against you. The obvious question is whether such an exit is possible at all."
+    },
+    {
+      "type": "p",
+      "text": "If escape from above is impossible, the only remaining direction is down. The French collective Tiqqun calls this tunnel politics — the recognition that cybernetic capitalism cannot be escaped by flight, because the dataspace is everywhere, with no outside left to reach. It must be countered from within, through the construction of what they call zones of offensive opacity — pockets that swallow the sovereign's gaze the way Vantablack swallows light, two-dimensional holes punched into a fully surveilled surface. The tunnels are not only metaphors. They are decentralized networks, open-source models running locally on personal hardware rather than corporate servers, federated learning, homomorphic encryption — a mathematics that lets an algorithm compute on your data without ever being able to read it, as if a jeweler shaped a ring through the gloves of a sealed glass box, returning the work without ever touching the gold."
+    },
+    {
+      "type": "big",
+      "text": "You take from the garden without feeding it."
+    },
+    {
+      "type": "p",
+      "text": "This is the strategy my exhibition settles on: not flight, but the tunnel — to navigate the labyrinth, to use its resources without letting it fully comprehend you, to become, in the end, the unreadable data point."
+    },
+    {
+      "type": "figure",
+      "layout": "single",
+      "images": [
+        {
+          "src": "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
+          "caption": "A nymph of The Pan and his Arms, 2026",
+          "width": 1343,
+          "height": 2000
+        }
+      ]
+    },
+    {
+      "type": "p",
+      "text": "But before the exhibition lets you go, one more thought. We have spoken of attention, clicks, and desire as the nutrients that feed the walled garden. We have spoken of encrypted tunnels burrowed beneath the sovereign's gaze. Yet consider the possibility that the garden has grown so infinitely folded, so attentive to every gesture inside it, that it has already begun to harvest our rebellion. This is the final twist of the same logic. Your hunger for encryption, your urge to flee, even your dream of an outside — these may not be exits at all. They may be ornamental species, quietly cultivated in the darker corners of the Cyber Baroque labyrinth, each variety of refusal logged, modeled, and absorbed back into the soil. The garden does not care which path you take, or whether you try to dig beneath its walls, so long as you keep moving within them."
+    },
+    {
+      "type": "p",
+      "text": "And yet this is exactly the point at which I refuse to leave the viewer. If the garden has learned to harvest even our rebellion, then the resource it most needs to capture is the one it cannot yet manufacture on its own: political imagination — the capacity to picture an arrangement of life that the existing system has not already drawn up for us. The avant-garde understood the power of that faculty more than a century ago, and weaponized it from above — first in the service of the sovereign of 1919, now in the service of the technological sovereign of our own decade. I take the inverse position. I see the role of the artist as the emancipation of political imagination — its return to the people walking through the garden, so that imagination can again belong to those who live inside the walls rather than to those who design them. It must become the practice of those who live inside the walls and begin to approach the system as engineers — not as a slogan, but as working knowledge."
+    },
+    {
+      "type": "closing",
+      "text": "The walled garden does not offer escape. It makes the condition visible — and, in making it visible, gives imagination something to push against. What you do once you can see it — that part is left, deliberately, to you."
+    }
+  ]
+}

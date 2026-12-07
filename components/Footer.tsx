@@ -1,10 +1,9 @@
-import { site, tools } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export function Footer() {
   const year = new Date().getFullYear();
 
   const links = [
-    { label: "Tools", href: tools.url, external: false },
     { label: "Email", href: `mailto:${site.contacts.email}`, external: false },
     { label: "Instagram", href: site.contacts.instagram, external: true },
     { label: "TikTok", href: site.contacts.tiktok, external: true },
