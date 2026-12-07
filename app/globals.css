@@ -120,6 +120,24 @@ body {
   animation: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.story-title {
+  animation: rise-in 0.7s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.round-button {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.close-button:hover,
+.story-link:hover .round-button,
+.close-button:focus-visible,
+.story-link:focus-visible .round-button {
+  background: #000;
+  color: #fff;
+}
+
 .close-cross {
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -129,16 +147,15 @@ body {
 }
 
 .story-arrow {
-  display: inline-block;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.story-nav:hover .story-arrow-right {
-  transform: translateX(6px);
+.story-link:hover .story-arrow {
+  translate: 2px 0;
 }
 
-.story-nav:hover .story-arrow-left {
-  transform: translateX(-6px);
+.story-link:hover .story-arrow.rotate-180 {
+  translate: -2px 0;
 }
 
 @keyframes work-panel-in {
@@ -263,6 +280,7 @@ body {
   .work-panel-enter,
   .nav-item-in,
   .work-story,
+  .story-title,
   .story-text,
   .story-image {
     animation: none;
