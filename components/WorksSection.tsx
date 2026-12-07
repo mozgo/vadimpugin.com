@@ -150,12 +150,12 @@ function WorkCard({
       aria-expanded={isActive}
       className="group block w-full min-w-0 text-left"
     >
-      <span className="relative mb-3 block aspect-[4/5] overflow-hidden bg-surface">
+      <span className="relative mb-3 block aspect-[4/5] overflow-hidden">
         <Image
           src={work.featuredImage}
           alt=""
           fill
-          className={`object-contain p-3 transition-[opacity,transform] duration-500 group-hover:scale-[1.02] group-hover:opacity-90 sm:p-4 ${
+          className={`object-contain object-bottom transition-[opacity,transform] duration-500 group-hover:scale-[1.02] group-hover:opacity-90 ${
             isActive ? "opacity-90" : ""
           }`}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
