@@ -232,16 +232,12 @@ export function WorksSection({
                 </h2>
                 <p className="label mt-3 text-muted">{label}</p>
               </div>
-              {withFeaturedEvent ? (
-                <div className="max-w-3xl md:col-span-8 lg:col-span-9">
-                  <h1 className="mb-2 text-xl font-medium leading-snug tracking-[-0.01em] md:text-2xl">
-                    {site.artist.name}, {site.artist.tagline}
-                  </h1>
-                  <p className="text-lg leading-snug text-muted md:text-2xl md:leading-snug">
-                    {site.artist.intro}
-                  </p>
-                </div>
-              ) : (
+              {withFeaturedEvent && (
+                <h1 className="sr-only">
+                  {site.artist.name}, {site.artist.tagline}
+                </h1>
+              )}
+              {!withFeaturedEvent && (
                 <div className="max-w-3xl md:col-span-8 lg:col-span-9">
                   <h1 className="text-lg leading-snug text-muted md:text-2xl md:leading-snug">
                     Earlier works by {site.artist.name}: sculpture, installation,

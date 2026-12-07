@@ -19,7 +19,7 @@
     "title": "The Walled Garden",
     "subtitle": "First solo exhibition · Plato, New York · June 2026",
     "description": "An alley of fabric arches, mascarons that watch the room, and Pan with his four nymphs: the Baroque garden as a machine for seeing, and the walled gardens of today's platforms.",
-    "image": "/works/the-pan-and-his-arms/00-76d87d_b868d6007ac2465eb16ffe2936f68aba.jpg",
+    "image": "/works/the-pan-and-his-arms/10-pan-full.jpg",
     "imageAlt": "The Pan and his Arms, ceramic mask of Pan lit against a dark wall",
     "workId": "the-walled-garden"
   },
@@ -28,8 +28,9 @@
       "id": "the-pan-and-his-arms",
       "title": "The Pan and his Arms",
       "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
-      "featuredImage": "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
+      "featuredImage": "/works/the-pan-and-his-arms/10-pan-full.jpg",
       "images": [
+        "/works/the-pan-and-his-arms/10-pan-full.jpg",
         "/works/the-pan-and-his-arms/00-76d87d_b868d6007ac2465eb16ffe2936f68aba.jpg",
         "/works/the-pan-and-his-arms/09-plato-hall.jpg",
         "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
