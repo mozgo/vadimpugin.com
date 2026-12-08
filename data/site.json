@@ -34,7 +34,10 @@
       "description": "Solo exhibition at Plato, 202 Bowery, New York. Opened June 4, 2026.\n\nWe think of a garden as a refuge, but the Baroque garden worked the other way round: people came to Versailles and Peterhof to be seen. The alley decides where you walk, the axis decides where you look. The garden is a machine for seeing. In advertising technology, a walled garden is the closed data perimeter of the platforms we use every day, built to keep us inside.\n\nIn the gallery an alley of fabric arches guides visitors through the space and leaves rare islands where they can hide from the sculptures' gaze, because here the sculptures watch the people. The alley leads to The Gatekeeper, and Pan with his four nymphs holds the hall. As in Rembrandt, light falls on the figure and the rest stays in shadow: the show makes visible what technology keeps out of the foreground.",
       "featuredImage": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
       "images": [
-        "/works/the-walled-garden/01-alley-gatekeeper.jpg"
+        "/works/the-walled-garden/01-alley-gatekeeper.jpg",
+        "/works/the-walled-garden/05-arches.jpg",
+        "/works/the-walled-garden/06-arches-wall.jpg",
+        "/works/the-walled-garden/04-gatekeeper-arch.jpg"
       ],
       "videos": [],
       "section": "2026"
@@ -48,6 +51,7 @@
       "featuredImage": "/works/the-gatekeeper/00-the-gatekeeper.jpg",
       "images": [
         "/works/the-gatekeeper/00-the-gatekeeper.jpg",
+        "/works/the-gatekeeper/02-the-gatekeeper-detail.jpg",
         "/works/the-gatekeeper/01-installation-view.jpg"
       ],
       "videos": [],
@@ -61,7 +65,8 @@
       "description": "2026. Glazed stoneware, glass. 73.7 × 39.4 × 15.2 cm (29 × 15.5 × 6 in)\n\nMascarons are faces set into walls, a Baroque tradition: they give a façade its rhythm and look down at passers-by. Watch Bird was made without sketches; the chance forms gathered into a face by themselves. It belongs to the bestiary that populates The Walled Garden.",
       "featuredImage": "/works/watch-bird/00-watch-bird.jpg",
       "images": [
-        "/works/watch-bird/00-watch-bird.jpg"
+        "/works/watch-bird/00-watch-bird.jpg",
+        "/works/watch-bird/01-watch-bird-side.jpg"
       ],
       "videos": [],
       "section": "2026"
@@ -74,7 +79,8 @@
       "description": "2026. Glazed ceramic, glass. 40.6 × 35.6 × 24.1 cm (16 × 14 × 9.5 in)\n\nMirrors and glass inside the mascarons make them static yet interactive: they reflect what happens in the room and follow it. You come to look at the show, and the show looks at you. The space turns slightly paranoid and uncanny, by design.",
       "featuredImage": "/works/supreme-misleader/00-supreme-misleader.jpg",
       "images": [
-        "/works/supreme-misleader/00-supreme-misleader.jpg"
+        "/works/supreme-misleader/00-supreme-misleader.jpg",
+        "/works/supreme-misleader/01-supreme-misleader-side.jpg"
       ],
       "videos": [],
       "section": "2026"
@@ -101,7 +107,23 @@
       "description": "2026. Glazed ceramic, glass, mirror, steel. 43.2 × 38.1 × 17.8 cm (17 × 15 × 7 in)\n\nProfiling acts as a beautiful but ruthless mechanism of capture. Behind the lens at its core lies a mirror, drawing your attention in order to distribute information about you into 15 steel balls arrayed along spike-like ceramic rays. These cold, fixed nodes are designed to pin down your digital shadow.\n\nThis work embodies the harvest. It reduces the wild complexity of human desires to static, predictable metrics and quietly places you on a product shelf to be sold.",
       "featuredImage": "/works/profiling/00-profiling.jpg",
       "images": [
-        "/works/profiling/00-profiling.jpg"
+        "/works/profiling/00-profiling.jpg",
+        "/works/profiling/01-profiling-angle.jpg",
+        "/works/profiling/02-profiling-shadow.jpg",
+        "/works/profiling/03-profiling-visitors.jpg"
+      ],
+      "videos": [],
+      "section": "2026"
+    },
+    {
+      "id": "attachment",
+      "title": "Attachment",
+      "year": "2025",
+      "medium": "Glazed stoneware, lenses, aluminum, LED, battery",
+      "description": "2025. Glazed stoneware, lenses, aluminum, LED, battery. 55.9 × 33 × 16.5 cm (22 × 13 × 6.5 in)\n\nIn the Walled Garden, flowers are interfaces, and most of them are predatory. They turn the room into an inverted panopticon: no tower, no guard, only the surfaces looking back.\n\nThe red dot is the lure, the same one that sits on an app icon on your phone, and the only way to put it out is to come closer.",
+      "featuredImage": "/works/attachment/00-attachment.jpg",
+      "images": [
+        "/works/attachment/00-attachment.jpg"
       ],
       "videos": [],
       "section": "2026"
@@ -116,7 +138,8 @@
       "images": [
         "/works/baroque-opera/00-act-1-emulation.jpg",
         "/works/baroque-opera/01-act-2-sublimation.jpg",
-        "/works/baroque-opera/02-act-3-subversion.jpg"
+        "/works/baroque-opera/02-act-3-subversion.jpg",
+        "/works/baroque-opera/03-installation-view.jpg"
       ],
       "videos": [],
       "section": "2026"
@@ -129,7 +152,8 @@
       "description": "2025. Glazed 3D-printed ceramic, hand-built stoneware, tin. 33 × 27.9 × 30.5 cm (13 × 11 × 12 in)\n\nFold joins 3D-printed and hand-built ceramics. Leibniz saw matter folded to infinity; the feed on your phone has no last page either. We keep scrolling not because we are looking for something, but because there is no reason to stop.\n\nFolds, thorns and masks make up Cyber Baroque: an excess that steers attention. Interfaces do the same, hidden behind smooth glass.",
       "featuredImage": "/works/fold/00-fold.jpg",
       "images": [
-        "/works/fold/00-fold.jpg"
+        "/works/fold/00-fold.jpg",
+        "/works/fold/01-fold-side.jpg"
       ],
       "videos": [],
       "section": "2026"
@@ -138,9 +162,11 @@
       "id": "the-pan-and-his-arms",
       "title": "The Pan and his Arms",
       "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
-      "featuredImage": "/works/the-walled-garden/02-pan-and-nymphs.jpg",
+      "featuredImage": "/works/the-pan-and-his-arms/11-pan-and-nymphs-hall.jpg",
       "images": [
-        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
+        "/works/the-pan-and-his-arms/11-pan-and-nymphs-hall.jpg",
+        "/works/the-pan-and-his-arms/13-pan-close.jpg",
+        "/works/the-pan-and-his-arms/12-hall-with-triptych.jpg",
         "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
         "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
         "/works/the-pan-and-his-arms/01-76d87d_5bc56d7ecfe74d1fb07bf9fa64b133b1.jpg",

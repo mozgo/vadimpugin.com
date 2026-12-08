@@ -91,8 +91,8 @@
         {
           "src": "/works/fold/00-fold.jpg",
           "caption": "Fold, 2025",
-          "width": 765,
-          "height": 922
+          "width": 960,
+          "height": 1280
         }
       ]
     },
@@ -213,8 +213,8 @@
         {
           "src": "/works/profiling/00-profiling.jpg",
           "caption": "Profiling, 2026",
-          "width": 1669,
-          "height": 1600
+          "width": 1176,
+          "height": 1280
         },
         {
           "src": "/works/engagement/00-engagement.jpg",
