@@ -34,7 +34,10 @@
       "description": "Solo exhibition at Plato, 202 Bowery, New York. Opened June 4, 2026.\n\nWe think of a garden as a refuge, but the Baroque garden worked the other way round: people came to Versailles and Peterhof to be seen. The alley decides where you walk, the axis decides where you look. The garden is a machine for seeing. In advertising technology, a walled garden is the closed data perimeter of the platforms we use every day, built to keep us inside.\n\nIn the gallery an alley of fabric arches guides visitors through the space and leaves rare islands where they can hide from the sculptures' gaze, because here the sculptures watch the people. The alley leads to The Gatekeeper, and Pan with his four nymphs holds the hall. As in Rembrandt, light falls on the figure and the rest stays in shadow: the show makes visible what technology keeps out of the foreground.",
       "featuredImage": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
       "images": [
-        "/works/the-walled-garden/01-alley-gatekeeper.jpg"
+        "/works/the-walled-garden/01-alley-gatekeeper.jpg",
+        "/works/the-walled-garden/05-arches.jpg",
+        "/works/the-walled-garden/06-arches-wall.jpg",
+        "/works/the-walled-garden/04-gatekeeper-arch.jpg"
       ],
       "videos": [],
       "section": "2026"
@@ -159,17 +162,11 @@
       "id": "the-pan-and-his-arms",
       "title": "The Pan and his Arms",
       "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
-      "featuredImage": "/works/the-walled-garden/02-pan-and-nymphs.jpg",
+      "featuredImage": "/works/the-pan-and-his-arms/11-pan-and-nymphs-hall.jpg",
       "images": [
-        "/works/the-walled-garden/02-pan-and-nymphs.jpg",
-        "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
-        "/works/the-pan-and-his-arms/08-nymph-plato-dark.jpg",
-        "/works/the-pan-and-his-arms/01-76d87d_5bc56d7ecfe74d1fb07bf9fa64b133b1.jpg",
-        "/works/the-pan-and-his-arms/02-76d87d_2cf76df9ae1f4fed890bf8eb45f6cbf0.jpg",
-        "/works/the-pan-and-his-arms/03-76d87d_2e440fa876154cf982fd51fd58def922.jpg",
-        "/works/the-pan-and-his-arms/04-76d87d_c7db36d32a5b42519dd28c5a045c36a4.jpg",
-        "/works/the-pan-and-his-arms/05-76d87d_fa20f3c8539a471ea36290d8bb11bcab.jpg",
-        "/works/the-pan-and-his-arms/06-76d87d_7e17745628de47ceba40df1e288879ba.jpg"
+        "/works/the-pan-and-his-arms/11-pan-and-nymphs-hall.jpg",
+        "/works/the-pan-and-his-arms/13-pan-close.jpg",
+        "/works/the-pan-and-his-arms/12-hall-with-triptych.jpg"
       ],
       "videos": [],
       "section": "2026"
