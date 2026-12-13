@@ -1,5 +1,6 @@
 "use client";
 
+import { newsletter } from "@/lib/newsletter";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -103,7 +104,7 @@ export function NewsletterForm({
         </p>
       ) : null}
       <p className={`mt-4 max-w-[36rem] text-[0.8125rem] leading-snug ${muted}`}>
-        You&apos;ll get one email to confirm. Every letter has a one-click unsubscribe link. Your address is used
+        You&apos;ll get one email to confirm, from {newsletter.email}. Every letter has a one-click unsubscribe link. Your address is used
         only for this newsletter and never sold. See the{" "}
         <Link href="/privacy" className="text-link">
           privacy notice

@@ -4,7 +4,6 @@ import { Header } from "@/components/Header";
 import { Fill } from "@/components/Placeholder";
 import { Section } from "@/components/Section";
 import { newsletter } from "@/lib/newsletter";
-import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy · Vadim Pugin Art",
@@ -24,7 +23,7 @@ function Part({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default function PrivacyPage() {
-  const email = site.contacts.email;
+  const email = newsletter.email;
   return (
     <>
       <Header />
