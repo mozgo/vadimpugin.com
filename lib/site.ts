@@ -73,4 +73,5 @@ export const navItems = [
   { id: "statement", label: "Statement", href: "/#statement" },
   { id: "bio", label: "Bio", href: "/#bio" },
   { id: "contacts", label: "Contacts", href: "/#contacts" },
+  { id: "newsletter", label: "Subscribe", href: "/#newsletter", cta: true },
 ] as const;

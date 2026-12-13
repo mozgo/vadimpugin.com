@@ -10,7 +10,17 @@ const errors: Record<string, string> = {
   not_open: "Signups open soon.",
 };
 
-export function NewsletterForm({ source = "site", large = false }: { source?: string; large?: boolean }) {
+export function NewsletterForm({
+  source = "site",
+  large = false,
+  dark = false,
+}: {
+  source?: string;
+  large?: boolean;
+  dark?: boolean;
+}) {
+  const rule = dark ? "border-white" : "border-black";
+  const muted = dark ? "text-white/60" : "text-muted";
   const [state, setState] = useState<State>("idle");
   const [message, setMessage] = useState("");
 
@@ -44,11 +54,11 @@ export function NewsletterForm({ source = "site", large = false }: { source?: st
 
   if (state === "sent" || state === "preview") {
     return (
-      <div className="border-t border-black pt-4" role="status">
+      <div className={`border-t ${rule} pt-4`} role="status">
         <p className={`${large ? "text-2xl md:text-3xl" : "text-xl md:text-2xl"} font-medium tracking-[-0.01em]`}>
           Almost there. Check your inbox.
         </p>
-        <p className="mt-2 text-[0.9375rem] text-muted">
+        <p className={`mt-2 text-[0.9375rem] ${muted}`}>
           Click the link in the email to confirm. Until you do, nothing is sent to you.
           {state === "preview" ? " (Preview: nothing was saved.)" : ""}
         </p>
@@ -57,8 +67,8 @@ export function NewsletterForm({ source = "site", large = false }: { source?: st
   }
 
   return (
-    <form onSubmit={onSubmit} className="border-t border-black pt-4" noValidate={false}>
-      <label htmlFor={`nl-email-${source}`} className="label mb-3 block text-muted">
+    <form onSubmit={onSubmit} className={`border-t ${rule} pt-4`}>
+      <label htmlFor={`nl-email-${source}`} className={`label mb-3 block ${muted}`}>
         Email
       </label>
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -70,12 +80,12 @@ export function NewsletterForm({ source = "site", large = false }: { source?: st
           autoComplete="email"
           inputMode="email"
           placeholder="you@example.com"
-          className={`min-w-0 flex-1 border-b border-black bg-transparent py-2 ${large ? "text-2xl" : "text-xl"} font-medium tracking-[-0.01em] outline-none placeholder:text-black/25 focus-visible:outline-none`}
+          className={`min-w-0 flex-1 border-b ${rule} bg-transparent py-2 ${large ? "text-2xl md:text-3xl" : "text-xl"} font-medium tracking-[-0.01em] outline-none ${dark ? "placeholder:text-white/30" : "placeholder:text-black/25"} focus-visible:outline-none`}
         />
         <button
           type="submit"
           disabled={state === "sending"}
-          className="bg-black px-6 py-3 text-[0.9375rem] font-medium text-white transition-opacity hover:opacity-80 disabled:opacity-50"
+          className={`${dark ? "bg-white text-black" : "bg-black text-white"} px-7 py-3.5 text-base font-medium transition-opacity hover:opacity-80 disabled:opacity-50`}
         >
           {state === "sending" ? "Sending…" : "Subscribe"}
         </button>
@@ -92,7 +102,7 @@ export function NewsletterForm({ source = "site", large = false }: { source?: st
           {message}
         </p>
       ) : null}
-      <p className="mt-4 max-w-[36rem] text-[0.8125rem] leading-snug text-muted">
+      <p className={`mt-4 max-w-[36rem] text-[0.8125rem] leading-snug ${muted}`}>
         You&apos;ll get one email to confirm. Every letter has a one-click unsubscribe link. Your address is used
         only for this newsletter and never sold. See the{" "}
         <Link href="/privacy" className="text-link">

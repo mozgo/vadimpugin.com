@@ -79,7 +79,11 @@ export function Header() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     data-active={active ? "true" : undefined}
-                    className="nav-link text-[0.9375rem] font-medium"
+                    className={
+                      "cta" in item
+                        ? "bg-black px-4 py-2 text-[0.9375rem] font-medium text-white transition-opacity hover:opacity-80"
+                        : "nav-link text-[0.9375rem] font-medium"
+                    }
                   >
                     {item.label}
                   </Link>
@@ -89,6 +93,14 @@ export function Header() {
           </ul>
         </nav>
 
+        <div className="flex items-center gap-3 md:hidden">
+        <Link
+          href="/#newsletter"
+          onClick={() => setMenuOpen(false)}
+          className="bg-black px-3 py-1.5 text-[0.875rem] font-medium text-white"
+        >
+          Subscribe
+        </Link>
         <button
           type="button"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -111,6 +123,7 @@ export function Header() {
             />
           </span>
         </button>
+        </div>
       </div>
 
       <nav
@@ -134,7 +147,9 @@ export function Header() {
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className="flex items-center justify-between py-4 text-[1.75rem] font-medium leading-tight tracking-[-0.02em]"
+                  className={`flex items-center justify-between py-4 text-[1.75rem] font-medium leading-tight tracking-[-0.02em] ${
+                    "cta" in item ? "-mx-4 bg-black px-4 text-white sm:-mx-6 sm:px-6" : ""
+                  }`}
                 >
                   {item.label}
                   {active && <span aria-hidden="true" className="h-2 w-2 bg-black" />}
