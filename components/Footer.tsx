@@ -7,6 +7,8 @@ export function Footer() {
     { label: "Email", href: `mailto:${site.contacts.email}`, external: false },
     { label: "Instagram", href: site.contacts.instagram, external: true },
     { label: "TikTok", href: site.contacts.tiktok, external: true },
+    { label: "Newsletter", href: "/#newsletter", external: false },
+    { label: "Privacy", href: "/privacy", external: false },
   ];
 
   return (
