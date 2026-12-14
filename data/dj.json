@@ -1,0 +1,17 @@
+{
+  "name": "Mozgo",
+  "kicker": "DJ",
+  "intro": "Mozgo is the DJ name of Vadim Pugin, a New York based artist. His sets run through cosmic disco, italo-house, indie dance, electro and synth-pop, with a long love for italo disco and Yugoslav electronic music.",
+  "about": [
+    "He plays in New York. Before the decks he played in bands and toured, and he still exhibits as a sound artist."
+  ],
+  "styles": ["Cosmic disco", "Italo-house", "Indie dance", "Electro", "Synth-pop"],
+  "listen": [
+    { "label": "SoundCloud", "handle": "soundcloud.com/mozgo", "href": "https://soundcloud.com/mozgo" }
+  ],
+  "rider": [
+    { "item": "Players", "value": "Pioneer DJ CDJ-3000, linked" },
+    { "item": "Mixer", "value": "Pioneer DJ DJM-A9" },
+    { "item": "Monitors", "value": "Booth monitors at the DJ position, with their own level control" }
+  ]
+}

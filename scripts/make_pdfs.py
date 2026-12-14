@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "downloads"
 FONTS = Path(__file__).resolve().parent / "fonts"
 
+DJ = json.loads((ROOT / "data" / "dj.json").read_text())
 SITE = json.loads((ROOT / "data" / "site.json").read_text())
 ARTIST = json.loads((ROOT / "data" / "artist.json").read_text())
 
@@ -431,8 +432,34 @@ def make_press():
     return build("Vadim-Pugin_Press-Kit.pdf", "Press kit", "Bio, statement, images and contacts", story)
 
 
+# ---------- DJ rider ----------
+
+def make_rider():
+    story = masthead("DJ rider", [Paragraph(f"DJ {esc(DJ['name'])}", S["lead"]), Spacer(1, 2.5 * mm)])
+    data = [[Paragraph(esc(r["item"]), S["rowNote"]), Paragraph(esc(r["value"]), S["row"])] for r in DJ["rider"]]
+    t = Table(data, colWidths=[30 * mm, RIGHT_COL - 30 * mm])
+    style = [
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.6 * mm),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6 * mm),
+        ("TOPPADDING", (0, 0), (-1, 0), 0),
+    ]
+    for i in range(len(data) - 1):
+        style.append(("LINEBELOW", (0, i), (-1, i), 0.4, HAIR))
+    t.setStyle(TableStyle(style))
+    story += two_col(section_label("Technical rider"), [t])
+    story += [Spacer(1, 8 * mm)]
+    listen = "<br/>".join(f"{esc(l['label'])}: {esc(l['handle'])}" for l in DJ["listen"])
+    story += two_col(section_label("Listen"), [Paragraph(listen, S["body"])])
+    story += [Spacer(1, 8 * mm)]
+    story += two_col(section_label("Booking"), [Paragraph(f"{esc(EMAIL)}<br/>Instagram {esc(INSTAGRAM)}<br/>{WEB}/mozgo", S["body"])])
+    return build("Mozgo_DJ-Rider.pdf", "DJ rider", "Technical rider for DJ Mozgo", story)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (make_cv, make_bio, make_catalog, make_press):
+    for make in (make_cv, make_bio, make_catalog, make_press, make_rider):
         p = make()
         print(f"{p.relative_to(ROOT)}  {p.stat().st_size / 1024:.0f} KB")

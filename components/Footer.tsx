@@ -10,6 +10,7 @@ export function Footer() {
     { label: "Catalog", href: "/catalog", external: false },
     { label: "Writings", href: "/writings", external: false },
     { label: "Process", href: "/process", external: false },
+    { label: "DJ Mozgo", href: "/mozgo", external: false },
     { label: "Email", href: `mailto:${site.contacts.email}`, external: false },
     { label: "Instagram", href: site.contacts.instagram, external: true },
     { label: "TikTok", href: site.contacts.tiktok, external: true },
