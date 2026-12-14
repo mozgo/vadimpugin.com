@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/meta";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { WorksSection } from "@/components/WorksSection";
 import { archiveWorks } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Archive · Vadim Pugin Art",
+export const metadata: Metadata = pageMeta({
+  path: "/archive",
+  title: "Archive",
   description:
     "Earlier works by Vadim Pugin: sculpture, installation, sound and performance.",
-  alternates: { canonical: "/archive" },
-};
+});
 
 export default function ArchivePage() {
   return (

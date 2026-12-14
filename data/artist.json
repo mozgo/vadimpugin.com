@@ -1,0 +1,84 @@
+{
+  "born": "b. 1986, USSR. Lives and works in New York.",
+  "shortBio": "Vadim Pugin (b. 1986, USSR) is a New York–based multidisciplinary artist working primarily in ceramics, with sculpture and installation. His long-form project The Walled Garden reads the Baroque garden as a machine for seeing and maps it onto the closed architectures of digital platforms; he calls its visual language Cyber Baroque. In 2026 he opened his first solo exhibition, The Walled Garden, at Plato in New York, and was an artist in residence at the International Studio, Taoxichuan, in Jingdezhen, China.",
+  "cv": [
+    {
+      "id": "exhibitions",
+      "title": "Exhibitions",
+      "rows": [
+        { "year": "2026", "title": "The Walled Garden", "note": "Plato, New York · solo, June to July" },
+        { "year": "2025", "title": "Exaltation", "note": "Plato Gallery, New York · group" },
+        { "year": "2024", "title": "The New Uncanny", "note": "The New Uncanny Gallery, New York · group" },
+        { "year": "2023", "title": "Open Competition for Urban Sculpture", "note": "Vyksa Festival, Russia · winner, with Resistor Group" },
+        { "year": "2022", "title": "IX Moscow International Biennale of Contemporary Art", "note": "Tretyakov Gallery, Moscow · group" },
+        { "year": "2022", "title": "Everything Counts", "note": "Ground Solyanka, Moscow · group" },
+        { "year": "2022", "title": "Run from Freedom", "note": "Online · group" }
+      ]
+    },
+    {
+      "id": "residencies",
+      "title": "Residencies",
+      "rows": [
+        { "year": "2026", "title": "International Studio, Taoxichuan", "note": "Jingdezhen, China · October 28 to December 21, porcelain and glaze research" }
+      ]
+    },
+    {
+      "id": "talks",
+      "title": "Talks",
+      "rows": [
+        { "year": "2026", "title": "Accident and Ornament", "note": "Lecture on Cyber Baroque for the ceramics staff, Taoxichuan, Jingdezhen" }
+      ]
+    },
+    {
+      "id": "memberships",
+      "title": "Memberships",
+      "rows": [
+        { "title": "President, Sculpture Space NYC", "note": "New York" },
+        { "title": "Member, Fat Cat Fab Lab", "note": "New York" }
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "rows": [
+        { "title": "Learning Environment art school", "note": "Three-year program in the studios of Dmitry Morozov (::vtol::), Alexander Povzner and Arseny Zhilyaev, Moscow" },
+        { "title": "MA, Marketing", "note": "Russian State University for the Humanities (RSUH), Moscow" },
+        { "title": "BA", "note": "Moscow Polytechnic University, Moscow" }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Digital tools",
+      "rows": [
+        { "year": "2026", "title": "Tessellicious!, Dominator, Archimetry", "note": "Browser-based design tools for tile reliefs, small architecture and objects from mathematics, with export to fabrication files · tools.vadimpugin.com" }
+      ]
+    },
+    {
+      "id": "professional",
+      "title": "Professional",
+      "rows": [
+        { "title": "18 years in advertising technology", "note": "Including C-level roles" },
+        { "year": "2026", "title": "Founder, Mozgo Labs", "note": "New York · creative and marketing studio" }
+      ]
+    }
+  ],
+  "media": "Ceramics (4 years): hand-built stoneware and earthenware, porcelain slab work, 3D-printed ceramic, underglaze, glazing to cone 6. Also integrated into the work: glass and mirror, steel armatures, LED matrices and microcontrollers. Digital design and fabrication: 3D modeling, mold making, curve and mesh export for 3D printing, laser cutting and CNC.",
+  "catalog": [
+    { "id": "the-pan-and-his-arms", "year": "2026", "materials": "Mixed-media installation: glazed ceramic, steel, LCD screens, mini computer, stepper motors, acrylic", "size": "Height approx. 200 cm (79 in)" },
+    { "id": "the-gatekeeper", "year": "2026", "materials": "Glazed stoneware, glass, mirror, cotton", "size": "73.7 × 61 × 15.2 cm (29 × 24 × 6 in)" },
+    { "id": "watch-bird", "year": "2026", "materials": "Glazed stoneware, glass", "size": "73.7 × 39.4 × 15.2 cm (29 × 15.5 × 6 in)" },
+    { "id": "supreme-misleader", "year": "2026", "materials": "Glazed ceramic, glass", "size": "40.6 × 35.6 × 24.1 cm (16 × 14 × 9.5 in)" },
+    { "id": "engagement", "year": "2026", "materials": "Glazed ceramic, steel", "size": "61 × 38.1 × 27.9 cm (24 × 15 × 11 in)" },
+    { "id": "profiling", "year": "2026", "materials": "Glazed ceramic, glass, mirror, steel", "size": "43.2 × 38.1 × 17.8 cm (17 × 15 × 7 in)" },
+    { "id": "baroque-opera", "year": "2026", "materials": "Triptych: Act 1: Emulation, Act 2: Sublimation, Act 3: Subversion. Painted polymer, glass, mirror, glazed ceramic", "size": "27.9 × 27.9 × 27.9 cm (11 × 11 × 11 in) each" },
+    { "id": "attachment", "year": "2025", "materials": "Glazed stoneware, lenses, aluminum, LED, battery", "size": "55.9 × 33 × 16.5 cm (22 × 13 × 6.5 in)" },
+    { "id": "fold", "year": "2025", "materials": "Glazed 3D-printed ceramic, hand-built stoneware, tin", "size": "33 × 27.9 × 30.5 cm (13 × 11 × 12 in)" },
+    { "id": "sea-heart-cradle", "year": "2025", "materials": "Glazed earthenware, sea urchin test, aluminum, LED matrix, microcontroller", "size": "71 × 60 × 30.5 cm (28 × 24 × 12 in)" },
+    { "id": "the-observer", "year": "", "materials": "Ceramics, steel, mirror, glass", "size": "27.9 × 12.7 × 16.5 cm (11 × 5 × 6.5 in)" },
+    { "id": "the-19th-year-of-the-tides", "year": "", "materials": "Glazed ceramics, wood, metal, microcontroller, LEDs, glass, resin", "size": "60 × 30 × 30 cm (24 × 12 × 12 in)" },
+    { "id": "sculptures-objects-videoart-soundart", "year": "", "materials": "Installation of two objects: ceramics, amplifier, sensors, microphone, LEDs, controller", "size": "Object 1: 75 × 60 × 50 cm (30 × 24 × 16 in). Object 2: 30 × 30 × 25 cm" },
+    { "id": "baobab-tales", "year": "2023", "materials": "Sound sculpture of birdhouses with recording feeders, with Resistor Group", "size": "Height 7 m" },
+    { "id": "dunes-secret", "year": "", "materials": "", "size": "" },
+    { "id": "sculptures-art-objects-soundart-videoart", "year": "", "materials": "Performance", "size": "" }
+  ]
+}

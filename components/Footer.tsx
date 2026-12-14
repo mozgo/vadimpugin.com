@@ -4,6 +4,12 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   const links = [
+    { label: "CV", href: "/cv", external: false },
+    { label: "Bio", href: "/bio", external: false },
+    { label: "Press kit", href: "/press", external: false },
+    { label: "Catalog", href: "/catalog", external: false },
+    { label: "Writings", href: "/writings", external: false },
+    { label: "Process", href: "/process", external: false },
     { label: "Email", href: `mailto:${site.contacts.email}`, external: false },
     { label: "Instagram", href: site.contacts.instagram, external: true },
     { label: "TikTok", href: site.contacts.tiktok, external: true },

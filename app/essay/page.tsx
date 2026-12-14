@@ -16,8 +16,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "article",
     title: `${essay.title}: an essay by ${essay.author}`,
+    description: lead && "text" in lead ? lead.text : undefined,
     url: "https://www.vadimpugin.com/essay",
+    siteName: "Vadim Pugin Art",
     images: [{ url: essay.hero.src, width: essay.hero.width, height: essay.hero.height }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${essay.title}: an essay by ${essay.author}`,
+    description: lead && "text" in lead ? lead.text : undefined,
+    images: [essay.hero.src],
   },
 };
 

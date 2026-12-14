@@ -1,0 +1,34 @@
+{
+  "studio": [
+    {
+      "src": "/process/01-studio-installation.jpg",
+      "caption": "In the studio: an installation in progress",
+      "width": 1088,
+      "height": 1448
+    },
+    {
+      "src": "/process/02-horn-workbench.jpg",
+      "caption": "A horn form on the workbench, before glazing",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "src": "/process/03-horn.jpg",
+      "caption": "Horn, unglazed",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "src": "/process/04-horn-side.jpg",
+      "caption": "Horn, unglazed, side view",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "src": "/process/05-wall-sculpture.jpg",
+      "caption": "A wall sculpture with blue glass eyes, in progress",
+      "width": 2000,
+      "height": 1500
+    }
+  ]
+}

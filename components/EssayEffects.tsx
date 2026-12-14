@@ -11,7 +11,7 @@ export function EssayEffects() {
 
   useEffect(() => {
     const bar = barRef.current;
-    const article = document.getElementById("essay");
+    const article = document.querySelector<HTMLElement>("#essay, #talk");
     if (!bar || !article) return;
 
     let frame = 0;
