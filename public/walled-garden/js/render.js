@@ -28,7 +28,7 @@ void main(){
   vec4 v = uView * vec4(w, 1.0);
   gl_Position = uProj * v;
   vC = mix(uFog, c * uDim, fogf(p));
-  gl_PointSize = clamp(uSize * (0.75 + 0.5 * r2) * uFocal / max(-v.z, 0.05), 1.0, 56.0);
+  gl_PointSize = clamp(uSize * (0.75 + 0.5 * r2) * uFocal / max(-v.z, 3.2), 1.0, 24.0);
 }`;
 const SOLID_FS = `#version 300 es
 precision mediump float; in vec3 vC; out vec4 o;

@@ -657,7 +657,7 @@ async function boot() {
 }
 
 $('enter').addEventListener('click', () => {
-  music.start(); music.setElement(el());
+  try { music.start(); music.setElement(el()); } catch (e) { /* the garden is silent here */ }
   $('intro').classList.add('gone');
   setTimeout(() => { $('intro').hidden = true; }, 1400);
   st.started = true; st.lastInput = performance.now();

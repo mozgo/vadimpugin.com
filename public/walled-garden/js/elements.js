@@ -33,7 +33,7 @@ export const ELEMENTS = [
     key: 'metal', han: '金', name: 'Metal', realm: 'interfaces', note: 'shang', tonic: 62, // D4
     sky: '#05060a', horizon: '#1d222b', fog: 0.016,
     hedge: ['#8f98a3', '#b4bcc6', '#d9dee5', '#6a727c'], ground: '#0a0c0f', gravel: '#c7ccd4',
-    fill: '#101318', broderie: '#ffffff', stone: '#e6eaef', water: '#d2ecff', glow: '#ffffff',
+    fill: '#101318', broderie: '#dfe7f0', stone: '#e6eaef', water: '#d2ecff', glow: '#ffffff',
     accent: '#8fb8ff', eye: '#0a1a40', bend: -0.0035, motion: 'glint', broderieStyle: 'star',
     topiary: 'crystal', arch: 'drape', mode: 'mixolydian',
   },

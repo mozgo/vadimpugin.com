@@ -4,7 +4,7 @@
 
 import { rng, shuffleInPlace } from './util.js';
 
-const BASE = '/walled-garden/';
+const BASE = new URL('../', import.meta.url).href;
 
 export async function loadWorks() {
   const res = await fetch(BASE + 'works.json');
