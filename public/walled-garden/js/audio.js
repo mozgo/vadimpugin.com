@@ -5,14 +5,17 @@
 // which near the fountain add up to a roar.
 
 import { hash2, clamp } from './util.js';
+import { phrase, PHRASE_STEPS, PHRASES } from './chorale.js';
 
 const SCALES = {
   major: [0, 2, 4, 5, 7, 9, 11], lydian: [0, 2, 4, 6, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10],
   mixolydian: [0, 2, 4, 5, 7, 9, 10], aeolian: [0, 2, 3, 5, 7, 8, 10],
 };
-const GROUND = [0, 4, 5, 2, 3, 0, 3, 4]; // a chaconne: I V vi iii IV I IV V
 const PENTA = [0, 2, 4, 7, 9];
-const STEP = 0.5, BAR = 8;
+const BPM = { wood: 72, fire: 88, earth: 58, metal: 66, water: 56 }; // quarter notes a minute
+const SEED = { wood: 1, fire: 2, earth: 3, metal: 4, water: 5 };
+const PAN = [0, -0.35, 0.35, 0.1];  // bass, tenor, alto, soprano: each voice in its own place
+const LOUD = [0.075, 0.05, 0.05, 0.065];
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const epochNow = () => (performance.timeOrigin + performance.now()) / 1000;
 
@@ -68,7 +71,8 @@ export class Music {
     this.master.gain.setTargetAtTime(m ? 0 : 0.85, this.ctx.currentTime, 0.3);
   }
   setElement(el) {
-    this.el = el; this.scale = SCALES[el.mode];
+    this.el = el; this.scale = SCALES[el.mode]; this.lastStep = -1;
+    this.eighth = 30 / BPM[el.key]; this.minor = el.mode === 'dorian' || el.mode === 'aeolian';
     if (this.ctx) this.wet.gain.setTargetAtTime(el.key === 'water' ? 0.9 : el.key === 'earth' ? 0.3 : 0.55, this.ctx.currentTime, 1);
   }
   setNear(fountain, clarity) {
@@ -83,37 +87,55 @@ export class Music {
 
   tick() {
     if (!this.ctx || !this.el || this.ctx.state !== 'running') return;
-    const now = epochNow(), ac = this.ctx.currentTime, ahead = 0.35;
-    const first = Math.ceil(now / STEP), last = Math.floor((now + ahead) / STEP);
+    const now = epochNow(), ac = this.ctx.currentTime, ahead = 0.35, E = this.eighth;
+    const first = Math.ceil(now / E), last = Math.floor((now + ahead) / E);
     for (let st = Math.max(first, this.lastStep + 1); st <= last; st++) {
       this.lastStep = st;
-      const when = ac + (st * STEP - now);
+      const when = ac + (st * E - now);
       this.step(st, when);
     }
   }
 
+  // the chorale sounding now: phrase and chorale are counted on the world's clock
   step(st, when) {
-    const bar = Math.floor(st / BAR), pos = ((st % BAR) + BAR) % BAR;
-    const deg = GROUND[((bar % GROUND.length) + GROUND.length) % GROUND.length];
-    const el = this.el;
-    if (pos === 0) {
-      this.pluck(this.note(deg, -2), when, 3.6, 0.16, 'bass');
-      this.pad([deg, deg + 2, deg + 4].map((d) => this.note(d, -1)), when, BAR * STEP);
+    const el = this.el, E = this.eighth;
+    const ph = Math.floor(st / PHRASE_STEPS), pos = st - ph * PHRASE_STEPS;
+    const chorale = Math.floor(ph / PHRASES), p = ph - chorale * PHRASES;
+    const music = phrase(el.tonic % 12, this.minor, chorale, p, SEED[el.key]);
+    for (const n of music.notes) {
+      if (n.at !== pos) continue;
+      const m = n.midi;
+      const loud = LOUD[n.voice] * (n.voice === 3 ? 1 + 0.6 * this.clarity : 1);
+      this.sing(m, when, n.len * E, loud, n.voice);
     }
-    const density = el.key === 'earth' ? 0.35 : el.key === 'fire' ? 0.95 : el.key === 'water' ? 0.5 : 0.75;
-    const pattern = [0, 2, 4, 7, 4, 2, 4, 9];
-    if (hash2(st, 17) < density + this.clarity * 0.2) {
-      const d = deg + pattern[pos] + (hash2(st, 3) < 0.15 ? 1 : 0);
-      this.pluck(this.note(d, 0), when, 1.6, 0.07 + 0.05 * this.clarity, 'lead');
-    }
-    if (el.key === 'fire' && hash2(st, 9) < 0.5) this.pluck(this.note(deg + pattern[(pos + 3) % 8], 1), when + STEP / 2, 0.9, 0.035, 'lead');
+  }
+
+  // one voice of the chorale: an organ where the phase is soft, a harpsichord or bells where it is bright
+  sing(m, when, dur, gain, v) {
+    const k = this.el.key;
+    if (k === 'fire') return this.pluck(m, when, Math.max(dur * 1.6, 1.1), gain * 1.3, v === 0 ? 'bass' : 'lead', PAN[v]);
+    if (k === 'metal') return this.pluck(m, when, Math.max(dur * 2.2, 1.6), gain * 1.2, v === 0 ? 'bass' : 'lead', PAN[v]);
+    const ctx = this.ctx, f = mtof(m);
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), lp = ctx.createBiquadFilter(), out = ctx.createGain();
+    o1.type = k === 'earth' ? 'square' : 'triangle'; o2.type = 'sine';
+    o1.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = k === 'water' ? 0.15 : 0.3;
+    lp.type = 'lowpass'; lp.frequency.value = k === 'earth' ? 1100 : k === 'water' ? 1500 : 2400; lp.Q.value = 0.4;
+    const a = 0.035, rel = 0.12, hold = Math.max(dur - 0.02, a + 0.01);
+    out.gain.setValueAtTime(0, when); out.gain.linearRampToValueAtTime(gain, when + a);
+    out.gain.setValueAtTime(gain * 0.92, when + hold * 0.6); out.gain.linearRampToValueAtTime(gain * 0.85, when + hold);
+    out.gain.linearRampToValueAtTime(0, when + hold + rel);
+    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(out);
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (pan) { pan.pan.value = PAN[v]; out.connect(pan); pan.connect(this.dry); pan.connect(this.send); }
+    else { out.connect(this.dry); out.connect(this.send); }
+    for (const o of [o1, o2]) { o.start(when); o.stop(when + hold + rel + 0.05); }
   }
 
   voice(type) {
     return { wood: ['triangle', 'sawtooth'], fire: ['sawtooth', 'square'], earth: ['square', 'triangle'], metal: ['sine', 'sine'], water: ['sine', 'triangle'] }[this.el.key];
   }
 
-  pluck(m, when, dur, gain, role) {
+  pluck(m, when, dur, gain, role, panAt) {
     const ctx = this.ctx, f = mtof(m), el = this.el;
     const out = ctx.createGain(), lp = ctx.createBiquadFilter(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     lp.type = 'lowpass';
@@ -134,7 +156,7 @@ export class Music {
       o1.connect(lp); o2.connect(g2); g2.connect(lp); nodes.push(o1, o2);
     }
     lp.connect(out);
-    if (pan) { pan.pan.value = role === 'bass' ? 0 : (hash2(Math.round(when * 100), 5) - 0.5) * 1.2; out.connect(pan); pan.connect(this.dry); pan.connect(this.send); }
+    if (pan) { pan.pan.value = panAt !== undefined ? panAt : role === 'bass' ? 0 : (hash2(Math.round(when * 100), 5) - 0.5) * 1.2; out.connect(pan); pan.connect(this.dry); pan.connect(this.send); }
     else { out.connect(this.dry); out.connect(this.send); }
     for (const n of nodes) { n.start(when); n.stop(when + dur + 0.05); }
   }

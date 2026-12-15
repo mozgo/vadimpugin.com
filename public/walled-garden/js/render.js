@@ -8,7 +8,7 @@ uniform mat4 uProj, uView; uniform float uTime, uBend, uFocal, uFogD; uniform ve
 uint hh(uint x){ x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16; return x; }
 float rnd(uint x){ return float(hh(x)) * (1.0 / 4294967295.0); }
 vec3 bend(vec3 p){ p.y += uBend * dot(p.xz, p.xz); return p; }
-float fogf(vec3 p){ float d = length(p.xz) * uFogD; return exp(-d * d * 1.25); }
+float fogf(vec3 p){ float d = length(p.xz) * uFogD; float d2 = d * d; return exp(-d2 * d2); }
 `;
 
 const SOLID_VS = PRE + `

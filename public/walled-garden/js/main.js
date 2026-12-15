@@ -103,7 +103,7 @@ function frameUniforms(now) {
     proj: perspective(FOV, aspect, 0.05, 400),
     rot3: new Float32Array([view[0], view[4], view[8], view[1], view[5], view[9], view[2], view[6], view[10]]),
     time: (Date.now() / 1000) % 3600,
-    bend: st.bend, focal: Hh / (2 * tan), fogD: (e.key === 'water' ? 1 / 52 : 1 / 46) * (st.y > 6 ? 0.75 : 1),
+    bend: st.bend, focal: Hh / (2 * tan), fogD: (e.key === 'water' ? 1 / 64 : 1 / 68) * 1,
     fog: hexf(e.sky).map((v) => v * st.dim), sky: hexf(e.sky).map((v) => v * st.dim), accent: hexf(e.accent),
   };
 }
