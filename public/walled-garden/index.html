@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#020d0a">
+<title>The Walled Garden — Vadim Pugin</title>
+<meta name="description" content="An endless garden of monads by Vadim Pugin. Walk among the works; enter one, and find a whole garden inside it.">
+<meta property="og:title" content="The Walled Garden — Vadim Pugin">
+<meta property="og:description" content="An endless garden of monads. Enter a work, and find a whole garden inside it.">
+<link rel="icon" href="/logo.png">
+<style>
+  :root { --accent: #ffe08a; --ink: #f3ecd9; --dim: rgba(243, 236, 217, .62);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #020504; color: var(--ink); overflow: hidden; font-family: var(--serif);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+
+  #flash { position: fixed; inset: 0; background: #fffdf4; opacity: 0; pointer-events: none; }
+
+  /* the threshold */
+  #intro { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
+    background: radial-gradient(ellipse at 50% 45%, rgba(2,13,10,.25), rgba(2,6,5,.9) 70%); transition: opacity 1.3s ease; z-index: 5; }
+  #intro.gone { opacity: 0; pointer-events: none; }
+  #intro .in { max-width: 560px; }
+  #intro h1 { font-weight: 400; font-size: clamp(30px, 8vw, 64px); letter-spacing: .18em; margin: 0 0 .25em; line-height: 1.05; }
+  #intro .sub { color: var(--dim); margin: 0 0 2.4em; }
+  #intro blockquote { font-style: italic; color: var(--dim); font-size: 15px; line-height: 1.55; margin: 0 auto 2.6em; max-width: 30em; }
+  #intro blockquote cite { display: block; font-style: normal; margin-top: .8em; }
+  #enter { border: 1px solid var(--accent); color: var(--accent); padding: 16px 34px; border-radius: 999px; font-size: 17px; letter-spacing: .06em;
+    transition: background .3s, color .3s; min-width: 230px; }
+  #enter:not(:disabled):hover { background: var(--accent); color: #0b0a06; }
+  #enter:disabled { opacity: .55; cursor: wait; }
+  .bar { width: 230px; height: 1px; background: rgba(255,255,255,.12); margin: 18px auto 0; }
+  #progress { height: 1px; width: 0; background: var(--accent); transition: width .3s; }
+  #intro .note { margin-top: 18px; color: var(--dim); }
+
+  /* the instruments */
+  .hud { position: fixed; z-index: 3; display: flex; gap: 8px; align-items: center; pointer-events: none; }
+  .hud > * { pointer-events: auto; }
+  #tl { top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; gap: 10px; }
+  #tr { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  #depth { color: var(--dim); text-shadow: 0 1px 8px #000; }
+  .ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.28);
+    border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: var(--ink); text-decoration: none; }
+  .ib svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.4; }
+  #sound.off .on, #sound:not(.off) .off { display: none; }
+  #gyro.on { color: var(--accent); border-color: var(--accent); }
+  #ascend { border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 8px 14px; background: rgba(0,0,0,.28);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #intro:not([hidden]) ~ .hud { opacity: 0; pointer-events: none; }
+  .hud { transition: opacity 1s; }
+
+  #quote { position: fixed; left: 50%; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 6px); transform: translate(-50%, 8px); width: min(560px, 88vw);
+    text-align: center; opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease; pointer-events: none; z-index: 2; text-shadow: 0 1px 12px #000, 0 0 2px #000; }
+  #quote.on { opacity: 1; transform: translate(-50%, 0); }
+  #quote p { margin: 0; font-style: italic; font-size: 15px; line-height: 1.5; }
+  #quote cite { display: block; margin-top: 8px; font-style: normal; color: var(--dim); font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  body:has(#caption.on) #quote { opacity: 0; }
+
+  #caption { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 16px); width: min(440px, calc(100vw - 28px));
+    background: rgba(6,6,5,.62); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 16px 18px 14px; z-index: 3;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity .6s, transform .6s; }
+  #caption.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #c-title { font-size: 21px; text-align: left; line-height: 1.2; }
+  #c-meta { color: var(--dim); margin: 6px 0 14px; font-size: 13px; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; padding: 11px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); font-size: 14px; }
+  .row button.go { border-color: var(--accent); color: var(--accent); }
+
+  #hint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--ink); opacity: 0; transition: opacity 1.2s;
+    pointer-events: none; text-shadow: 0 1px 10px #000; line-height: 2; z-index: 2; }
+  #hint.on { opacity: .85; }
+
+  .ripple { position: fixed; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 1px solid var(--accent);
+    pointer-events: none; animation: rip .9s ease-out forwards; z-index: 2; }
+  @keyframes rip { to { transform: scale(7); opacity: 0; } }
+
+  /* sheets */
+  .sheet { position: fixed; inset: 0; z-index: 6; background: rgba(3,3,2,.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    overflow-y: auto; -webkit-overflow-scrolling: touch; -webkit-user-select: text; user-select: text; }
+  .sheet .in { max-width: 640px; margin: 0 auto; padding: calc(max(20px, env(safe-area-inset-top)) + 44px) 22px calc(max(20px, env(safe-area-inset-bottom)) + 30px); }
+  .sheet .x { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  .sheet h2 { font-weight: 400; font-size: 26px; margin: 0 0 6px; letter-spacing: .02em; }
+  .sheet h3 { margin: 34px 0 10px; color: var(--dim); font-weight: 400; }
+  .sheet p { line-height: 1.6; font-size: 16px; color: rgba(243,236,217,.88); }
+  #p-img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; display: block; margin: 0 auto 18px; background: #0c0b09; }
+  #p-desc { white-space: pre-line; }
+  #ledger { list-style: none; padding: 0; margin: 0; font-size: 15px; }
+  #ledger li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #ledger li span:last-child { font-family: var(--mono); font-size: 12px; color: var(--dim); white-space: nowrap; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 0; }
+  .facts div { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px; }
+  .facts b { display: block; font-weight: 400; font-size: 20px; margin-top: 4px; font-family: var(--serif); letter-spacing: 0; text-transform: none; }
+  .controls { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; }
+  .controls span:nth-child(odd) { color: var(--accent); }
+  a { color: var(--accent); }
+
+  /* without WebGL 2 */
+  #flat { display: none; }
+  body.flat #flat { display: block; position: fixed; inset: 0; overflow: auto; padding: 40px 20px; }
+  body.flat #intro, body.flat .hud, body.flat canvas { display: none; }
+  #flatlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; max-width: 1100px; margin: 30px auto; }
+  #flatlist img { width: 100%; height: auto; display: block; }
+  #flatlist figcaption { color: var(--dim); margin-top: 8px; }
+  @media (prefers-reduced-motion: reduce) { #quote, #caption, #intro { transition-duration: .2s; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The Walled Garden, an endless garden you can walk through"></canvas>
+<div id="flash"></div>
+
+<section id="intro">
+  <div class="in">
+    <h1>THE WALLED<br>GARDEN</h1>
+    <p class="sub mono">Vadim Pugin · a garden of monads</p>
+    <blockquote>Each portion of matter may be conceived as like a garden full of plants and like a pond full of fishes. But each branch of every plant, each member of every animal, each drop of its liquid parts is also some such garden or pond.<cite class="mono">Leibniz, Monadology §67</cite></blockquote>
+    <button id="enter" disabled>Gathering the monads…</button>
+    <div class="bar"><div id="progress"></div></div>
+    <p class="note mono">With sound · best with headphones</p>
+  </div>
+</section>
+
+<div class="hud" id="tl">
+  <div id="depth" class="mono"></div>
+  <button id="ascend" class="mono" hidden>↑ Ascend</button>
+</div>
+<div class="hud" id="tr">
+  <button class="ib" id="sound" aria-label="Sound">
+    <svg class="on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg class="off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+  </button>
+  <button class="ib" id="gyro" aria-label="Look by moving the phone">
+    <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a10 10 0 0 0 0 6M21 9a10 10 0 0 1 0 6"/></svg>
+  </button>
+  <button class="ib" id="infob" aria-label="About the garden">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+  </button>
+  <a class="ib" href="/" aria-label="Leave the garden">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </a>
+</div>
+
+<div id="quote" aria-live="polite"></div>
+<div id="hint" class="mono">Drag to look<br>Hold to walk<br>Tap a place to go there<br>Tap a work to approach it</div>
+<div id="caption" role="dialog" aria-label="The work in front of you">
+  <button id="c-title"></button>
+  <div id="c-meta"></div>
+  <div class="row">
+    <button id="c-photo">Photograph</button>
+    <button id="c-enter" class="go">Enter ↓</button>
+  </div>
+</div>
+
+<section class="sheet" id="photo" hidden>
+  <button class="ib x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="in">
+    <img id="p-img" alt="">
+    <h2 id="p-title"></h2>
+    <div id="p-meta" class="mono"></div>
+    <p id="p-desc"></p>
+  </div>
+</section>
+
+<section class="sheet" id="info" hidden>
+  <button class="ib x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="in">
+    <h2>The Walled Garden</h2>
+    <div class="mono" style="color:var(--dim)">Vadim Pugin</div>
+    <p>This garden is made of monads. Every point you see is a simple substance with a perception of its own, and the garden has no end: each walled cell is a mirror of all the others.</p>
+    <p>Over every pool floats a work. From far away it is a cloud of small perceptions, too many and too small to make out. Walk up to it and it becomes distinct. Enter it, and you are in the garden inside it, one phase further round the five: wood, fire, earth, metal, water, and wood again. There is no last garden, and no first.</p>
+    <p>Nothing here keeps its own time. Every eye in every wall blinks at the same moment, and the music follows the world's clock, so whoever walks the garden anywhere hears the same chord at the same moment. Leibniz called this the pre-established harmony.</p>
+    <p>A walled garden is also the closed perimeter of the platforms we live in. This one keeps no data: what you look at is counted below, on this phone only.</p>
+
+    <h3 class="mono">How to walk</h3>
+    <div class="controls">
+      <span>Drag</span><span>look around</span>
+      <span>Hold</span><span>walk forward</span>
+      <span>Tap the ground</span><span>go there, through the gates</span>
+      <span>Tap a work</span><span>fly to it</span>
+      <span>Enter ↓</span><span>go into the work</span>
+      <span>↑ Ascend</span><span>come back out</span>
+      <span>Keys</span><span>W A S D or arrows, Enter</span>
+    </div>
+
+    <h3 class="mono">Your attention</h3>
+    <ol id="ledger"></ol>
+    <div class="facts mono">
+      <div>Given<b id="l-total">0 s</b></div>
+      <div>Monads<b id="l-monads">0</b></div>
+      <div>Deepest<b id="l-deep">0</b></div>
+    </div>
+    <p style="margin-top:34px"><a href="/">vadimpugin.com</a></p>
+  </div>
+</section>
+
+<section id="flat">
+  <h1 style="font-weight:400;letter-spacing:.14em">THE WALLED GARDEN</h1>
+  <p id="flatnote" style="color:var(--dim)"></p>
+  <div id="flatlist"></div>
+  <p><a href="/">vadimpugin.com</a></p>
+</section>
+
+<script type="module" src="/walled-garden/js/main.js"></script>
+</body>
+</html>
