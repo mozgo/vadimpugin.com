@@ -7,8 +7,8 @@
   "description": "Solo exhibition at Plato, 202 Bowery, New York. Opened June 4, 2026.\n\nWe think of a garden as a refuge, but the Baroque garden worked the other way round: people came to Versailles and Peterhof to be seen. The alley decides where you walk, the axis decides where you look. The garden is a machine for seeing. In advertising technology, a walled garden is the closed data perimeter of the platforms we use every day, built to keep us inside.\n\nIn the gallery an alley of fabric arches guides visitors through the space and leaves rare islands where they can hide from the sculptures' gaze, because here the sculptures watch the people. The alley leads to The Gatekeeper, and Pan with his four nymphs holds the hall. As in Rembrandt, light falls on the figure and the rest stays in shadow: the show makes visible what technology keeps out of the foreground.",
   "image": "/works/the-walled-garden/01-alley-gatekeeper.jpg",
   "cut": false,
-  "w": 96,
-  "h": 128,
+  "w": 192,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -19,8 +19,8 @@
   "description": "2026. Glazed stoneware, glass, mirror, cotton. 73.7 × 61 × 15.2 cm (29 × 24 × 6 in)\n\nIn a Baroque garden, mascarons stand at its key points, where the axes and alleys end. In The Walled Garden the alley of arches led to this one. Each mascaron is an autonomous agent with a will of its own. Now they live in algorithms, and more and more often they step out into ordinary life.",
   "image": "/works/the-gatekeeper/00-the-gatekeeper.jpg",
   "cut": true,
-  "w": 91,
-  "h": 128,
+  "w": 181,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -31,8 +31,8 @@
   "description": "2026. Glazed stoneware, glass. 73.7 × 39.4 × 15.2 cm (29 × 15.5 × 6 in)\n\nMascarons are faces set into walls, a Baroque tradition: they give a façade its rhythm and look down at passers-by. Watch Bird was made without sketches; the chance forms gathered into a face by themselves. It belongs to the bestiary that populates The Walled Garden.",
   "image": "/works/watch-bird/00-watch-bird.jpg",
   "cut": true,
-  "w": 79,
-  "h": 128,
+  "w": 158,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -43,8 +43,8 @@
   "description": "2026. Glazed ceramic, glass. 40.6 × 35.6 × 24.1 cm (16 × 14 × 9.5 in)\n\nMirrors and glass inside the mascarons make them static yet interactive: they reflect what happens in the room and follow it. You come to look at the show, and the show looks at you. The space turns slightly paranoid and uncanny, by design.",
   "image": "/works/supreme-misleader/00-supreme-misleader.jpg",
   "cut": true,
-  "w": 128,
-  "h": 122,
+  "w": 256,
+  "h": 243,
   "section": "2026"
  },
  {
@@ -55,8 +55,8 @@
   "description": "2026. Glazed ceramic, steel. 61 × 38.1 × 27.9 cm (24 × 15 × 11 in)\n\nThe green square of the garden is named after the metric media live by. Media build an environment that speaks to our reptile brain. Between the two ceramic parts sits a steel hemisphere polished to a mirror: you see yourself in it, included in the sculpture, already inside.",
   "image": "/works/engagement/00-engagement.jpg",
   "cut": true,
-  "w": 106,
-  "h": 128,
+  "w": 212,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -67,8 +67,8 @@
   "description": "2026. Glazed ceramic, glass, mirror, steel. 43.2 × 38.1 × 17.8 cm (17 × 15 × 7 in)\n\nProfiling acts as a beautiful but ruthless mechanism of capture. Behind the lens at its core lies a mirror, drawing your attention in order to distribute information about you into 15 steel balls arrayed along spike-like ceramic rays. These cold, fixed nodes are designed to pin down your digital shadow.\n\nThis work embodies the harvest. It reduces the wild complexity of human desires to static, predictable metrics and quietly places you on a product shelf to be sold.",
   "image": "/works/profiling/00-profiling.jpg",
   "cut": false,
-  "w": 118,
-  "h": 128,
+  "w": 235,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -79,8 +79,8 @@
   "description": "2025. Glazed stoneware, lenses, aluminum, LED, battery. 55.9 × 33 × 16.5 cm (22 × 13 × 6.5 in)\n\nIn the Walled Garden, flowers are interfaces, and most of them are predatory. They turn the room into an inverted panopticon: no tower, no guard, only the surfaces looking back.\n\nThe red dot is the lure, the same one that sits on an app icon on your phone, and the only way to put it out is to come closer.",
   "image": "/works/attachment/00-attachment.jpg",
   "cut": true,
-  "w": 90,
-  "h": 128,
+  "w": 181,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -91,8 +91,8 @@
   "description": "2026. Triptych: Act 1: Emulation, Act 2: Sublimation, Act 3: Subversion. Painted polymer, glass, mirror, glazed ceramic. 27.9 × 27.9 × 27.9 cm (11 × 11 × 11 in) each\n\nThis triptych translates the velvet trap of algorithmic content space into a physical Cyber Baroque. Forged as miniature opera stages from painted polymer, mirror, and glass, with glazed ceramic beating at the heart of each work, these sculptures map the manicured control of historic gardens onto the behavioral extraction of the digital age.\n\nEmulation stands heraldic, enforcing the rigid, watchful order of the digital sovereign. Sublimation veils a silent, two-way feast: as you consume the spectacle, the platform consumes you. Subversion shatters this geometry, birthing a wild, emergent lifeform that outgrows the garden walls entirely.",
   "image": "/works/baroque-opera/00-act-1-emulation.jpg",
   "cut": true,
-  "w": 123,
-  "h": 128,
+  "w": 246,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -103,8 +103,8 @@
   "description": "2025. Glazed 3D-printed ceramic, hand-built stoneware, tin. 33 × 27.9 × 30.5 cm (13 × 11 × 12 in)\n\nFold joins 3D-printed and hand-built ceramics. Leibniz saw matter folded to infinity; the feed on your phone has no last page either. We keep scrolling not because we are looking for something, but because there is no reason to stop.\n\nFolds, thorns and masks make up Cyber Baroque: an excess that steers attention. Interfaces do the same, hidden behind smooth glass.",
   "image": "/works/fold/00-fold.jpg",
   "cut": true,
-  "w": 96,
-  "h": 128,
+  "w": 192,
+  "h": 256,
   "section": "2026"
  },
  {
@@ -115,8 +115,8 @@
   "description": "In the modern Baroque garden of the digital realm, algorithmic entities reign supreme. Like nymphs—fluid in form and gender—they skillfully capture personal data, transmuting our deepest desires into commodities. This creates a closed loop, where platforms feed on human inclinations, accelerating their relentless growth.\n\nIn 2026 the installation held the hall of The Walled Garden at Plato in New York: Pan stands two metres high among four nymphs, flowers with screens at their centres. Flowers are interfaces: as bees fly to pollen, we fly to content. While Pan's eyes are closed he speaks to you through the nymphs; sometimes he opens them and speaks to you directly.",
   "image": "/works/the-pan-and-his-arms/11-pan-and-nymphs-hall.jpg",
   "cut": false,
-  "w": 128,
-  "h": 95,
+  "w": 256,
+  "h": 190,
   "section": "2026"
  },
  {
@@ -127,8 +127,8 @@
   "description": "2025. Glazed earthenware, sea urchin test, aluminum, LED matrix, microcontroller. 71 × 60 × 30.5 cm (28 × 24 × 12 in)\n\nIn 2022, living on the Aegean coast, Vadim began collecting what he found on the seabed, and the dives became a daily ritual. A sea urchin skeleton is as fragile as an eggshell, so he started making ceramic cradles for his finds: reliquaries lit from within. This is among his first large-scale ceramic works. It travelled from the shores of Turkey to New York and was shown at Plato Gallery in 2025.",
   "image": "/works/sea-heart-cradle/00-sea-heart-cradle.jpg",
   "cut": false,
-  "w": 96,
-  "h": 128,
+  "w": 192,
+  "h": 256,
   "section": "archive"
  },
  {
@@ -139,8 +139,8 @@
   "description": "Materials: Ceramics, steel, mirror, glass\n11 in х 5 in х 6,5 in\n\nIn The Observer, reflective surfaces and organic ceramic forms converge to create a deeply interactive experience. The mirrored lens at the sculpture’s core turns onlookers into participants, instilling a subtly disconcerting awareness of surveillance. By sparking a moment of self-recognition in one’s own reflection, The Observer compels us to question who is truly being studied—are we the observers, or are we the observed?",
   "image": "/works/the-observer/00-76d87d_be019204a97246c9b756017e35ee2706.jpg",
   "cut": true,
-  "w": 128,
-  "h": 128,
+  "w": 256,
+  "h": 256,
   "section": "archive"
  },
  {
@@ -151,8 +151,8 @@
   "description": "Marking the start of a new tidal cycle every 18 years and 7 months, this artwork captures the essence of time and transformation. It showcases a pearl emitting 365 unique light sequences, each reflecting a day’s highest tide in Los Angeles for the year. Created to celebrate the 19th anniversary of the beloved friends.\n\nComposed of glazed ceramics, wood, metal, a microcontroller, LEDs, glass, and resin. Dimensions: 60 x 30 x 30 cm (24 x 12 x 12 inches).",
   "image": "/works/the-19th-year-of-the-tides/00-76d87d_9e5ad16589cd405489a1d4f3c73798cc.jpg",
   "cut": false,
-  "w": 128,
-  "h": 128,
+  "w": 256,
+  "h": 256,
   "section": "archive"
  },
  {
@@ -163,8 +163,8 @@
   "description": "Living on the Bodrum Peninsula,  I found myself entirely captivated by a geologically diverse landscape, from rugged beaches to volcanic formations and towering mountains. This tactile odyssey led me to clay, which serves not only as a creative medium but also as a tangible link to a complex array of underlying minerals\n\nFascinated by scientific theories positing that life emerged from clay-rich environments favorable for complex chemical reactions, I find myself transforming this basic material into fantastical forms of life.\n\nAs I shape this earthly substance into beings that vibrate in their unique, non-human ways, I am challenging both myself and others to broaden our perceptions of sensing, feeling, and ultimately, being.\n\nInstallation consist of two objects\n\nInfrathin Object 1\nCeramics, Amp, Sensors, Mic, LEDS, Controller\n75 x 60 x 50 CM\n 30 x 24 x 16 IN\n\nInfrathin Object 2\nCeramics, Amp, Sensors, Mic, Leds, Controller\n30 x 30 x 25 CM\n16 x 12 x 10 IN",
   "image": "/works/sculptures-objects-videoart-soundart/00-76d87d_465e70cc26b042f2af6f17087ad17b17.jpg",
   "cut": false,
-  "w": 128,
-  "h": 128,
+  "w": 256,
+  "h": 256,
   "section": "archive"
  },
  {
@@ -175,8 +175,8 @@
   "description": "The installation is a mechanism for the sacred evaporation of birch sap, a symbol of vitality, on a sacrificial altar, consisting of architectural plans for buildings with a repressive history.\nBirch has long been considered a symbol of purity and spring. During the spring the tree can share some of its useful and valuable nutritious juice. What will happen to a birch when the interference in its awakening becomes so strong that all the juices that it gives, evaporating drop by drop, are absorbed by the structures that have grown into its base?\n\nThe work is dedicated to \"Memorial,\" the largest center for the study of political repressions, which itself was subjected to repression and closed by the Russian government.",
   "image": "/works/dunes-secret/00-76d87d_d2a011f865e340e1b8fbe097169fea62.png",
   "cut": false,
-  "w": 128,
-  "h": 128,
+  "w": 256,
+  "h": 256,
   "section": "archive"
  },
  {
@@ -187,8 +187,8 @@
   "description": "During the performance, I demonstrate to the ancient mountains a bizarre pattern of interwoven architectural plans of the Senate Palace of the Kremlin, Lubyanka 2, Butyrskaya, and Lefortovo prisons. In Moscow, these buildings create a single mechanism of suppression that seems icy and unshakable. Melting measures the human and solar impact that causes the ice-crystal structure to disappear.",
   "image": "/works/sculptures-art-objects-soundart-videoart/00-76d87d_d3ff843c2af146d992acb87deef98e20.jpg",
   "cut": false,
-  "w": 128,
-  "h": 128,
+  "w": 256,
+  "h": 256,
   "section": "archive"
  },
  {
@@ -199,8 +199,8 @@
   "description": "As a member of the art group Resistor Group, became the winner of the open-call \"Vyksa Festival\" and created a 7-meter sound sculpture. The installation \"On the Bird's Wave\" consisting of a multitude of birdhouses is a metaphor for a common home as a unity of multitude. Several bird feeders and birdhouses in Vyksa parks record bird sounds and transmit them to a central sound sculpture, which synthesizes a sound stream from them, accessible both nearby and from any point in the world online. Birds notice people better than people notice birds. The object draws attention to their existence, helps residents see Vyksa in a new way, and feel themselves a part of a unified whole.",
   "image": "/works/baobab-tales/00-76d87d_7e613d50c7e74c75a13ea0b8031bd3c0.jpg",
   "cut": false,
-  "w": 128,
-  "h": 128,
+  "w": 256,
+  "h": 256,
   "section": "archive"
  }
 ]

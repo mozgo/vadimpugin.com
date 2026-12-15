@@ -8,7 +8,7 @@ uniform mat4 uProj, uView; uniform float uTime, uBend, uFocal, uFogD; uniform ve
 uint hh(uint x){ x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16; return x; }
 float rnd(uint x){ return float(hh(x)) * (1.0 / 4294967295.0); }
 vec3 bend(vec3 p){ p.y += uBend * dot(p.xz, p.xz); return p; }
-float fogf(vec3 p){ float d = length(p.xz) * uFogD; return exp(-d * d * 0.9 - d * 0.35); }
+float fogf(vec3 p){ float d = length(p.xz) * uFogD; return exp(-d * d * 1.25); }
 `;
 
 const SOLID_VS = PRE + `
@@ -105,7 +105,7 @@ void main(){
 
 const WORK_VS = PRE + `
 in vec3 aPos; in vec4 aCol;
-uniform vec3 uCenter; uniform float uYaw, uClar, uBurst, uSize; uniform vec3 uAccent;
+uniform vec3 uCenter; uniform float uYaw, uClar, uBurst, uSize, uScale; uniform vec3 uAccent;
 out vec3 vC;
 void main(){
   uint id = uint(gl_VertexID);
@@ -124,7 +124,7 @@ void main(){
   gl_Position = uProj * v;
   vec3 c = mix(uAccent * (0.5 + r2), aCol.rgb, ci);
   vC = mix(uFog, c, fogf(p));
-  gl_PointSize = clamp(mix(0.045, uSize, ci) * uFocal / max(-v.z, 0.05), 1.0, 64.0);
+  gl_PointSize = clamp(mix(0.045, uSize, ci) * uScale * uFocal / max(-v.z, 0.05), 1.0, 64.0);
 }`;
 
 const SKY_VS = `#version 300 es
@@ -135,8 +135,8 @@ uniform mat3 uRot; uniform float uTan, uAsp, uTime; uniform vec3 uSky, uHor, uAc
 void main(){
   vec3 d = normalize(uRot * vec3(vP.x * uTan * uAsp, vP.y * uTan, -1.0));
   float h = d.y;
-  vec3 c = mix(uHor, uSky, smoothstep(-0.02, 0.55, h));
-  c += uAccent * 0.05 * exp(-abs(h) * 14.0);
+  // one black, the same as the fog, in every direction: the garden ends nowhere you can see
+  vec3 c = uHor * (1.0 + 0.25 * exp(-abs(h) * 6.0));
   o = vec4(c, 1.0);
 }`;
 
@@ -213,7 +213,9 @@ export class Renderer {
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
     gl.useProgram(this.sky.p);
     gl.uniformMatrix3fv(u.uRot, false, f.rot3); gl.uniform1f(u.uTan, f.tan); gl.uniform1f(u.uAsp, f.aspect);
-    gl.uniform3fv(u.uSky, f.sky); gl.uniform3fv(u.uHor, f.fog); gl.uniform3fv(u.uAccent, f.accent);
+    if (u.uSky) gl.uniform3fv(u.uSky, f.sky);
+    gl.uniform3fv(u.uHor, f.fog);
+    if (u.uAccent) gl.uniform3fv(u.uAccent, f.accent);
     gl.bindVertexArray(this.skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

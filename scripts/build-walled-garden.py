@@ -1,6 +1,6 @@
 """Build the assets of /walled-garden from data/site.json.
 
-For every work: a small PNG (longest side 128 px) whose studio background is cut
+For every work: a small PNG (longest side 256 px) whose studio background is cut
 away where the photo has one, plus public/walled-garden/works.json with the
 captions. The garden turns each PNG into points at run time.
 
@@ -15,7 +15,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "walled-garden"
-SIDE = 128
+SIDE = 256
 
 
 def cutout(rgb, force_frame=False):

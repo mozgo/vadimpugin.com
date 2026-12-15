@@ -103,8 +103,8 @@ function frameUniforms(now) {
     proj: perspective(FOV, aspect, 0.05, 400),
     rot3: new Float32Array([view[0], view[4], view[8], view[1], view[5], view[9], view[2], view[6], view[10]]),
     time: (Date.now() / 1000) % 3600,
-    bend: st.bend, focal: Hh / (2 * tan), fogD: e.fog * (st.y > 6 ? 0.6 : 1),
-    fog: hexf(e.horizon).map((v) => v * st.dim), sky: hexf(e.sky).map((v) => v * st.dim), accent: hexf(e.accent),
+    bend: st.bend, focal: Hh / (2 * tan), fogD: (e.key === 'water' ? 1 / 52 : 1 / 46) * (st.y > 6 ? 0.75 : 1),
+    fog: hexf(e.sky).map((v) => v * st.dim), sky: hexf(e.sky).map((v) => v * st.dim), accent: hexf(e.accent),
   };
 }
 
@@ -179,7 +179,7 @@ function render(now, dt) {
     const k = workIndex(c.i, c.j), cl = workClouds[k];
     if (!cl || !cl.vao) continue;
     const dh = Math.hypot(c.ox, c.oz);
-    const clar = smooth(15, 5.6, dh) * st.dim;
+    const clar = smooth(16, 4.8, dh) * st.dim;
     const key = st.depth + ':' + c.i + ':' + c.j;
     const target = Math.atan2(-c.ox, -c.oz);
     let yw = st.workYaw.has(key) ? st.workYaw.get(key) : target;
@@ -189,10 +189,12 @@ function render(now, dt) {
     const burst = st.burst.key === key ? st.burst.v : 0;
     gl.uniform3f(uw.uCenter, c.ox, WORK_Y - st.y, c.oz);
     gl.uniform1f(uw.uYaw, yw); gl.uniform1f(uw.uClar, clar); gl.uniform1f(uw.uBurst, burst);
-    gl.uniform1f(uw.uSize, works[k].cut ? 0.036 : 0.026);
-    const frac = c.r === 0 ? 1 : c.r === 1 ? 0.7 : 0.35;
+    // up close every point of the photo is drawn, fine and sharp; further off, fewer and larger
+    const frac = clamp(Math.pow(7.5 / Math.max(dh, 0.1), 2) * (0.55 + q * 0.5), 0.05, 1);
+    gl.uniform1f(uw.uSize, works[k].cut ? 0.019 : 0.017);
+    gl.uniform1f(uw.uScale, 1 / Math.sqrt(frac));
     gl.bindVertexArray(cl.vao);
-    gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * Math.min(1, frac * (0.55 + q * 0.5))));
+    gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * frac));
     // the attention it is given, and the bell when it comes into focus
     const old = st.clarOld.get(key) || 0;
     if (clar > 0.86 && old <= 0.86 && st.started) music.chime(k % 5);

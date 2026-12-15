@@ -61,8 +61,7 @@ function toPoints(work, px, w, h, gold) {
   }
   const R = rng(w * 977 + h);
   const pos = [], col = [];
-  // two points per pixel, a little apart, so a close look stays dense
-  const per = cut ? 2 : 1;
+  const per = 1;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x; if (!keep[i]) continue;
     const r = px[i * 4], gg = px[i * 4 + 1], b = px[i * 4 + 2];
