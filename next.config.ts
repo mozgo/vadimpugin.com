@@ -8,16 +8,16 @@ const nextConfig: NextConfig = {
         destination: "/Vadim_Pugin_CV.pdf",
         permanent: false,
       },
-      {
-        source: "/walledgarden",
-        destination: "/walled-garden",
-        permanent: false,
-      },
     ];
   },
   async rewrites() {
     return [
       // The Walled Garden is a static WebGL piece kept in public/walled-garden.
+      // Vadim's address for it is /walledgarden (Dec 16); /walled-garden opens the same page.
+      {
+        source: "/walledgarden",
+        destination: "/walled-garden/index.html",
+      },
       {
         source: "/walled-garden",
         destination: "/walled-garden/index.html",
