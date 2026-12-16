@@ -67,6 +67,9 @@ def main():
     site = json.loads((ROOT / "data" / "site.json").read_text())
     works = []
     for w in site["works"]:
+        # (Dec 16 — Vadim: "Не используй архивные фото. Только работы где фронтальный вид"): no archive works
+        if w.get("section") == "archive":
+            continue
         src = w.get("featuredImage") or (w["images"][0] if w["images"] else None)
         if not src:
             continue

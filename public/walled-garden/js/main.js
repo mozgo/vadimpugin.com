@@ -517,8 +517,11 @@ function tap(sx, sy) {
     const [ci, cj] = cellOf(st.x, st.z), i = ci + di, j = cj + dj;
     const p = project(f, i * S - st.x, WORK_Y - st.y, j * S - st.z); if (!p) continue;
     const r = Math.max(28, 1.5 * f.focal / st.dpr / p.d);
-    const d = Math.hypot(p.x - sx, p.y - sy);
-    if (d < r && (!best || p.d < best.d)) best = { i, j, d: p.d };
+    // (Dec 16 — Vadim: after the jump another work was shown): the work whose centre is nearest the tap for its
+    // size on the screen, not the nearest work in depth — a near work's wide reach used to take taps meant for one
+    // further off
+    const d = Math.hypot(p.x - sx, p.y - sy), score = d / r;
+    if (d < r && (!best || score < best.score)) best = { i, j, score };
   }
   if (best) { viewWork(best.i, best.j); return; }
   // the ground: where the ray meets the folded floor
