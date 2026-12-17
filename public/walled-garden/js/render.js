@@ -4,7 +4,7 @@
 
 const PRE = `#version 300 es
 precision highp float; precision highp int;
-uniform mat4 uProj, uView; uniform float uTime, uBend, uFocal, uFogD; uniform vec3 uFog;
+uniform mat4 uProj, uView; uniform float uTime, uBend, uFocal, uFogD; uniform vec3 uFog, uTint;
 uint hh(uint x){ x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16; return x; }
 float rnd(uint x){ return float(hh(x)) * (1.0 / 4294967295.0); }
 vec3 bend(vec3 p){ p.y += uBend * dot(p.xz, p.xz); return p; }
@@ -27,7 +27,7 @@ void main(){
   vec3 w = bend(p);
   vec4 v = uView * vec4(w, 1.0);
   gl_Position = uProj * v;
-  vC = mix(uFog, c * uDim, fogf(p));
+  vC = mix(uFog, c * uDim * uTint, fogf(p));
   gl_PointSize = clamp(uSize * (0.75 + 0.5 * r2) * uFocal / max(-v.z, 3.2), 1.0, 24.0);
 }`;
 const SOLID_FS = `#version 300 es
@@ -75,7 +75,7 @@ void main(){
   vec3 w = bend(p);
   vec4 v = uView * vec4(w, 1.0);
   gl_Position = uProj * v;
-  vC = aCol.rgb * b * uDim * fogf(p);
+  vC = aCol.rgb * b * uDim * uTint * fogf(p);
   gl_PointSize = clamp(uSize * sz * uFocal / max(-v.z, 0.05), 1.5, 40.0);
 }`;
 const GLOW_FS = `#version 300 es
@@ -99,7 +99,7 @@ void main(){
   vec3 w = bend(p);
   vec4 v = uView * vec4(w, 1.0);
   gl_Position = uProj * v;
-  vC = mix(uFog, mix(uWhite, uPupil, pupil) * uDim, fogf(p));
+  vC = mix(uFog, mix(uWhite * uTint, uPupil, pupil) * uDim, fogf(p));
   gl_PointSize = clamp(0.03 * uFocal / max(-v.z, 0.05), 1.0, 30.0);
 }`;
 
@@ -122,7 +122,7 @@ void main(){
   vec3 w = bend(p);
   vec4 v = uView * vec4(w, 1.0);
   gl_Position = uProj * v;
-  vec3 c = mix(uAccent * (0.5 + r2), aCol.rgb, ci);
+  vec3 c = mix(uAccent * (0.5 + r2), aCol.rgb, ci) * mix(vec3(1.0), uTint, 0.3);
   vC = mix(uFog, c, fogf(p));
   gl_PointSize = clamp(mix(0.045, uSize, ci) * uScale * uFocal / max(-v.z, 0.05), 1.0, 64.0);
 }`;
@@ -132,11 +132,31 @@ in vec2 aP; out vec2 vP; void main(){ vP = aP; gl_Position = vec4(aP, 0.9999, 1.
 const SKY_FS = `#version 300 es
 precision highp float; in vec2 vP; out vec4 o;
 uniform mat3 uRot; uniform float uTan, uAsp, uTime; uniform vec3 uSky, uHor, uAccent;
+uniform vec3 uBody, uBodyCol; uniform float uBodySize, uBodyAmt, uPhase, uHalo, uGlow;
 void main(){
   vec3 d = normalize(uRot * vec3(vP.x * uTan * uAsp, vP.y * uTan, -1.0));
   float h = d.y;
-  // one black, the same as the fog, in every direction: the garden ends nowhere you can see
+  // the fog's own colour in every direction: the garden ends nowhere you can see
   vec3 c = uHor * (1.0 + 0.25 * exp(-abs(h) * 6.0));
+  // the low sun warms the horizon on its side
+  vec2 bz = normalize(uBody.xz + vec2(1e-5)), dz = normalize(d.xz + vec2(1e-5));
+  c += uBodyCol * uGlow * exp(-abs(h) * 7.0) * pow(0.5 + 0.5 * dot(bz, dz), 3.0) * 0.55;
+  // the sun or the moon, seen through the haze
+  float a = dot(d, uBody);
+  c += uBodyCol * uHalo * uBodyAmt * (pow(max(a, 0.0), 90.0) * 0.6 + pow(max(a, 0.0), 12.0) * 0.12);
+  vec3 rt = normalize(cross(uBody, vec3(0.0, 1.0, 0.0))), up = cross(rt, uBody);
+  vec2 q = vec2(dot(d, rt), dot(d, up)) / uBodySize;
+  float r = length(q);
+  if (a > 0.0 && r < 1.05) {
+    float disc = 1.0 - smoothstep(0.94, 1.04, r);
+    float lit = 1.0;
+    if (uPhase >= 0.0) { // the moon in its real phase: lit beyond the terminator, a little earthshine before it
+      float s = sqrt(max(0.0, 1.0 - q.y * q.y)), k = cos(6.2832 * uPhase) * s;
+      lit = uPhase < 0.5 ? smoothstep(k - 0.06, k + 0.06, q.x) : 1.0 - smoothstep(-k - 0.06, -k + 0.06, q.x);
+      lit = max(lit, 0.07);
+    }
+    c = mix(c, uBodyCol * lit, disc * uBodyAmt * 0.92);
+  }
   o = vec4(c, 1.0);
 }`;
 
@@ -206,6 +226,7 @@ export class Renderer {
     if (u.uFocal) gl.uniform1f(u.uFocal, f.focal);
     if (u.uFogD) gl.uniform1f(u.uFogD, f.fogD);
     if (u.uFog) gl.uniform3fv(u.uFog, f.fog);
+    if (u.uTint) gl.uniform3fv(u.uTint, f.tint);
   }
 
   drawSky(f) {
@@ -216,6 +237,10 @@ export class Renderer {
     if (u.uSky) gl.uniform3fv(u.uSky, f.sky);
     gl.uniform3fv(u.uHor, f.fog);
     if (u.uAccent) gl.uniform3fv(u.uAccent, f.accent);
+    const L = f.light;
+    gl.uniform3fv(u.uBody, L.dir); gl.uniform3fv(u.uBodyCol, L.body.col.map((v) => v * f.dimSky));
+    gl.uniform1f(u.uBodySize, L.body.size); gl.uniform1f(u.uBodyAmt, L.body.amt); gl.uniform1f(u.uPhase, L.body.phase);
+    gl.uniform1f(u.uHalo, L.body.halo); gl.uniform1f(u.uGlow, L.glow);
     gl.bindVertexArray(this.skyVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

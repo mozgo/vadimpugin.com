@@ -9,6 +9,9 @@ import { ELEMENTS, elementAt } from './elements.js';
 import { loadWorks, loadWorkPoints } from './works.js';
 import { Music } from './audio.js';
 import { clamp, lerp, smooth, ease, easeOut, hexf, mix3, perspective, viewRot, hash2 } from './util.js';
+import { Engraving } from './engrave.js';
+import { Trail } from './trail.js';
+import { visitSky, lightAt } from './daylight.js';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
@@ -51,6 +54,11 @@ const st = {
   near: null,
 };
 let R, gl, works = [], workClouds = [], cells = new Map(), music = new Music();
+const sky = visitSky(), trail = new Trail();
+let engr = null;
+// the works that look back: those with eyes, lenses or mirrors. Far off they keep to their own alley;
+// come near and they slowly turn to follow you (Dec 17, Vadim: the garden watches the viewer)
+const WATCHERS = new Set(['the-gatekeeper', 'watch-bird', 'supreme-misleader', 'profiling', 'attachment', 'baroque-opera']);
 
 /* --------------------------------------------------------- the garden's laws */
 const N = () => works.length;
@@ -98,13 +106,14 @@ function frameUniforms(now) {
   const e = el(), pitch = clamp(st.pitch + st.gyroPitch, -1.55, 1.4), yaw = st.yaw + st.gyroYaw;
   const view = viewRot(yaw, pitch);
   const aspect = W / Hh, tan = Math.tan(FOV / 2);
+  const L = lightAt(sky, now), fog = mix3(hexf(e.sky), L.haze, L.hazeAmt).map((v) => v * st.dim);
   return {
     e, yaw, pitch, view, aspect, tan,
     proj: perspective(FOV, aspect, 0.05, 400),
     rot3: new Float32Array([view[0], view[4], view[8], view[1], view[5], view[9], view[2], view[6], view[10]]),
     time: (Date.now() / 1000) % 3600,
-    bend: st.bend, focal: Hh / (2 * tan), fogD: (e.key === 'water' ? 1 / 64 : 1 / 68) * 1,
-    fog: hexf(e.sky).map((v) => v * st.dim), sky: hexf(e.sky).map((v) => v * st.dim), accent: hexf(e.accent),
+    bend: st.bend, focal: Hh / (2 * tan), fogD: (e.key === 'water' ? 1 / 64 : 1 / 68) * L.fogK,
+    fog, sky: fog, accent: hexf(e.accent), tint: L.tint, light: L, dimSky: st.dim,
   };
 }
 
@@ -181,10 +190,14 @@ function render(now, dt) {
     const dh = Math.hypot(c.ox, c.oz);
     const clar = smooth(16, 4.8, dh) * st.dim;
     const key = st.depth + ':' + c.i + ':' + c.j;
-    const target = Math.atan2(-c.ox, -c.oz);
+    const watcher = WATCHERS.has(works[k].id);
+    const home = Math.floor(hash2(c.i, c.j, st.depth + 5) * 4) * (Math.PI / 2);
+    const watching = watcher && dh < 15;
+    const target = watcher && !watching ? home : Math.atan2(-c.ox, -c.oz);
     let yw = st.workYaw.has(key) ? st.workYaw.get(key) : target;
     let dy = target - yw; dy -= Math.round(dy / TAU) * TAU;
-    yw += dy * Math.min(1, dt * 0.9);
+    // a watcher turns slowly, so you see it turn; the others simply face you
+    yw += dy * Math.min(1, dt * (watcher ? 0.32 : 0.9));
     st.workYaw.set(key, yw);
     const burst = st.burst.key === key ? st.burst.v : 0;
     gl.uniform3f(uw.uCenter, c.ox, WORK_Y - st.y, c.oz);
@@ -199,7 +212,10 @@ function render(now, dt) {
     const old = st.clarOld.get(key) || 0;
     if (clar > 0.86 && old <= 0.86 && st.started) music.chime(k % 5);
     st.clarOld.set(key, clar);
-    if (clar > 0.6) st.ledger[works[k].id] = (st.ledger[works[k].id] || 0) + dt;
+    if (clar > 0.6) {
+      st.ledger[works[k].id] = (st.ledger[works[k].id] || 0) + dt;
+      if (st.started) trail.look(key, k, c.i * S, c.j * S, st.depth, dt);
+    }
     clarMax = Math.max(clarMax, clar);
     if (dh < bestD) { bestD = dh; near = { k, key, c, dh, clar }; }
   }
@@ -336,9 +352,21 @@ function flash(on, ms) {
   const fl = $('flash'); fl.style.transition = 'opacity ' + ms + 'ms ease'; fl.style.opacity = on ? (REDUCED ? 0.6 : 1) : 0;
 }
 
+// the plate of engraved lines over the garden (see engrave.js): a, form, swell
+st.eng = { a: 0, form: 1, swell: 0 };
+function animate(ms, fn) {
+  return new Promise((res) => {
+    const t0 = performance.now();
+    const step = () => { const t = Math.min(1, (performance.now() - t0) / ms); fn(t); if (t < 1) requestAnimationFrame(step); else res(); };
+    requestAnimationFrame(step);
+  });
+}
+const LINES = !REDUCED;
+
 async function dive() {
   const n = st.near; if (!n || st.busy) return;
-  st.busy = true; hideCaption(); music.whoosh(false);
+  st.busy = true; hideCaption(); music.whoosh(false); hint(null);
+  trail.dive(n.c.i * S, n.c.j * S, st.depth);
   const enteredK = n.k;
   st.stack.push({ depth: st.depth, shift: st.shift, x: st.x, z: st.z, yaw: st.yaw, pitch: st.pitch, i: n.c.i, j: n.c.j, k: enteredK });
   st.burst.key = n.key;
@@ -350,7 +378,9 @@ async function dive() {
       st.x = lerp(fx, n.c.i * S, e * 0.85); st.z = lerp(fz, n.c.j * S, e * 0.85);
       st.y = lerp(EYE, WORK_Y, e); st.yaw = angleTo(st.yaw, yw); st.pitch = lerp(pt, 0, e);
       st.burst.v = Math.pow(t, 2.2);
-      if (t > 0.55 && !step.f) { step.f = 1; flash(true, dur * 450); }
+      // the garden is cut into lines, and the lines come loose
+      if (LINES) st.eng = { a: smooth(0.22, 0.62, t), form: 1 - 0.85 * smooth(0.62, 1, t), swell: smooth(0.5, 1, t) };
+      else if (t > 0.55 && !step.f) { step.f = 1; flash(true, dur * 450); }
       if (t < 1) requestAnimationFrame(step); else res();
     };
     requestAnimationFrame(step);
@@ -360,26 +390,27 @@ async function dive() {
   const d = st.depth + 1, n0 = N();
   const shift = (((enteredK - d * 7) % n0) + n0) % n0;
   setDepth(d, shift);
-  st.dim = 0.25;
   crane(() => { st.busy = false; });
-  flash(false, 1600);
-  fadeDim(1, 2500);
-  showQuote(QUOTES[4]);
+  if (LINES) {
+    // and inside the work they gather again, into its world
+    await animate(2600, (t) => { st.eng = { a: 1 - smooth(0.62, 1, t), form: 0.15 + 0.85 * smooth(0.12, 0.62, t), swell: 1 - smooth(0.05, 0.6, t) }; });
+  } else { st.dim = 0.25; flash(false, 1600); fadeDim(1, 2500); }
   save();
 }
 
 async function ascend() {
   if (!st.stack.length || st.busy) return;
   st.busy = true; hideCaption(); music.whoosh(true);
-  flash(true, 700);
-  await wait(750);
+  if (LINES) await animate(900, (t) => { st.eng = { a: smooth(0, 0.7, t), form: 1 - 0.85 * smooth(0.4, 1, t), swell: smooth(0.3, 1, t) }; });
+  else { flash(true, 700); await wait(750); }
   const s = st.stack.pop();
   setDepth(s.depth, s.shift);
   // you come out of the work you entered, with its points still flying home
   st.x = s.i * S + (s.x - s.i * S) * 0.25; st.z = s.j * S + (s.z - s.j * S) * 0.25; st.y = WORK_Y;
   const key = st.depth + ':' + s.i + ':' + s.j;
   st.burst.key = key; st.burst.v = 1;
-  flash(false, 1400);
+  if (LINES) animate(1800, (t) => { st.eng = { a: 1 - smooth(0.55, 1, t), form: 0.15 + 0.85 * smooth(0.1, 0.6, t), swell: 1 - smooth(0.05, 0.55, t) }; });
+  else flash(false, 1400);
   st.yaw = s.yaw; st.pitch = 0;
   flyTo(s.x, s.z, s.yaw, s.pitch, { dur: 2.6, arc: 0 });
   const t0 = performance.now();
@@ -479,6 +510,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (press && press.moved < 6 && !holdWalk) return;
   if (st.busy || (st.move && st.move.kind === 'fly')) return;
   if (st.move && st.move.kind === 'walk' && press && press.moved > 12) st.move = null;
+  if (press && press.moved > 60 && hinted.walk) done('look');
   const k = (MOBILE ? 0.0052 : 0.0034) * (FOV / 1.2);
   st.yaw -= dx * k; st.pitch = clamp(st.pitch + dy * k, -1.2, 1.1);
   st.vyaw = -dx * k / 0.016; st.vpitch = dy * k / 0.016;
@@ -544,6 +576,7 @@ function tap(sx, sy) {
   for (let k = 0; k < 20 && blocked(tx, tz); k++) { tx = lerp(tx, st.x, 0.15); tz = lerp(tz, st.z, 0.15); }
   ripple(sx, sy);
   walkTo(tx, tz);
+  done('walk');
 }
 
 function ripple(x, y) {
@@ -576,7 +609,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (st.started) {
     // walking: hold, keys
-    if (press && !holdWalk && press.moved < 10 && now - press.t > 380 && !st.busy) { holdWalk = true; st.move = null; }
+    if (press && !holdWalk && press.moved < 10 && now - press.t > 380 && !st.busy) { holdWalk = true; st.move = null; done('walk'); }
     let fwd = 0, side = 0;
     if (holdWalk) fwd = 1;
     if (keys.has('w') || keys.has('arrowup')) fwd += 1;
@@ -608,11 +641,15 @@ function frame(now) {
     const [i, j] = cellOf(st.x, st.z), key = st.depth + ':' + i + ':' + j;
     if (key !== st.cellKey) {
       const first = !st.cellKey; st.cellKey = key; st.visited.add(key);
-      if (!first && !st.busy) showQuote(QUOTES[Math.floor(hash2(i, j, st.depth + 11) * QUOTES.length)]);
+      // (Dec 17, Vadim: "nobody will read text": no quotes on the way)
     }
   }
   lastFrame = render(now, dt);
-  if (st.started) updateCaption();
+  if (engr) {
+    if (st.eng.a > 0.002) engr.capture(canvas); // the frame just drawn, before the browser clears it
+    engr.draw(st.eng.a, st.eng.form, st.eng.swell, now / 1000, '#f3ecd9');
+  }
+  if (st.started) { updateCaption(); trail.step(dt, st.x, st.z, st.depth); }
   // keep the frame rate: fewer points when it is slow, more when there is room
   stats.acc += dt; stats.n++;
   if (stats.acc > 1.2) {
@@ -627,6 +664,7 @@ function frame(now) {
 /* --------------------------------------------------------------- start */
 function fallback(msg) {
   document.body.classList.add('flat');
+  const m = $('medal'); m.style.left = m.style.top = m.style.width = ''; $('flat').prepend(m);
   const list = $('flatlist');
   for (const w of works) {
     const fig = document.createElement('figure');
@@ -641,6 +679,7 @@ async function boot() {
   try { works = await loadWorks(); } catch (e) { works = []; }
   try {
     R = new Renderer(canvas); gl = R.gl;
+    engr = new Engraving($('plate'));
   } catch (e) {
     fallback('This garden needs WebGL 2, which this browser does not offer. Here are the works.');
     return;
@@ -658,19 +697,67 @@ async function boot() {
     } catch (e) { workClouds[k] = null; }
     done++; prog.style.width = (done / works.length * 100) + '%';
   }));
-  $('enter').disabled = false; $('enter').textContent = 'Enter the garden';
+  $('enter').disabled = false; document.body.classList.add('ready');
 }
 
 $('enter').addEventListener('click', () => {
   try { music.start(); music.setElement(el()); } catch (e) { /* the garden is silent here */ }
   $('intro').classList.add('gone');
   setTimeout(() => { $('intro').hidden = true; }, 1400);
+  // the mark leaves the threshold and stays at the top, a medallion
+  const m = $('medal'); m.style.left = m.style.top = m.style.width = ''; m.classList.add('top');
   st.started = true; st.lastInput = performance.now();
-  crane(() => { showQuote(QUOTES[4]); setTimeout(() => $('hint').classList.add('on'), 1500); setTimeout(() => $('hint').classList.remove('on'), 9000); });
+  trail.t = 0;
+  crane(() => { setTimeout(() => hint('walk'), 900); });
 });
+
+/* ------------------------------------------------- the hints, one at a time */
+// (Dec 17, Vadim: not all at once. First how to walk; only after that, how to look around)
+const HINTS = { walk: MOBILE ? 'Tap the ground to walk' : 'Click the ground to walk', look: 'Drag to look around' };
+const hinted = { walk: false, look: false };
+let hintNow = null, hintTimer = 0;
+function hint(which) {
+  const el = $('hint');
+  clearTimeout(hintTimer);
+  if (!which) { el.classList.remove('on'); hintNow = null; return; }
+  if (hinted[which]) return;
+  hintNow = which; el.textContent = HINTS[which]; el.classList.add('on');
+  hintTimer = setTimeout(() => done(which), 16000);
+}
+function done(which) {
+  if (hinted[which]) return;
+  hinted[which] = true;
+  if (hintNow === which) { $('hint').classList.remove('on'); hintNow = null; }
+  if (which === 'walk') setTimeout(() => hint('look'), 2600);
+}
+
+/* ------------------------------------------------- the medallion */
+function placeMedal() {
+  const m = $('medal'); if (m.classList.contains('top') || document.body.classList.contains('flat')) return;
+  const r = $('slot').getBoundingClientRect();
+  m.style.left = r.left + 'px'; m.style.top = r.top + 'px'; m.style.width = r.width + 'px';
+}
+placeMedal(); addEventListener('resize', placeMedal);
+if (document.fonts) document.fonts.ready.then(placeMedal);
+setTimeout(() => document.body.classList.add('drawn'), 2900);
+$('medal').addEventListener('click', () => { if ($('medal').classList.contains('top')) openInfo(); });
+
+/* ------------------------------------------------- the way out: your path from above */
+function openTrail(e) {
+  if (!st.started || !trail.t) return;
+  e.preventDefault();
+  hideCaption(); hint(null);
+  const sec = $('trail'); sec.hidden = false;
+  $('t-sum').textContent = trail.summary(works);
+  requestAnimationFrame(() => {
+    sec.classList.add('on');
+    trail.draw($('trailc'), works, S, '#f3ecd9', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffe08a');
+  });
+}
+$('leave').addEventListener('click', openTrail);
+$('t-back').addEventListener('click', () => { const sec = $('trail'); sec.classList.remove('on'); setTimeout(() => { sec.hidden = true; }, 600); });
 $('sound').addEventListener('click', () => { const m = !$('sound').classList.toggle('off'); music.setMuted(!m); });
 $('gyro').addEventListener('click', enableGyro);
-$('infob').addEventListener('click', openInfo);
 $('ascend').addEventListener('click', ascend);
 $('c-enter').addEventListener('click', dive);
 $('c-photo').addEventListener('click', openPhoto);
