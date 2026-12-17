@@ -1,11 +1,12 @@
 // The Walled Garden: an endless garden of monads.
 // The garden is one walled cell repeated by reflection without end. Over the pool of every cell
 // floats one of the works, a cloud of points that is confused from far away and distinct up close.
-// Enter a work and you are in the garden inside it, one phase further round the five phases.
+// Enter a work and you are in the garden inside it: the place that work belongs to (see places.js).
 
 import { Renderer } from './render.js';
-import { buildCell, S, WALL_H, BASIN, WORK_Y } from './garden.js';
-import { ELEMENTS, elementAt } from './elements.js';
+import { buildCell, obstructed, S, WALL_H, BASIN, WORK_Y } from './garden.js';
+import { ELEMENTS } from './elements.js';
+import { PLACES, placeIndex } from './places.js';
 import { loadWorks, loadWorkPoints } from './works.js';
 import { Music } from './audio.js';
 import { clamp, lerp, smooth, ease, easeOut, hexf, mix3, perspective, viewRot, hash2 } from './util.js';
@@ -38,7 +39,7 @@ const QUOTES = [
 
 /* ------------------------------------------------------------------ state */
 const st = {
-  depth: 0, shift: 0, stack: [],
+  depth: 0, place: 0, first: -1, stack: [],
   x: 0, y: EYE, z: 7.5, yaw: 0, pitch: -0.05, // the walker, in the world of this depth
   vyaw: 0, vpitch: 0,
   gyro: null, gyroYaw: 0, gyroPitch: 0,
@@ -54,6 +55,7 @@ const st = {
   near: null,
 };
 let R, gl, works = [], workClouds = [], cells = new Map(), music = new Music();
+let places = { own: [[]], of: [] };
 const sky = visitSky(), trail = new Trail();
 let engr = null;
 // the works that look back: those with eyes, lenses or mirrors. Far off they keep to their own alley;
@@ -62,15 +64,29 @@ const WATCHERS = new Set(['the-gatekeeper', 'watch-bird', 'supreme-misleader', '
 
 /* --------------------------------------------------------- the garden's laws */
 const N = () => works.length;
-function workIndex(i, j, depth = st.depth, shift = st.shift) {
-  const n = N(); return ((((i * 5 + j * 3 + depth * 7 + shift) % n) + n) % n);
+// the work over the pool of cell (i, j): the place's own works in turn; about one cell in four is a
+// door, a work from another place; and the cell you arrive in holds the work you entered
+function workIndex(i, j) {
+  if (i === 0 && j === 0 && st.first >= 0) return st.first;
+  const own = places.own[st.place] && places.own[st.place].length ? places.own[st.place] : works.map((w, k) => k);
+  const h = hash2(i, j, st.place * 131 + st.depth * 17 + 3);
+  if (h < 0.26) {
+    const others = places.own.map((o, p) => p).filter((p) => p !== st.place && places.own[p].length);
+    if (others.length) {
+      const o = places.own[others[Math.floor(hash2(i, j, 977 + st.depth) * others.length)]];
+      return o[Math.floor(hash2(j, i, 55) * o.length)];
+    }
+  }
+  const n = own.length; return own[(((i + j * 3 + st.depth) % n) + n) % n];
 }
+let obstacles = null;
 const cellOf = (x, z) => [Math.round(x / S), Math.round(z / S)];
 function local(x, z) { const [i, j] = cellOf(x, z); return [x - i * S, z - j * S, i, j]; }
 function blocked(x, z) {
   const [lx, lz] = local(x, z), ax = Math.abs(lx), az = Math.abs(lz);
   if ((ax > 11.3 && az > 1.1) || (az > 11.3 && ax > 1.1)) return true;
-  return Math.hypot(lx, lz) < BASIN + 0.25;
+  if (Math.hypot(lx, lz) < BASIN + 0.25) return true;
+  return obstructed(obstacles, lx, lz);
 }
 function tryMove(dx, dz) {
   const nx = st.x + dx, nz = st.z + dz;
@@ -80,7 +96,9 @@ function tryMove(dx, dz) {
   return false;
 }
 
-function el() { return elementAt(st.depth); }
+const place = () => PLACES[st.place] || PLACES[0];
+const elOf = (p) => ELEMENTS.find((e) => e.key === (PLACES[p] || PLACES[0]).element);
+function el() { return elOf(st.place); }
 
 function cellGeometry(e) {
   if (cells.has(e.key)) return cells.get(e.key);
@@ -88,7 +106,7 @@ function cellGeometry(e) {
   const g = {
     solid: R.cloudVao(R.solid, c.solid.pos, c.solid.col), ns: c.solid.n,
     glow: R.cloudVao(R.glow, c.glow.pos, c.glow.col), ng: c.glow.n,
-    eyes: R.eyeVao(c.eyes), ne: c.eyes.n,
+    eyes: R.eyeVao(c.eyes), ne: c.eyes.n, obstacles: c.obstacles,
   };
   cells.set(e.key, g);
   return g;
@@ -330,14 +348,14 @@ function updateMove(dt) {
 }
 
 /* ---------------------------------------------------------- the descent */
-function setDepth(d, shift) {
-  st.depth = d; st.shift = shift;
+function setDepth(d, p, first = -1) {
+  st.depth = d; st.place = p; st.first = first;
   const e = el();
-  cellGeometry(e);
+  obstacles = cellGeometry(e).obstacles;
   st.bend = e.bend;
   st.workYaw.clear(); st.clarOld.clear();
   document.documentElement.style.setProperty('--accent', e.accent);
-  $('depth').textContent = (d === 0 ? 'Surface' : 'Depth ' + d) + ' · ' + e.han + ' ' + e.name + ' · ' + e.realm;
+  $('depth').textContent = place().name + ' · ' + e.han + ' ' + e.realm + (d ? ' · ' + d : '');
   $('ascend').hidden = d === 0;
   music.setElement(e);
   if (d > st.deepest) { st.deepest = d; localStorage.setItem('wg.deepest', d); }
@@ -368,7 +386,7 @@ async function dive() {
   st.busy = true; hideCaption(); music.whoosh(false); hint(null);
   trail.dive(n.c.i * S, n.c.j * S, st.depth);
   const enteredK = n.k;
-  st.stack.push({ depth: st.depth, shift: st.shift, x: st.x, z: st.z, yaw: st.yaw, pitch: st.pitch, i: n.c.i, j: n.c.j, k: enteredK });
+  st.stack.push({ depth: st.depth, place: st.place, first: st.first, x: st.x, z: st.z, yaw: st.yaw, pitch: st.pitch, i: n.c.i, j: n.c.j, k: enteredK });
   st.burst.key = n.key;
   const [yw, pt] = lookAtPoint(n.c.i * S, WORK_Y, n.c.j * S);
   const fx = st.x, fz = st.z, dur = REDUCED ? 1.2 : 2.4, t0 = performance.now();
@@ -387,9 +405,7 @@ async function dive() {
   });
   st.burst.key = '';
   // inside the work: the next phase, and the work you entered is the work of the first cell
-  const d = st.depth + 1, n0 = N();
-  const shift = (((enteredK - d * 7) % n0) + n0) % n0;
-  setDepth(d, shift);
+  setDepth(st.depth + 1, places.of[enteredK] || 0, enteredK);
   crane(() => { st.busy = false; });
   if (LINES) {
     // and inside the work they gather again, into its world
@@ -404,7 +420,7 @@ async function ascend() {
   if (LINES) await animate(900, (t) => { st.eng = { a: smooth(0, 0.7, t), form: 1 - 0.85 * smooth(0.4, 1, t), swell: smooth(0.3, 1, t) }; });
   else { flash(true, 700); await wait(750); }
   const s = st.stack.pop();
-  setDepth(s.depth, s.shift);
+  setDepth(s.depth, s.place, s.first);
   // you come out of the work you entered, with its points still flying home
   st.x = s.i * S + (s.x - s.i * S) * 0.25; st.z = s.j * S + (s.z - s.j * S) * 0.25; st.y = WORK_Y;
   const key = st.depth + ':' + s.i + ':' + s.j;
@@ -666,17 +682,23 @@ function fallback(msg) {
   document.body.classList.add('flat');
   const m = $('medal'); m.style.left = m.style.top = m.style.width = ''; $('flat').prepend(m);
   const list = $('flatlist');
-  for (const w of works) {
-    const fig = document.createElement('figure');
-    const img = document.createElement('img'); img.src = w.image; img.alt = w.title; img.loading = 'lazy';
-    const cap = document.createElement('figcaption'); cap.textContent = w.title + (w.year ? ', ' + w.year : '');
-    fig.append(img, cap); list.append(fig);
-  }
+  PLACES.forEach((P, p) => {
+    const ks = places.own[p] || []; if (!ks.length) return;
+    const e = elOf(p), h = document.createElement('h2'), sub = document.createElement('span');
+    h.textContent = P.name; sub.textContent = e.han + ' ' + e.realm; h.append(sub); list.append(h);
+    for (const k of ks) {
+      const w = works[k], fig = document.createElement('figure');
+      const img = document.createElement('img'); img.src = w.image; img.alt = w.title; img.loading = 'lazy';
+      const cap = document.createElement('figcaption'); cap.textContent = w.title + (w.year ? ', ' + w.year : '');
+      fig.append(img, cap); list.append(fig);
+    }
+  });
   $('flatnote').textContent = msg;
 }
 
 async function boot() {
   try { works = await loadWorks(); } catch (e) { works = []; }
+  places = placeIndex(works);
   try {
     R = new Renderer(canvas); gl = R.gl;
     engr = new Engraving($('plate'));
@@ -685,7 +707,7 @@ async function boot() {
     return;
   }
   resize(); addEventListener('resize', resize);
-  setDepth(0, 0);
+  setDepth(0, 0, works.findIndex((w) => w.id === 'the-gatekeeper'));
   st.y = 46; st.pitch = -1.5; st.yaw = -0.6; st.z = 13.5;
   requestAnimationFrame(frame);
   const prog = $('progress');
@@ -734,8 +756,8 @@ function done(which) {
 /* ------------------------------------------------- the medallion */
 function placeMedal() {
   const m = $('medal'); if (m.classList.contains('top') || document.body.classList.contains('flat')) return;
-  const r = $('slot').getBoundingClientRect();
-  m.style.left = r.left + 'px'; m.style.top = r.top + 'px'; m.style.width = r.width + 'px';
+  // the mark is centred by the page itself (see #medal in index.html); nothing to measure
+  m.style.left = m.style.top = m.style.width = '';
 }
 placeMedal(); addEventListener('resize', placeMedal);
 if (document.fonts) document.fonts.ready.then(placeMedal);
