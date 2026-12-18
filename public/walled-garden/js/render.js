@@ -105,7 +105,7 @@ void main(){
 
 const WORK_VS = PRE + `
 in vec3 aPos; in vec4 aCol;
-uniform vec3 uCenter; uniform float uYaw, uClar, uBurst, uSize, uScale; uniform vec3 uAccent;
+uniform vec3 uCenter; uniform float uYaw, uClar, uBurst, uSize, uScale, uGrow; uniform vec3 uAccent;
 out vec3 vC;
 void main(){
   uint id = uint(gl_VertexID);
@@ -116,7 +116,7 @@ void main(){
   float rad = 0.5 + r3 * 1.7;
   vec3 conf = vec3(cos(a) * rad, (r2 - 0.5) * 2.8 + sin(uTime * 0.4 + r1 * 9.0) * 0.25, sin(a) * rad);
   float ci = smoothstep(r3 * 0.5, r3 * 0.5 + 0.5, uClar);
-  vec3 p = mix(conf, home, ci);
+  vec3 p = mix(conf, home, ci) * uGrow;
   p += normalize(p + vec3(0.001)) * uBurst * (2.0 + r1 * 10.0);
   p += uCenter;
   vec3 w = bend(p);

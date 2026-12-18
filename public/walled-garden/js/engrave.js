@@ -19,7 +19,7 @@ export class Engraving {
   }
   // the frame just drawn, small, as brightness (call right after the frame is rendered)
   capture(src) {
-    const cols = 120, rows = Math.max(40, Math.round(cols * innerHeight / Math.max(1, innerWidth)));
+    const cols = 240, rows = Math.max(40, Math.round(cols * innerHeight / Math.max(1, innerWidth)));
     if (this.snap.width !== cols || this.snap.height !== rows) { this.snap.width = cols; this.snap.height = rows; }
     try { this.sctx.drawImage(src, 0, 0, cols, rows); } catch (e) { return; }
     const px = this.sctx.getImageData(0, 0, cols, rows).data, n = cols * rows;
@@ -29,8 +29,11 @@ export class Engraving {
   }
   sample(u, v) {
     if (!this.lum) return 0.3;
-    const x = clamp(Math.floor(u * this.cols), 0, this.cols - 1), y = clamp(Math.floor(v * this.rows), 0, this.rows - 1);
-    return this.lum[y * this.cols + x];
+    // between the samples, the brightness is blended, so the lines swell smoothly (Dec 18, Vadim: more detail)
+    const fx = clamp(u * this.cols - 0.5, 0, this.cols - 1.001), fy = clamp(v * this.rows - 0.5, 0, this.rows - 1.001);
+    const x = Math.floor(fx), y = Math.floor(fy), tx = fx - x, ty = fy - y, C = this.cols, L = this.lum;
+    const x1 = Math.min(x + 1, C - 1), y1 = Math.min(y + 1, this.rows - 1);
+    return (L[y * C + x] * (1 - tx) + L[y * C + x1] * tx) * (1 - ty) + (L[y1 * C + x] * (1 - tx) + L[y1 * C + x1] * tx) * ty;
   }
   // a: how much of the plate covers the garden; form: how far the lines follow the picture;
   // swell: how far they are thrown into waves; t: seconds; ink: the colour of the lines
@@ -42,7 +45,7 @@ export class Engraving {
     c.globalAlpha = a;
     c.fillStyle = '#050504'; c.fillRect(0, 0, Wp, Hp);
     c.fillStyle = ink;
-    const gap = 6.5 * d, step = 5 * d, n = Math.ceil(Hp / gap) + 6, m = Math.ceil(Wp / step) + 1;
+    const gap = 4 * d, step = 2.6 * d, n = Math.ceil(Hp / gap) + 6, m = Math.ceil(Wp / step) + 1;
     const top = new Float32Array(m + 1), bot = new Float32Array(m + 1);
     c.beginPath();
     for (let r = -3; r < n; r++) {
@@ -50,10 +53,10 @@ export class Engraving {
       for (let k = 0; k <= m; k++) {
         const x = k * step, u = x / Wp;
         // the swing: two against three, as in the mark
-        const wave = swell * gap * 4.5 * Math.sin(u * TAU * 2 + t * 1.1 + v * 7.0) * Math.sin(v * TAU * 3 - t * 0.8 + u * 5.0);
-        const y = y0 + wave + swell * gap * 0.6 * Math.sin(u * 40 + r);
+        const wave = swell * 6.5 * d * 4.5 * Math.sin(u * TAU * 2 + t * 1.1 + v * 7.0) * Math.sin(v * TAU * 3 - t * 0.8 + u * 5.0);
+        const y = y0 + wave + swell * 6.5 * d * 0.6 * Math.sin(u * 40 + r);
         const L = this.sample(u, clamp(y / Hp, 0, 0.999));
-        const w = d * 0.45 + (1 - form) * d * 0.8 + form * L * gap * 0.82;
+        const w = d * 0.32 + (1 - form) * d * 0.6 + form * L * gap * 0.84;
         top[k] = y - w / 2; bot[k] = y + w / 2;
       }
       c.moveTo(0, top[0]);

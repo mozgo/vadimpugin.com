@@ -1,12 +1,13 @@
 // The Walled Garden: an endless garden of monads.
 // The garden is one walled cell repeated by reflection without end. Over the pool of every cell
 // floats one of the works, a cloud of points that is confused from far away and distinct up close.
-// Enter a work and you are in the garden inside it: the place that work belongs to (see places.js).
+// Enter a work and you are one dimension down, in the next place: each dimension is a different
+// place with its own works standing in it (see places.js), up to the Holy Cloud, the last.
 
 import { Renderer } from './render.js';
 import { buildCell, obstructed, S, WALL_H, BASIN, WORK_Y } from './garden.js';
 import { ELEMENTS } from './elements.js';
-import { PLACES, placeIndex } from './places.js';
+import { PLACES, placeIndex, slotsOf, ROMAN } from './places.js';
 import { loadWorks, loadWorkPoints } from './works.js';
 import { Music } from './audio.js';
 import { clamp, lerp, smooth, ease, easeOut, hexf, mix3, perspective, viewRot, hash2 } from './util.js';
@@ -55,7 +56,7 @@ const st = {
   near: null,
 };
 let R, gl, works = [], workClouds = [], cells = new Map(), music = new Music();
-let places = { own: [[]], of: [] };
+let places = { own: [[]] };
 const sky = visitSky(), trail = new Trail();
 let engr = null;
 // the works that look back: those with eyes, lenses or mirrors. Far off they keep to their own alley;
@@ -64,28 +65,24 @@ const WATCHERS = new Set(['the-gatekeeper', 'watch-bird', 'supreme-misleader', '
 
 /* --------------------------------------------------------- the garden's laws */
 const N = () => works.length;
-// the work over the pool of cell (i, j): the place's own works in turn; about one cell in four is a
-// door, a work from another place; and the cell you arrive in holds the work you entered
-function workIndex(i, j) {
-  if (i === 0 && j === 0 && st.first >= 0) return st.first;
+// the works of a place stand in its slots; neighbouring cells hang them in another order
+function slotWork(i, j, sl) {
   const own = places.own[st.place] && places.own[st.place].length ? places.own[st.place] : works.map((w, k) => k);
-  const h = hash2(i, j, st.place * 131 + st.depth * 17 + 3);
-  if (h < 0.26) {
-    const others = places.own.map((o, p) => p).filter((p) => p !== st.place && places.own[p].length);
-    if (others.length) {
-      const o = places.own[others[Math.floor(hash2(i, j, 977 + st.depth) * others.length)]];
-      return o[Math.floor(hash2(j, i, 55) * o.length)];
-    }
-  }
-  const n = own.length; return own[(((i + j * 3 + st.depth) % n) + n) % n];
+  const shift = place().works === 'all' ? 0 : i + j * 2;
+  const n = own.length; return own[(((sl.w + shift) % n) + n) % n];
+}
+// a slot of cell (i, j) in the world: the cell is a reflection of its neighbour, and so is the slot
+function slotAt(i, j, sl) {
+  const mx = i & 1 ? -1 : 1, mz = j & 1 ? -1 : 1;
+  return { x: i * S + sl.x * mx, z: j * S + sl.z * mz, y: sl.y, s: sl.s, face: sl.face && [sl.face[0] * mx, sl.face[1] * mz] };
 }
 let obstacles = null;
 const cellOf = (x, z) => [Math.round(x / S), Math.round(z / S)];
 function local(x, z) { const [i, j] = cellOf(x, z); return [x - i * S, z - j * S, i, j]; }
 function blocked(x, z) {
   const [lx, lz] = local(x, z), ax = Math.abs(lx), az = Math.abs(lz);
-  if ((ax > 11.3 && az > 1.1) || (az > 11.3 && ax > 1.1)) return true;
-  if (Math.hypot(lx, lz) < BASIN + 0.25) return true;
+  if (!(obstacles && obstacles.open) && ((ax > 11.3 && az > 1.1) || (az > 11.3 && ax > 1.1))) return true;
+  if (obstacles && obstacles.basin && Math.hypot(lx, lz) < obstacles.basin + 0.25) return true;
   return obstructed(obstacles, lx, lz);
 }
 function tryMove(dx, dz) {
@@ -97,18 +94,25 @@ function tryMove(dx, dz) {
 }
 
 const place = () => PLACES[st.place] || PLACES[0];
-const elOf = (p) => ELEMENTS.find((e) => e.key === (PLACES[p] || PLACES[0]).element);
+// a place takes its colours from one of the five phases, some of them its own
+const palettes = new Map();
+function elOf(p) {
+  const P = PLACES[p] || PLACES[0];
+  if (!palettes.has(P.key)) palettes.set(P.key, { ...ELEMENTS.find((e) => e.key === P.element), ...(P.pal || {}), place: P.key });
+  return palettes.get(P.key);
+}
 function el() { return elOf(st.place); }
+let slots = [];
 
 function cellGeometry(e) {
-  if (cells.has(e.key)) return cells.get(e.key);
-  const c = buildCell(e, 7919 + ELEMENTS.indexOf(e) * 104729);
+  if (cells.has(e.place)) return cells.get(e.place);
+  const c = buildCell(e, 7919 + PLACES.findIndex((P) => P.key === e.place) * 104729, e.place);
   const g = {
     solid: R.cloudVao(R.solid, c.solid.pos, c.solid.col), ns: c.solid.n,
     glow: R.cloudVao(R.glow, c.glow.pos, c.glow.col), ng: c.glow.n,
     eyes: R.eyeVao(c.eyes), ne: c.eyes.n, obstacles: c.obstacles,
   };
-  cells.set(e.key, g);
+  cells.set(e.place, g);
   return g;
 }
 
@@ -203,39 +207,50 @@ function render(now, dt) {
   let near = null, bestD = 1e9, clarMax = 0;
   for (const c of list) {
     if (c.r > 2) continue;
-    const k = workIndex(c.i, c.j), cl = workClouds[k];
-    if (!cl || !cl.vao) continue;
-    const dh = Math.hypot(c.ox, c.oz);
-    const clar = smooth(16, 4.8, dh) * st.dim;
-    const key = st.depth + ':' + c.i + ':' + c.j;
-    const watcher = WATCHERS.has(works[k].id);
-    const home = Math.floor(hash2(c.i, c.j, st.depth + 5) * 4) * (Math.PI / 2);
-    const watching = watcher && dh < 15;
-    const target = watcher && !watching ? home : Math.atan2(-c.ox, -c.oz);
-    let yw = st.workYaw.has(key) ? st.workYaw.get(key) : target;
-    let dy = target - yw; dy -= Math.round(dy / TAU) * TAU;
-    // a watcher turns slowly, so you see it turn; the others simply face you
-    yw += dy * Math.min(1, dt * (watcher ? 0.32 : 0.9));
-    st.workYaw.set(key, yw);
-    const burst = st.burst.key === key ? st.burst.v : 0;
-    gl.uniform3f(uw.uCenter, c.ox, WORK_Y - st.y, c.oz);
-    gl.uniform1f(uw.uYaw, yw); gl.uniform1f(uw.uClar, clar); gl.uniform1f(uw.uBurst, burst);
-    // up close every point of the photo is drawn, fine and sharp; further off, fewer and larger
-    const frac = clamp(Math.pow(7.5 / Math.max(dh, 0.1), 2) * (0.55 + q * 0.5), 0.05, 1);
-    gl.uniform1f(uw.uSize, works[k].cut ? 0.019 : 0.017);
-    gl.uniform1f(uw.uScale, 1 / Math.sqrt(frac));
-    gl.bindVertexArray(cl.vao);
-    gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * frac));
-    // the attention it is given, and the bell when it comes into focus
-    const old = st.clarOld.get(key) || 0;
-    if (clar > 0.86 && old <= 0.86 && st.started) music.chime(k % 5);
-    st.clarOld.set(key, clar);
-    if (clar > 0.6) {
-      st.ledger[works[k].id] = (st.ledger[works[k].id] || 0) + dt;
-      if (st.started) trail.look(key, k, c.i * S, c.j * S, st.depth, dt);
-    }
-    clarMax = Math.max(clarMax, clar);
-    if (dh < bestD) { bestD = dh; near = { k, key, c, dh, clar }; }
+    const mx = c.i & 1 ? -1 : 1, mz = c.j & 1 ? -1 : 1;
+    slots.forEach((sl, si) => {
+      const k = slotWork(c.i, c.j, sl), cl = workClouds[k];
+      if (!cl || !cl.vao) return;
+      const ox = c.ox + sl.x * mx, oz = c.oz + sl.z * mz, dh = Math.hypot(ox, oz);
+      if (dh > 34) return;
+      const clar = smooth(16 * Math.sqrt(sl.s), 4.8 * sl.s, dh) * st.dim;
+      const key = st.depth + ':' + c.i + ':' + c.j + ':' + si;
+      const watcher = WATCHERS.has(works[k].id);
+      const face = sl.face && [sl.face[0] * mx, sl.face[1] * mz];
+      const home = face ? Math.atan2(face[0], face[1]) : Math.floor(hash2(c.i, c.j, st.depth + 5) * 4) * (Math.PI / 2);
+      const toYou = Math.atan2(-ox, -oz), watching = watcher && dh < 15;
+      let target;
+      if (face) { // set in its place: it faces where it was set, and a watcher turns to you, but only so far
+        let dd = toYou - home; dd -= Math.round(dd / TAU) * TAU;
+        target = watching ? home + clamp(dd, -1.05, 1.05) : home;
+      } else target = watcher && !watching ? home : toYou;
+      let yw = st.workYaw.has(key) ? st.workYaw.get(key) : target;
+      let dy = target - yw; dy -= Math.round(dy / TAU) * TAU;
+      // a watcher turns slowly, so you see it turn; the others simply face you
+      yw += dy * Math.min(1, dt * (watcher ? 0.32 : 0.9));
+      st.workYaw.set(key, yw);
+      const burst = st.burst.key === key ? st.burst.v : 0;
+      gl.uniform3f(uw.uCenter, ox, sl.y - st.y, oz);
+      gl.uniform1f(uw.uYaw, yw); gl.uniform1f(uw.uClar, clar); gl.uniform1f(uw.uBurst, burst);
+      gl.uniform1f(uw.uGrow, sl.s);
+      // up close every point of the photo is drawn, fine and sharp; further off, fewer and larger
+      const frac = clamp(Math.pow(7.5 * sl.s / Math.max(dh, 0.1), 2) * (0.55 + q * 0.5), 0.05, 1);
+      gl.uniform1f(uw.uSize, (works[k].cut ? 0.019 : 0.017) * Math.sqrt(sl.s));
+      gl.uniform1f(uw.uScale, 1 / Math.sqrt(frac));
+      gl.bindVertexArray(cl.vao);
+      gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * frac));
+      // the attention it is given, and the bell when it comes into focus
+      const old = st.clarOld.get(key) || 0;
+      if (clar > 0.86 && old <= 0.86 && st.started) music.chime(k % 5);
+      st.clarOld.set(key, clar);
+      const wx = st.x + ox, wz = st.z + oz;
+      if (clar > 0.6) {
+        st.ledger[works[k].id] = (st.ledger[works[k].id] || 0) + dt;
+        if (st.started) trail.look(key, k, wx, wz, st.depth, dt);
+      }
+      clarMax = Math.max(clarMax, clar);
+      if (dh < bestD) { bestD = dh; near = { k, key, c, si, dh, clar, wx, wz, wy: sl.y, s: sl.s, face }; }
+    });
   }
   st.near = near;
   // the light points, added on top
@@ -243,7 +258,7 @@ function render(now, dt) {
   R.common(R.glow, f);
   const ug = R.glow.u;
   gl.uniform1f(ug.uDim, st.dim); gl.uniform1i(ug.uMotion, ['sway', 'rise', 'still', 'glint', 'flow'].indexOf(e.motion));
-  gl.uniform1f(ug.uJetH, 1.0);
+  gl.uniform1f(ug.uJetH, place().jet || 1.0);
   gl.bindVertexArray(g.glow.vao);
   for (const c of list) {
     if (c.r > 2) continue;
@@ -281,18 +296,26 @@ function flyTo(x, z, yaw, pitch, opts = {}) {
   };
 }
 
-function viewWork(i, j, then) {
-  const cx = i * S, cz = j * S;
-  let dx = st.x - cx, dz = st.z - cz, d = Math.hypot(dx, dz);
-  if (d < 0.5) { dx = 0; dz = 1; d = 1; }
-  // stand on the round point, on the side you came from, snapped to the nearest alley
-  const a = Math.atan2(dz, dx), snap = Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
-  const aa = lerp(a, snap, 0.6);
-  const x = cx + Math.cos(aa) * VIEW, z = cz + Math.sin(aa) * VIEW;
+// stand before a work: in front of it if it is set in its place, else on the round point, on the side
+// you came from, snapped to the nearest alley
+function viewWork(t, then) {
+  const cx = t.x, cz = t.z, VW = place().view || VIEW;
+  let x, z;
+  if (t.face) {
+    let d = 1.5 + 3.2 * t.s;
+    for (let k = 0; k < 12; k++, d *= 0.86) { x = cx + t.face[0] * d; z = cz + t.face[1] * d; if (!blocked(x, z)) break; }
+  } else {
+    let dx = st.x - cx, dz = st.z - cz, d = Math.hypot(dx, dz);
+    if (d < 0.5) { dx = 0; dz = 1; d = 1; }
+    const a = Math.atan2(dz, dx), snap = Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
+    const aa = lerp(a, snap, place().view ? 1 : 0.6);
+    x = cx + Math.cos(aa) * VW; z = cz + Math.sin(aa) * VW;
+  }
   const yaw = Math.atan2(cx - x, -(cz - z));
-  const pitch = Math.atan2(WORK_Y - EYE, VIEW) * 0.9;
+  const pitch = Math.atan2(t.y - EYE, Math.hypot(cx - x, cz - z)) * 0.9;
   flyTo(x, z, yaw, pitch, { done: then });
 }
+function slotTarget(i, j, si) { const sl = slots[si]; return sl ? slotAt(i, j, sl) : null; }
 
 function walkTo(tx, tz) {
   // waypoints through the gates, round the pools
@@ -348,22 +371,24 @@ function updateMove(dt) {
 }
 
 /* ---------------------------------------------------------- the descent */
-function setDepth(d, p, first = -1) {
-  st.depth = d; st.place = p; st.first = first;
+function setDepth(d) {
+  st.depth = d; st.place = Math.min(d, PLACES.length - 1);
   const e = el();
   obstacles = cellGeometry(e).obstacles;
+  slots = slotsOf(st.place, works.length);
   st.bend = e.bend;
   st.workYaw.clear(); st.clarOld.clear();
   document.documentElement.style.setProperty('--accent', e.accent);
-  $('depth').textContent = place().name + ' · ' + e.han + ' ' + e.realm + (d ? ' · ' + d : '');
+  $('depth').textContent = place().name + ' · ' + (ROMAN[d] || d + 1);
   $('ascend').hidden = d === 0;
   music.setElement(e);
   if (d > st.deepest) { st.deepest = d; localStorage.setItem('wg.deepest', d); }
 }
 
 function crane(done) {
-  st.x = 0; st.z = 7.5; st.y = 46; st.yaw = 0; st.pitch = -1.5;
-  st.move = { kind: 'fly', from: { x: 0, y: 46, z: 7.5 + 6, yaw: -0.6, pitch: -1.52 }, to: { x: 0, y: EYE, z: 7.5, yaw: 0, pitch: -0.04 }, t: 0, dur: REDUCED ? 2 : 6.5, arc: 0, done };
+  const z0 = place().start || 7.5;
+  st.x = 0; st.z = z0; st.y = 46; st.yaw = 0; st.pitch = -1.5;
+  st.move = { kind: 'fly', from: { x: 0, y: 46, z: z0 + 6, yaw: -0.6, pitch: -1.52 }, to: { x: 0, y: EYE, z: z0, yaw: 0, pitch: -0.04 }, t: 0, dur: REDUCED ? 2 : 6.5, arc: 0, done };
 }
 
 function flash(on, ms) {
@@ -383,18 +408,19 @@ const LINES = !REDUCED;
 
 async function dive() {
   const n = st.near; if (!n || st.busy) return;
+  // the Holy Cloud is the last level: there is nothing under it, so a work there only shows itself
+  if (place().last) { openPhoto(); return; }
   st.busy = true; hideCaption(); music.whoosh(false); hint(null);
-  trail.dive(n.c.i * S, n.c.j * S, st.depth);
-  const enteredK = n.k;
-  st.stack.push({ depth: st.depth, place: st.place, first: st.first, x: st.x, z: st.z, yaw: st.yaw, pitch: st.pitch, i: n.c.i, j: n.c.j, k: enteredK });
+  trail.dive(n.wx, n.wz, st.depth);
+  st.stack.push({ depth: st.depth, x: st.x, z: st.z, yaw: st.yaw, pitch: st.pitch, wx: n.wx, wz: n.wz, wy: n.wy, key: n.key, k: n.k });
   st.burst.key = n.key;
-  const [yw, pt] = lookAtPoint(n.c.i * S, WORK_Y, n.c.j * S);
+  const [yw, pt] = lookAtPoint(n.wx, n.wy, n.wz);
   const fx = st.x, fz = st.z, dur = REDUCED ? 1.2 : 2.4, t0 = performance.now();
   await new Promise((res) => {
     const step = () => {
       const t = Math.min(1, (performance.now() - t0) / 1000 / dur), e = ease(t);
-      st.x = lerp(fx, n.c.i * S, e * 0.85); st.z = lerp(fz, n.c.j * S, e * 0.85);
-      st.y = lerp(EYE, WORK_Y, e); st.yaw = angleTo(st.yaw, yw); st.pitch = lerp(pt, 0, e);
+      st.x = lerp(fx, n.wx, e * 0.85); st.z = lerp(fz, n.wz, e * 0.85);
+      st.y = lerp(EYE, n.wy, e); st.yaw = angleTo(st.yaw, yw); st.pitch = lerp(pt, 0, e);
       st.burst.v = Math.pow(t, 2.2);
       // the garden is cut into lines, and the lines come loose
       if (LINES) st.eng = { a: smooth(0.22, 0.62, t), form: 1 - 0.85 * smooth(0.62, 1, t), swell: smooth(0.5, 1, t) };
@@ -404,8 +430,8 @@ async function dive() {
     requestAnimationFrame(step);
   });
   st.burst.key = '';
-  // inside the work: the next phase, and the work you entered is the work of the first cell
-  setDepth(st.depth + 1, places.of[enteredK] || 0, enteredK);
+  // inside the work: the next dimension, the next place
+  setDepth(st.depth + 1);
   crane(() => { st.busy = false; });
   if (LINES) {
     // and inside the work they gather again, into its world
@@ -420,11 +446,10 @@ async function ascend() {
   if (LINES) await animate(900, (t) => { st.eng = { a: smooth(0, 0.7, t), form: 1 - 0.85 * smooth(0.4, 1, t), swell: smooth(0.3, 1, t) }; });
   else { flash(true, 700); await wait(750); }
   const s = st.stack.pop();
-  setDepth(s.depth, s.place, s.first);
+  setDepth(s.depth);
   // you come out of the work you entered, with its points still flying home
-  st.x = s.i * S + (s.x - s.i * S) * 0.25; st.z = s.j * S + (s.z - s.j * S) * 0.25; st.y = WORK_Y;
-  const key = st.depth + ':' + s.i + ':' + s.j;
-  st.burst.key = key; st.burst.v = 1;
+  st.x = s.wx + (s.x - s.wx) * 0.25; st.z = s.wz + (s.z - s.wz) * 0.25; st.y = s.wy;
+  st.burst.key = s.key; st.burst.v = 1;
   if (LINES) animate(1800, (t) => { st.eng = { a: 1 - smooth(0.55, 1, t), form: 0.15 + 0.85 * smooth(0.1, 0.6, t), swell: 1 - smooth(0.05, 0.55, t) }; });
   else flash(false, 1400);
   st.yaw = s.yaw; st.pitch = 0;
@@ -561,17 +586,17 @@ function tap(sx, sy) {
   const f = lastFrame; if (!f) return;
   // a work?
   let best = null;
-  for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
-    const [ci, cj] = cellOf(st.x, st.z), i = ci + di, j = cj + dj;
-    const p = project(f, i * S - st.x, WORK_Y - st.y, j * S - st.z); if (!p) continue;
-    const r = Math.max(28, 1.5 * f.focal / st.dpr / p.d);
+  for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) for (let si = 0; si < slots.length; si++) {
+    const [ci, cj] = cellOf(st.x, st.z), i = ci + di, j = cj + dj, t = slotAt(i, j, slots[si]);
+    const p = project(f, t.x - st.x, t.y - st.y, t.z - st.z); if (!p) continue;
+    const r = Math.max(22, 1.5 * t.s * f.focal / st.dpr / p.d);
     // (Dec 16 — Vadim: after the jump another work was shown): the work whose centre is nearest the tap for its
     // size on the screen, not the nearest work in depth — a near work's wide reach used to take taps meant for one
     // further off
     const d = Math.hypot(p.x - sx, p.y - sy), score = d / r;
-    if (d < r && (!best || score < best.score)) best = { i, j, score };
+    if (d < r && (!best || score < best.score)) best = { t, score };
   }
-  if (best) { viewWork(best.i, best.j); return; }
+  if (best) { viewWork(best.t); return; }
   // the ground: where the ray meets the folded floor
   const nx = (sx / innerWidth * 2 - 1) * f.tan * f.aspect, ny = (1 - sy / innerHeight * 2) * f.tan;
   const v = f.view; // camera to world: the transpose
@@ -648,9 +673,10 @@ function frame(now) {
     // idle: the garden walks you
     if (!st.idle && now - st.lastInput > 28000 && !st.busy && !st.move) { st.idle = true; tourNext = 0; }
     if (st.idle && !st.move && !st.busy && now > tourNext) {
-      const [ci, cj] = cellOf(st.x, st.z), a = Math.floor(hash2(ci, cj, Math.floor(now / 1000)) * 4);
-      const [di, dj] = [[1, 0], [-1, 0], [0, 1], [0, -1]][a];
-      viewWork(ci + di, cj + dj, () => { tourNext = performance.now() + 9000; });
+      const [ci, cj] = cellOf(st.x, st.z), h = hash2(ci, cj, Math.floor(now / 1000)), a = Math.floor(h * 5);
+      const [di, dj] = [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]][a];
+      const t = slotTarget(ci + di, cj + dj, Math.floor(hash2(cj, ci, Math.floor(now / 1000) + 7) * slots.length));
+      if (t) viewWork(t, () => { tourNext = performance.now() + 9000; });
       tourNext = Infinity;
     }
     // which monad you are in
@@ -684,8 +710,9 @@ function fallback(msg) {
   const list = $('flatlist');
   PLACES.forEach((P, p) => {
     const ks = places.own[p] || []; if (!ks.length) return;
-    const e = elOf(p), h = document.createElement('h2'), sub = document.createElement('span');
-    h.textContent = P.name; sub.textContent = e.han + ' ' + e.realm; h.append(sub); list.append(h);
+    const h = document.createElement('h2'), sub = document.createElement('span');
+    h.textContent = P.name; sub.textContent = ROMAN[p] + (P.last ? ' · every work, at the top of the garden' : ''); h.append(sub); list.append(h);
+    if (P.last) return;
     for (const k of ks) {
       const w = works[k], fig = document.createElement('figure');
       const img = document.createElement('img'); img.src = w.image; img.alt = w.title; img.loading = 'lazy';
@@ -707,7 +734,7 @@ async function boot() {
     return;
   }
   resize(); addEventListener('resize', resize);
-  setDepth(0, 0, works.findIndex((w) => w.id === 'the-gatekeeper'));
+  setDepth(0);
   st.y = 46; st.pitch = -1.5; st.yaw = -0.6; st.z = 13.5;
   requestAnimationFrame(frame);
   const prog = $('progress');
