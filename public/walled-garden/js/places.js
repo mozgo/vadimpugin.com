@@ -26,11 +26,64 @@ function alleySlots() {
   [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([ax, az], k) => {
     const px = -az, pz = ax; // across the alley
     [7.4, 9.6].forEach((d, di) => [-1, 1].forEach((side) => {
+      // one niche has lost its face: the first seal waits on its empty plinth (see QUEST below)
+      if (k === 0 && di === 0 && side === -1) return;
       out.push({ x: ax * d + px * side * 2.45, z: az * d + pz * side * 2.45, y: 1.88, s: 0.6, face: [-px * side, -pz * side], w: 1 + ((k + di + (side > 0 ? 1 : 0)) % 2) });
     }));
   });
   return out;
 }
+
+// The seven seals (Dec 22, Vadim: "like a game, a quest, the visitor has to find something; think of
+// this world as an interactive universe"). Each place hides one seal, and each asks for it in its own
+// way; the works of a place take you deeper only once its seal is found. When it is found, the place
+// tells one fable of the Walled Garden. Positions are in metres in the cell, as the slots are.
+//   find:   walk up to it (or tap it)            open:   tap the thing that hides it
+//   look:   look down into the water             listen: tap the talking stones, three of them
+//   touch:  tap the lake                          wait:   stand under the oak and do nothing
+export const QUEST = {
+  alley: { kind: 'find', at: [7.4, 1.62, -2.45], r: 1.75,
+    line: 'The alley decides where you walk. The faces in the hedge decide where you look.',
+    ask: 'One niche has lost its face. Find it.',
+    fable: 'Each mascaron is an agent with a will of its own, and more and more often they step out of the wall into ordinary life. This one has left you its place.' },
+  cartouches: { kind: 'open', spots: [[31.5, 3.05], [58.5, 3.05]], rx: 8.7,
+    line: 'A cartouche was made to frame a name. These frame a bestiary.',
+    ask: 'Something lives in the blind cartouches. Knock.',
+    fable: 'Inside the cartouches lives the garden’s bestiary: creatures that grew in the wall while nobody was looking, and now look out.' },
+  fountain: { kind: 'look', at: [0, 1.0, 0],
+    line: 'Engagement and Profiling face each other across the water.',
+    ask: 'Bend over the water.',
+    fable: 'In the water you see a face, and both of them have already learned it. You are inside the sculpture now.' },
+  labyrinth: { kind: 'find', at: [0, 1.25, 1.6], r: 1.6,
+    line: 'Every turn is planned for you, and every turn feels like your own.',
+    ask: 'Find your way to the fold at the centre.',
+    fable: 'The Baroque endlessly produces folds. The way in was the way out, folded, and you walked every turn of it yourself.' },
+  belvedere: { kind: 'listen', need: 3, rs: 2.35, at: [0, 1.6, 0],
+    line: 'In the gazebo the stones talk, and every word is counted.',
+    ask: 'The stones talk. Listen to three of them.',
+    says: [
+      'We speak in tokens. Each one costs you a little attention.',
+      'Ask us anything. We answer with what you came to hear.',
+      'We have read everything ever written about gardens. None of it was ours.',
+      'Every word said in the gazebo is counted, and sold by the piece.',
+      'Sit with us. Stones are patient, and so is the meter.',
+      'Nobody remembers who set us here. We remember everybody who sat.',
+      'The one who listens longest pays the most.',
+      'We were rivers once. Now we are counted by the word.',
+    ],
+    fable: 'The stones speak in tokens, and each token is paid for in attention. You have paid for three.' },
+  datalake: { kind: 'touch',
+    line: 'Everything you do here flows down into the lake.',
+    ask: 'Touch the lake.',
+    fable: 'The lake remembers what you looked at longest: {top}. Nobody asked you, and nothing that falls in here is ever lost.' },
+  chinese: { kind: 'wait', secs: 14, at: [0, 2.3, 2.2], near: [3.4, 7.2],
+    line: 'Beyond the firewall the garden keeps other values.',
+    ask: 'Stand under the useless oak and do nothing.',
+    fable: 'Zhuangzi’s oak was too crooked to be of any use, so nobody cut it down, and it grew old. You did nothing, and it was enough: the dragon gives you its pearl.' },
+  holycloud: { kind: 'end',
+    line: 'The top of the garden. Every work is here.',
+    fable: 'Every work is here, and so is all that you gave the garden: {given} of your attention, {monads} monads and {seals}. The garden kept everything.' },
+};
 
 export const PLACES = [
   { key: 'alley', element: 'metal', name: 'The Alley of Mascarons', works: ['the-gatekeeper', 'watch-bird', 'supreme-misleader'], slots: alleySlots() },
@@ -39,7 +92,7 @@ export const PLACES = [
   { key: 'fountain', element: 'water', name: 'The Fountain', works: ['engagement', 'profiling'], jet: 3.2,
     // the two face each other across the fountain
     slots: diag(5.5, 2.08, 0.72, (q) => (q === 0 ? 0 : 1), [0, 2]) },
-  { key: 'labyrinth', element: 'wood', name: 'The Labyrinth', works: ['fold'], start: 8.95, view: 3.4,
+  { key: 'labyrinth', element: 'wood', name: 'The Labyrinth', works: ['fold'], enter: 11.0, stop: 10.7, view: 3.4,
     slots: [{ x: 0, z: 0, y: 2.25, s: 0.92, face: null, w: 0 }] },
   { key: 'belvedere', element: 'metal', name: 'The Belvedere', works: ['supreme-misleader', 'attachment'],
     pal: { hedge: ['#d9c79c', '#efe3c2', '#fff4da', '#b59f72'], stone: '#efe6d2', accent: '#f0c75a', glow: '#ffe7b0', sky: '#08060a', broderie: '#f3e2b0' },
@@ -57,7 +110,7 @@ export const PLACES = [
 // the Holy Cloud holds every work, in a ring
 export function slotsOf(p, nWorks) {
   const P = PLACES[p];
-  if (P.key === 'holycloud') return ring(Math.max(1, nWorks), 7.6, 2.45, 0.72, Math.PI / 10);
+  if (P.key === 'holycloud') return ring(Math.max(1, nWorks), 7.6, 2.45, 0.72, 0); // none on the axes: the way in stays clear
   return P.slots;
 }
 

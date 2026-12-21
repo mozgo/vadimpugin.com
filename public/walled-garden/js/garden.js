@@ -805,6 +805,13 @@ export function buildCell(el, seed, pk = 'alley') {
   /* ---------- the small perceptions: motes in the air ---------- */
   for (let i = 0; i < (pk === 'holycloud' ? 2500 : 1000); i++) glow.add((R() * 2 - 1) * WALL_IN, 0.2 + R() * 4.2, (R() * 2 - 1) * WALL_IN, jit(R() < 0.5 ? glowC : accent, 30), 4);
 
+  // (Dec 22, Vadim: more detail, more points) every second point gets a twin a few centimetres away,
+  // and the points are drawn a little finer (see main.js), so surfaces read denser and sharper
+  const n0 = solid.n;
+  for (let i = 0; i < n0; i += 2) {
+    const p = solid.pos, c = solid.col;
+    solid.add(p[i * 3] + (R() - 0.5) * 0.05, p[i * 3 + 1] + (R() - 0.5) * 0.05, p[i * 3 + 2] + (R() - 0.5) * 0.05, [c[i * 4], c[i * 4 + 1], c[i * 4 + 2]], c[i * 4 + 3]);
+  }
   return { solid: solid.done(R), glow: glow.done(R), eyes: eyes.done(), obstacles };
 }
 

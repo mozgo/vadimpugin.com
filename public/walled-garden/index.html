@@ -105,6 +105,36 @@
   #hint.on { opacity: .92; transform: translate(-50%, 0); }
   body:has(#caption.on) #hint { opacity: 0; }
 
+
+  /* the seven seals: a place arrives like the title of a chapter, says what it asks, and tells a fable */
+  #arrive { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 24px; pointer-events: none;
+    opacity: 0; transition: opacity 1.6s ease; text-shadow: 0 1px 14px #000, 0 0 3px #000; }
+  #arrive.on { opacity: 1; }
+  #arrive h2 { font-weight: 300; letter-spacing: .22em; text-transform: uppercase; font-size: clamp(22px, 5.6vw, 42px); margin: 10px 0 12px; line-height: 1.15; }
+  #arrive p { font-style: italic; font-size: clamp(17px, 4.4vw, 21px); line-height: 1.45; max-width: 30ch; margin: 0 auto; }
+  #a-num { color: var(--accent); }
+  #quest { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 68px); width: max-content; max-width: 88vw;
+    text-align: center; font-style: italic; font-size: 17px; color: var(--accent); opacity: 0; transition: opacity 1.2s; pointer-events: none;
+    text-shadow: 0 1px 10px #000, 0 0 2px #000; }
+  #quest.on { opacity: .92; }
+  #quest.pulse { animation: pulse 1.6s ease 2; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  body:has(#arrive.on) #quest, body:has(#fable.on) #quest { opacity: 0; }
+  #fable { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; background: rgba(2,3,2,.5);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); opacity: 0; transition: opacity 1s ease; cursor: pointer; }
+  #fable.on { opacity: 1; }
+  #fable[hidden] { display: none; }
+  #fable .card { max-width: 470px; text-align: center; text-shadow: 0 1px 10px #000; }
+  #f-num { color: var(--accent); }
+  #fable h2 { font-weight: 300; letter-spacing: .2em; text-transform: uppercase; font-size: clamp(18px, 4.6vw, 26px); margin: 8px 0 18px; }
+  #fable p { font-style: italic; font-size: clamp(19px, 4.8vw, 23px); line-height: 1.5; margin: 0; }
+  #f-note { color: var(--dim); margin-top: 20px !important; font-style: normal !important; font-family: var(--mono); font-size: 10px !important; letter-spacing: .14em; text-transform: uppercase; line-height: 1.6 !important; }
+  #fable .row { margin-top: 22px; justify-content: center; }
+  #f-path { flex: 0 1 220px; }
+  #c-enter.locked { border-color: rgba(255,255,255,.22); color: var(--dim); }
+  #caption.shake { animation: shake .5s ease; }
+  @keyframes shake { 20%, 60% { transform: translate(calc(-50% - 7px), 0); } 40%, 80% { transform: translate(calc(-50% + 7px), 0); } }
+
   /* the passage into a work: engraved lines */
   #plate { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; opacity: 0; }
 
@@ -136,7 +166,7 @@
   #ledger { list-style: none; padding: 0; margin: 0; font-size: 15px; }
   #ledger li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
   #ledger li span:last-child { font-family: var(--mono); font-size: 12px; color: var(--dim); white-space: nowrap; }
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 0; }
   .facts div { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px; }
   .facts b { display: block; font-weight: 400; font-size: 20px; margin-top: 4px; font-family: var(--serif); letter-spacing: 0; text-transform: none; }
   .controls { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; }
@@ -197,6 +227,8 @@
   </a>
 </div>
 
+<div id="arrive" aria-live="polite"><b class="mono" id="a-num"></b><h2 id="a-name"></h2><p id="a-line"></p></div>
+<div id="quest" aria-live="polite"></div>
 <div id="quote" aria-live="polite"></div>
 <div id="hint"></div>
 <canvas id="plate"></canvas>
@@ -225,6 +257,7 @@
     <h2>The Walled Garden</h2>
     <div class="mono" style="color:var(--dim)">Vadim Pugin</div>
     <p>This garden is made of monads. Every point you see is a simple substance with a perception of its own, and the garden has no end: each walled cell is a mirror of all the others.</p>
+    <p>Each place hides a seal and asks for it in its own way: find, knock, look, listen, touch, or do nothing at all. Find it, and the place tells you one of the garden's fables, and its works will take you deeper.</p>
     <p>The garden has eight places, one inside the other. Each work is a cloud of small perceptions from far away; walk up to it and it becomes distinct. Enter it, and you go one dimension down, into the next place: the Alley of Mascarons, the Court of Cartouches, the Fountain, the Labyrinth, the Belvedere where the talking stones sit, the Data Lake, the Garden beyond the Firewall with the useless oak and its dragon, and last, the Holy Cloud at the top of the garden, which holds every work.</p>
     <p>Nothing here keeps its own time. Every eye in every wall blinks at the same moment, and the music follows the world's clock, so whoever walks the garden anywhere hears the same chord at the same moment. Leibniz called this the pre-established harmony.</p>
     <p>A walled garden is also the closed perimeter of the platforms we live in. This one keeps no data: what you look at is counted below, on this phone only.</p>
@@ -235,7 +268,7 @@
       <span>Hold</span><span>walk forward</span>
       <span>Tap the ground</span><span>go there, through the gates</span>
       <span>Tap a work</span><span>fly to it</span>
-      <span>Enter ↓</span><span>go into the work</span>
+      <span>Enter ↓</span><span>go into the work, once the place's seal is found</span>
       <span>↑ Ascend</span><span>come back out</span>
       <span>Keys</span><span>W A S D or arrows, Enter</span>
     </div>
@@ -246,8 +279,20 @@
       <div>Given<b id="l-total">0 s</b></div>
       <div>Monads<b id="l-monads">0</b></div>
       <div>Deepest<b id="l-deep">0</b></div>
+      <div>Seals<b id="l-seals">0</b></div>
     </div>
+    <p style="margin-top:14px"><button id="l-reset" class="mono" style="color:var(--dim)">Lose the seals and begin again</button></p>
     <p style="margin-top:34px"><a href="/">vadimpugin.com</a></p>
+  </div>
+</section>
+
+<section id="fable" hidden aria-live="polite">
+  <div class="card">
+    <b class="mono" id="f-num"></b>
+    <h2 id="f-title"></h2>
+    <p id="f-text"></p>
+    <p id="f-note"></p>
+    <div class="row"><button id="f-path" class="go" hidden>Your path</button></div>
   </div>
 </section>
 
