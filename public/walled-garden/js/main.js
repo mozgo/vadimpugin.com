@@ -1,8 +1,11 @@
 // The Walled Garden: an endless garden of monads.
 // The garden is one walled cell repeated by reflection without end. Over the pool of every cell
 // floats one of the works, a cloud of points that is confused from far away and distinct up close.
-// Enter a work and you are one dimension down, in the next place: each dimension is a different
-// place with its own works standing in it (see places.js), up to the Holy Cloud, the last.
+// (Dec 22, Vadim: no jumping or flying from zone to zone, "we walk"; and "we always start in the
+// alley") The places of the garden lie one after another along the way in (see places.js): you
+// start in the Alley of Mascarons and walk forward, through the gate of each cell into the next
+// place, the Court of Cartouches, the Fountain, ... up to the Holy Cloud, the last. Each gate
+// forward opens once the seal of the place you are in is found.
 
 import { Renderer } from './render.js';
 import { buildCell, obstructed, S, WALL_H, BASIN, RP } from './garden.js';
@@ -10,8 +13,7 @@ import { ELEMENTS } from './elements.js';
 import { PLACES, QUEST, placeIndex, slotsOf, ROMAN } from './places.js';
 import { loadWorks, loadWorkPoints } from './works.js';
 import { Music } from './audio.js';
-import { clamp, lerp, smooth, ease, easeOut, hexf, mix3, perspective, viewRot, hash2 } from './util.js';
-import { Engraving } from './engrave.js';
+import { clamp, lerp, smooth, ease, hexf, mix3, perspective, viewRot, hash2 } from './util.js';
 import { Trail } from './trail.js';
 import { visitSky, lightAt } from './daylight.js';
 
@@ -21,7 +23,6 @@ const EYE = 1.65, SPEED = 2.4, VIEW = 4.6, FOV = 1.2;
 // (Dec 22, Vadim: more detail, more points) the cells round yours are drawn fuller than before
 const LOD = [1, 0.6, 0.3, 0.14, 0.07];
 const MOBILE = matchMedia('(pointer: coarse)').matches;
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GOLD = [214, 176, 92];
 
 const QUOTES = [
@@ -41,11 +42,11 @@ const QUOTES = [
 
 /* ------------------------------------------------------------------ state */
 const st = {
-  depth: 0, place: 0, first: -1, stack: [],
-  x: 0, y: EYE, z: 7.5, yaw: 0, pitch: -0.05, // the walker, in the world of this depth
+  depth: 0, place: -1, first: -1,
+  x: 0, y: EYE, z: 14.5, yaw: 0, pitch: -0.02, // the walker
   vyaw: 0, vpitch: 0,
   gyro: null, gyroYaw: 0, gyroPitch: 0,
-  move: null,     // a scripted movement: walk along waypoints, or fly
+  move: null,     // a scripted movement: walk along waypoints, then turn to look
   lastInput: performance.now(), idle: false,
   started: false, busy: false, q: MOBILE ? 0.6 : 0.9, dpr: Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2),
   bend: 0, dim: 1, burst: { key: '', v: 0 },
@@ -62,17 +63,27 @@ const st = {
 let R, gl, works = [], workClouds = [], cells = new Map(), music = new Music();
 let places = { own: [[]] };
 const sky = visitSky(), trail = new Trail();
-let engr = null;
 // the works that look back: those with eyes, lenses or mirrors. Far off they keep to their own alley;
 // come near and they slowly turn to follow you (Dec 17, Vadim: the garden watches the viewer)
 const WATCHERS = new Set(['the-gatekeeper', 'watch-bird', 'supreme-misleader', 'profiling', 'attachment', 'baroque-opera']);
 
 /* --------------------------------------------------------- the garden's laws */
-const N = () => works.length;
+// the places, one row of cells each, along the way in (towards -z): the alley is your row and every
+// row behind you; one row forward is the Court of Cartouches, two the Fountain, and so on
+const placeAtJ = (j) => (j >= 0 ? 0 : Math.min(-j, PLACES.length - 1));
+// the first place whose seal is not yet found: you can walk that far and no further
+let unlocked = 0;
+function relock() {
+  unlocked = PLACES.length - 1;
+  for (let p = 0; p < PLACES.length; p++) { const q = QUEST[PLACES[p].key]; if (q && q.kind !== 'end' && !st.seals.has(PLACES[p].key)) { unlocked = p; break; } }
+}
+const open = (p) => p <= Math.max(unlocked, st.place);
 // the works of a place stand in its slots; neighbouring cells hang them in another order
-function slotWork(i, j, sl) {
-  const own = places.own[st.place] && places.own[st.place].length ? places.own[st.place] : works.map((w, k) => k);
-  const shift = place().works === 'all' ? 0 : i + j * 2;
+const slotCache = [];
+const slotsFor = (p) => (slotCache[p] ||= slotsOf(p, works.length));
+function slotWork(i, j, sl, p = placeAtJ(j)) {
+  const own = places.own[p] && places.own[p].length ? places.own[p] : works.map((w, k) => k);
+  const shift = PLACES[p].works === 'all' ? 0 : i + j * 2;
   const n = own.length; return own[(((sl.w + shift) % n) + n) % n];
 }
 // a slot of cell (i, j) in the world: the cell is a reflection of its neighbour, and so is the slot
@@ -80,11 +91,13 @@ function slotAt(i, j, sl) {
   const mx = i & 1 ? -1 : 1, mz = j & 1 ? -1 : 1;
   return { x: i * S + sl.x * mx, z: j * S + sl.z * mz, y: sl.y, s: sl.s, face: sl.face && [sl.face[0] * mx, sl.face[1] * mz] };
 }
-let obstacles = null;
 const cellOf = (x, z) => [Math.round(x / S), Math.round(z / S)];
 function local(x, z) { const [i, j] = cellOf(x, z); return [x - i * S, z - j * S, i, j]; }
+const placeAt = (x, z) => placeAtJ(cellOf(x, z)[1]);
 function blocked(x, z) {
-  const [lx, lz] = local(x, z), ax = Math.abs(lx), az = Math.abs(lz);
+  const [lx, lz, , j] = local(x, z), ax = Math.abs(lx), az = Math.abs(lz), p = placeAtJ(j);
+  if (!open(p)) return true; // the gate forward is shut until the seal is found
+  const obstacles = geo(p).obstacles;
   if (!(obstacles && obstacles.open) && ((ax > 11.3 && az > 1.1) || (az > 11.3 && ax > 1.1))) return true;
   if (obstacles && obstacles.basin && Math.hypot(lx, lz) < obstacles.basin + 0.25) return true;
   return obstructed(obstacles, lx, lz);
@@ -92,8 +105,9 @@ function blocked(x, z) {
 function tryMove(dx, dz) {
   const nx = st.x + dx, nz = st.z + dz;
   if (!blocked(nx, nz)) { st.x = nx; st.z = nz; return true; }
-  if (!blocked(nx, st.z)) { st.x = nx; return true; }
-  if (!blocked(st.x, nz)) { st.z = nz; return true; }
+  // slide along a wall, but only if that is a move at all (a walk that is stopped dead must know it)
+  if (Math.abs(dx) > 1e-4 && !blocked(nx, st.z)) { st.x = nx; return true; }
+  if (Math.abs(dz) > 1e-4 && !blocked(st.x, nz)) { st.z = nz; return true; }
   return false;
 }
 
@@ -105,8 +119,7 @@ function elOf(p) {
   if (!palettes.has(P.key)) palettes.set(P.key, { ...ELEMENTS.find((e) => e.key === P.element), ...(P.pal || {}), place: P.key });
   return palettes.get(P.key);
 }
-function el() { return elOf(st.place); }
-let slots = [];
+function el() { return elOf(Math.max(0, st.place)); }
 
 function cellGeometry(e) {
   if (cells.has(e.place)) return cells.get(e.place);
@@ -118,6 +131,17 @@ function cellGeometry(e) {
   };
   cells.set(e.place, g);
   return g;
+}
+const geo = (p) => cellGeometry(elOf(p));
+// what you see round you: the sky, the haze and the fold of the place you are in, eased from the
+// place before as you come through its gate
+const look = { sky: null, accent: null, bend: 0, fogD: 1 / 68 };
+function easeLook(dt) {
+  const e = el(), k = look.sky ? Math.min(1, dt * 0.9) : 1, ks = hexf(e.sky), ka = hexf(e.accent);
+  look.sky = look.sky ? look.sky.map((v, i) => lerp(v, ks[i], k)) : ks;
+  look.accent = look.accent ? look.accent.map((v, i) => lerp(v, ka[i], k)) : ka;
+  look.bend = lerp(look.bend, e.bend, k); look.fogD = lerp(look.fogD, e.key === 'water' ? 1 / 64 : 1 / 68, k);
+  st.bend = look.bend;
 }
 
 /* --------------------------------------------------------------- rendering */
@@ -132,14 +156,14 @@ function frameUniforms(now) {
   const e = el(), pitch = clamp(st.pitch + st.gyroPitch, -1.55, 1.4), yaw = st.yaw + st.gyroYaw;
   const view = viewRot(yaw, pitch);
   const aspect = W / Hh, tan = Math.tan(FOV / 2);
-  const L = lightAt(sky, now), fog = mix3(hexf(e.sky), L.haze, L.hazeAmt).map((v) => v * st.dim);
+  const L = lightAt(sky, now), fog = mix3(look.sky || hexf(e.sky), L.haze, L.hazeAmt).map((v) => v * st.dim);
   return {
     e, yaw, pitch, view, aspect, tan,
     proj: perspective(FOV, aspect, 0.05, 400),
     rot3: new Float32Array([view[0], view[4], view[8], view[1], view[5], view[9], view[2], view[6], view[10]]),
     time: (Date.now() / 1000) % 3600,
-    bend: st.bend, focal: Hh / (2 * tan), fogD: (e.key === 'water' ? 1 / 64 : 1 / 68) * L.fogK,
-    fog, sky: fog, accent: hexf(e.accent), tint: L.tint, light: L, dimSky: st.dim,
+    bend: st.bend, focal: Hh / (2 * tan), fogD: look.fogD * L.fogK,
+    fog, sky: fog, accent: look.accent || hexf(e.accent), tint: L.tint, light: L, dimSky: st.dim,
   };
 }
 
@@ -164,7 +188,7 @@ function visibleCells(f) {
       if (zf < -rad) continue;
       if (Math.abs(xr) - rad * Math.sqrt(1 + t * t) > zf * t) continue;
     }
-    out.push({ i, j, ox, oz, r, d });
+    out.push({ i, j, ox, oz, r, d, p: placeAtJ(j) });
   }
   out.sort((a, b) => a.d - b.d);
   return out;
@@ -172,7 +196,7 @@ function visibleCells(f) {
 
 const stats = { t: 0, n: 0, acc: 0 };
 function render(now, dt) {
-  const f = frameUniforms(now), e = f.e, g = cellGeometry(e);
+  const f = frameUniforms(now);
   gl.viewport(0, 0, W, Hh);
   R.drawSky(f);
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
@@ -183,8 +207,12 @@ function render(now, dt) {
   R.common(R.solid, f);
   const us = R.solid.u;
   gl.uniform1f(us.uDim, st.dim); gl.uniform1f(us.uWallH, WALL_H);
+  const byPlace = new Map();
+  for (const c of list) { if (!byPlace.has(c.p)) byPlace.set(c.p, []); byPlace.get(c.p).push(c); }
+  for (const [p, cs] of byPlace) {
+  const g = geo(p);
   gl.bindVertexArray(g.solid.vao);
-  for (const c of list) {
+  for (const c of cs) {
     const frac = Math.min(1, LOD[Math.min(c.r, 4)] * q * (c.r === 0 ? 1.35 : 1));
     const n = Math.floor(g.ns * frac);
     gl.uniform3f(us.uOff, c.ox, -st.y, c.oz);
@@ -192,36 +220,42 @@ function render(now, dt) {
     gl.uniform1f(us.uSize, base / Math.sqrt(frac));
     gl.drawArrays(gl.POINTS, 0, n);
   }
+  }
   // the eyes in the walls
   R.common(R.eye, f);
-  const ue = R.eye.u, pup = hexf(e.eye), lightPupil = pup[0] + pup[1] + pup[2] > 1.5;
-  gl.uniform3fv(ue.uWhite, lightPupil ? [0.1, 0.06, 0.05] : [0.95, 0.92, 0.84]);
-  gl.uniform3fv(ue.uPupil, pup); gl.uniform1f(ue.uDim, st.dim);
-  gl.bindVertexArray(g.eyes.vao);
-  for (const c of list) {
-    if (c.r > 1) continue;
-    gl.uniform3f(ue.uOff, c.ox, -st.y, c.oz);
-    gl.uniform2f(ue.uMir, c.i & 1 ? -1 : 1, c.j & 1 ? -1 : 1);
-    gl.drawArrays(gl.POINTS, 0, g.ne);
+  const ue = R.eye.u;
+  gl.uniform1f(ue.uDim, st.dim);
+  for (const [p, cs] of byPlace) {
+    const g = geo(p), pup = hexf(elOf(p).eye), lightPupil = pup[0] + pup[1] + pup[2] > 1.5;
+    if (!g.ne || !cs.some((c) => c.r <= 1)) continue;
+    gl.uniform3fv(ue.uWhite, lightPupil ? [0.1, 0.06, 0.05] : [0.95, 0.92, 0.84]);
+    gl.uniform3fv(ue.uPupil, pup);
+    gl.bindVertexArray(g.eyes.vao);
+    for (const c of cs) {
+      if (c.r > 1) continue;
+      gl.uniform3f(ue.uOff, c.ox, -st.y, c.oz);
+      gl.uniform2f(ue.uMir, c.i & 1 ? -1 : 1, c.j & 1 ? -1 : 1);
+      gl.drawArrays(gl.POINTS, 0, g.ne);
+    }
   }
   // the works
   R.common(R.work, f);
   const uw = R.work.u;
-  gl.uniform3fv(uw.uAccent, hexf(e.accent));
+  gl.uniform3fv(uw.uAccent, f.accent);
   let near = null, bestD = 1e9, clarMax = 0;
   for (const c of list) {
     if (c.r > 2) continue;
     const mx = c.i & 1 ? -1 : 1, mz = c.j & 1 ? -1 : 1;
-    slots.forEach((sl, si) => {
-      const k = slotWork(c.i, c.j, sl), cl = workClouds[k];
+    slotsFor(c.p).forEach((sl, si) => {
+      const k = slotWork(c.i, c.j, sl, c.p), cl = workClouds[k];
       if (!cl || !cl.vao) return;
       const ox = c.ox + sl.x * mx, oz = c.oz + sl.z * mz, dh = Math.hypot(ox, oz);
       if (dh > 34) return;
       const clar = smooth(16 * Math.sqrt(sl.s), 4.8 * sl.s, dh) * st.dim;
-      const key = st.depth + ':' + c.i + ':' + c.j + ':' + si;
+      const key = c.p + ':' + c.i + ':' + c.j + ':' + si;
       const watcher = WATCHERS.has(works[k].id);
       const face = sl.face && [sl.face[0] * mx, sl.face[1] * mz];
-      const home = face ? Math.atan2(face[0], face[1]) : Math.floor(hash2(c.i, c.j, st.depth + 5) * 4) * (Math.PI / 2);
+      const home = face ? Math.atan2(face[0], face[1]) : Math.floor(hash2(c.i, c.j, c.p + 5) * 4) * (Math.PI / 2);
       const toYou = Math.atan2(-ox, -oz), watching = watcher && dh < 15;
       let target;
       if (face) { // set in its place: it faces where it was set, and a watcher turns to you, but only so far
@@ -250,10 +284,10 @@ function render(now, dt) {
       const wx = st.x + ox, wz = st.z + oz;
       if (clar > 0.6) {
         st.ledger[works[k].id] = (st.ledger[works[k].id] || 0) + dt;
-        if (st.started) trail.look(key, k, wx, wz, st.depth, dt);
+        if (st.started) trail.look(key, k, wx, wz, 0, dt);
       }
       clarMax = Math.max(clarMax, clar);
-      if (dh < bestD) { bestD = dh; near = { k, key, c, si, dh, clar, wx, wz, wy: sl.y, s: sl.s, face }; }
+      if (dh < bestD && open(c.p)) { bestD = dh; near = { k, key, c, si, dh, clar, wx, wz, wy: sl.y, s: sl.s, face }; }
     });
   }
   st.near = near;
@@ -261,16 +295,21 @@ function render(now, dt) {
   gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   R.common(R.glow, f);
   const ug = R.glow.u;
-  gl.uniform1f(ug.uDim, st.dim); gl.uniform1i(ug.uMotion, ['sway', 'rise', 'still', 'glint', 'flow'].indexOf(e.motion));
-  gl.uniform1f(ug.uJetH, place().jet || 1.0);
-  gl.bindVertexArray(g.glow.vao);
-  for (const c of list) {
-    if (c.r > 2) continue;
-    const frac = c.r === 0 ? 1 : c.r === 1 ? 0.6 : 0.3;
-    gl.uniform3f(ug.uOff, c.ox, -st.y, c.oz);
-    gl.uniform2f(ug.uMir, c.i & 1 ? -1 : 1, c.j & 1 ? -1 : 1);
-    gl.uniform1f(ug.uSize, 0.075 / Math.sqrt(frac));
-    gl.drawArrays(gl.POINTS, 0, Math.floor(g.ng * frac));
+  gl.uniform1f(ug.uDim, st.dim);
+  for (const [p, cs] of byPlace) {
+    if (!cs.some((c) => c.r <= 2)) continue;
+    const g = geo(p);
+    gl.uniform1i(ug.uMotion, ['sway', 'rise', 'still', 'glint', 'flow'].indexOf(elOf(p).motion));
+    gl.uniform1f(ug.uJetH, PLACES[p].jet || 1.0);
+    gl.bindVertexArray(g.glow.vao);
+    for (const c of cs) {
+      if (c.r > 2) continue;
+      const frac = c.r === 0 ? 1 : c.r === 1 ? 0.6 : 0.3;
+      gl.uniform3f(ug.uOff, c.ox, -st.y, c.oz);
+      gl.uniform2f(ug.uMir, c.i & 1 ? -1 : 1, c.j & 1 ? -1 : 1);
+      gl.uniform1f(ug.uSize, 0.075 / Math.sqrt(frac));
+      gl.drawArrays(gl.POINTS, 0, Math.floor(g.ng * frac));
+    }
   }
   drawSeals(f, list);
   gl.disable(gl.BLEND); gl.depthMask(true);
@@ -283,28 +322,12 @@ function render(now, dt) {
 }
 
 /* ------------------------------------------------------------ the walker */
-function lookAtPoint(x, y, z) { // yaw and pitch from the walker to a point
-  const dx = x - st.x, dy = y - st.y, dz = z - st.z;
-  return [Math.atan2(dx, -dz), Math.atan2(dy, Math.hypot(dx, dz))];
-}
 function angleTo(a, b) { let d = b - a; d -= Math.round(d / TAU) * TAU; return a + d; }
 
-function flyTo(x, z, yaw, pitch, opts = {}) {
-  const from = { x: st.x, y: st.y, z: st.z, yaw: st.yaw, pitch: st.pitch };
-  const dist = Math.hypot(x - st.x, z - st.z);
-  const [ci, cj] = cellOf(st.x, st.z), [ti, tj] = cellOf(x, z);
-  const over = ci !== ti || cj !== tj;
-  st.gyroYaw = 0; st.gyroPitch = 0; if (st.gyro) st.gyro.base = null;
-  st.move = {
-    kind: 'fly', from, to: { x, y: opts.y ?? EYE, z, yaw: angleTo(st.yaw, yaw), pitch },
-    t: 0, dur: opts.dur ?? clamp(1.4 + dist / 9, 1.4, 6), arc: opts.arc ?? (over ? Math.max(WALL_H + 2.5, dist * 0.18) : 0.3), done: opts.done,
-  };
-}
-
 // stand before a work: in front of it if it is set in its place, else on the round point, on the side
-// you came from, snapped to the nearest alley
+// you came from, snapped to the nearest alley. You walk there, through the gates, and then look up at it
 function viewWork(t, then) {
-  const cx = t.x, cz = t.z, VW = place().view || VIEW;
+  const P = PLACES[placeAt(t.x, t.z)], cx = t.x, cz = t.z, VW = P.view || VIEW;
   let x, z;
   if (t.face) {
     let d = 1.5 + 3.2 * t.s;
@@ -313,16 +336,100 @@ function viewWork(t, then) {
     let dx = st.x - cx, dz = st.z - cz, d = Math.hypot(dx, dz);
     if (d < 0.5) { dx = 0; dz = 1; d = 1; }
     const a = Math.atan2(dz, dx), snap = Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
-    const aa = lerp(a, snap, place().view ? 1 : 0.6);
+    const aa = lerp(a, snap, P.view ? 1 : 0.6);
     x = cx + Math.cos(aa) * VW; z = cz + Math.sin(aa) * VW;
   }
   const yaw = Math.atan2(cx - x, -(cz - z));
   const pitch = Math.atan2(t.y - EYE, Math.hypot(cx - x, cz - z)) * 0.9;
-  flyTo(x, z, yaw, pitch, { done: then });
+  walkTo(x, z, { face: [yaw, pitch], done: then });
 }
-function slotTarget(i, j, si) { const sl = slots[si]; return sl ? slotAt(i, j, sl) : null; }
+function slotTarget(i, j, si) { const sl = slotsFor(placeAtJ(j))[si]; return sl ? slotAt(i, j, sl) : null; }
 
-function walkTo(tx, tz) {
+// (Dec 22, Vadim: "we walk") the way on foot, round the hedges, the pools and the walls, through the
+// gates: a search on a grid of half-metre squares, then pulled straight wherever the way is clear
+const STEP = 0.25, FINE = 0.125, G = 97;
+// where a walker can go in a cell of each place, on an eighth-of-a-metre grid of one quadrant (the cells
+// are mirrored both ways): hard, where you cannot stand, and roomy, a quarter of a metre clear of it
+const occs = [];
+function occ(p) {
+  if (occs[p]) return occs[p];
+  const ob = geo(p).obstacles, hard = new Uint8Array(G * G), roomy = new Uint8Array(G * G);
+  for (let i = 0; i < G; i++) for (let k = 0; k < G; k++) {
+    const ax = i * FINE, az = k * FINE;
+    hard[i * G + k] = (!(ob && ob.open) && ((ax > 11.3 && az > 1.1) || (az > 11.3 && ax > 1.1))) ||
+      (ob && ob.basin && Math.hypot(ax, az) < ob.basin + 0.25) || obstructed(ob, ax, az) ? 1 : 0;
+  }
+  for (let i = 0; i < G; i++) for (let k = 0; k < G; k++) {
+    let b = 0;
+    for (let di = -2; di <= 2 && !b; di++) for (let dk = -2; dk <= 2 && !b; dk++) b = hard[Math.min(G - 1, Math.abs(i + di)) * G + Math.min(G - 1, Math.abs(k + dk))];
+    roomy[i * G + k] = b;
+  }
+  return (occs[p] = { hard, roomy });
+}
+function walkable(x, z, roomy) {
+  const [lx, lz, , j] = local(x, z), p = placeAtJ(j);
+  if (!open(p)) return false;
+  const o = occ(p), ix = Math.min(G - 1, Math.round(Math.abs(lx) / FINE)), iz = Math.min(G - 1, Math.round(Math.abs(lz) / FINE));
+  return !(roomy ? o.roomy : o.hard)[ix * G + iz];
+}
+function clearLine(ax, az, bx, bz) {
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.12);
+  for (let k = 1; k <= n; k++) if (!walkable(lerp(ax, bx, k / n), lerp(az, bz, k / n), true)) return false;
+  return true;
+}
+function findPath(tx, tz) {
+  const pad = 13, x0 = Math.floor((Math.min(st.x, tx) - pad) / STEP) * STEP, z0 = Math.floor((Math.min(st.z, tz) - pad) / STEP) * STEP; // on the grid of the cells
+  const nx = Math.ceil((Math.max(st.x, tx) + pad - x0) / STEP), nz = Math.ceil((Math.max(st.z, tz) + pad - z0) / STEP);
+  if (nx * nz > 250000) return null;
+  const idx = (x, z) => Math.round((z - z0) / STEP) * nx + Math.round((x - x0) / STEP);
+  const free = new Int8Array(nx * nz); // 0 unknown, 1 free, -1 blocked
+  const ok = (i) => { if (!free[i]) free[i] = walkable(x0 + (i % nx) * STEP, z0 + Math.floor(i / nx) * STEP) ? 1 : -1; return free[i] > 0; };
+  // a work stands on its plinth, a stone on the gravel; you stand close to a hedge: take the nearest free square
+  const near = (i) => {
+    if (ok(i)) return i;
+    let best = -1, bd = 1e9;
+    const cx = i % nx, cz = Math.floor(i / nx);
+    for (let dz = -10; dz <= 10; dz++) for (let dx = -10; dx <= 10; dx++) {
+      const x = cx + dx, z = cz + dz; if (x < 0 || z < 0 || x >= nx || z >= nz) continue;
+      const d = dx * dx + dz * dz; if (d < bd && ok(z * nx + x)) { bd = d; best = z * nx + x; }
+    }
+    return best;
+  };
+  const from = near(idx(st.x, st.z)), to0 = idx(tx, tz), to = near(to0);
+  if (from < 0 || to < 0) return null;
+  if (to !== to0) { tx = x0 + (to % nx) * STEP; tz = z0 + Math.floor(to / nx) * STEP; }
+  const prev = new Int32Array(nx * nz).fill(-1); prev[from] = from;
+  const q = [from]; let found = -1;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h]; if (c === to) { found = c; break; }
+    const cx = c % nx, cz = Math.floor(c / nx);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const x = cx + dx, z = cz + dz; if (x < 0 || z < 0 || x >= nx || z >= nz) continue;
+      const n = z * nx + x; if (prev[n] !== -1 || !ok(n)) continue;
+      if (dx && dz && (!ok(cz * nx + x) || !ok(z * nx + cx))) continue; // no cutting corners
+      if (!walkable(x0 + (cx + dx / 2) * STEP, z0 + (cz + dz / 2) * STEP)) continue; // nor a thin hedge between
+      prev[n] = c; q.push(n);
+    }
+  }
+  if (found < 0) return null;
+  const cells = []; for (let c = found; c !== from; c = prev[c]) cells.push([x0 + (c % nx) * STEP, z0 + Math.floor(c / nx) * STEP]);
+  cells.push([x0 + (from % nx) * STEP, z0 + Math.floor(from / nx) * STEP]);
+  cells.reverse(); if (cells.length) cells[cells.length - 1] = [tx, tz]; else cells.push([tx, tz]);
+  // pull the string: keep only the corners
+  const out = []; let ax = st.x, az = st.z, k = 0;
+  while (k < cells.length) {
+    let far = k;
+    for (let m = cells.length - 1; m > k; m--) if (clearLine(ax, az, cells[m][0], cells[m][1])) { far = m; break; }
+    out.push(cells[far]); [ax, az] = cells[far]; k = far + 1;
+  }
+  return out;
+}
+// the labyrinth is yours to find your way through: until its seal is found, you walk straight where you tap
+const maze = (p) => PLACES[p].key === 'labyrinth' && !st.seals.has('labyrinth');
+
+function walkTo(tx, tz, opts = {}) {
+  const path = maze(st.place) || maze(placeAt(tx, tz)) ? null : findPath(tx, tz);
+  if (path) { st.move = { kind: 'walk', pts: path, k: 0, stuck: 0, fine: true, ...opts }; return; }
   // waypoints through the gates, round the pools
   const pts = [];
   let [ci, cj] = cellOf(st.x, st.z);
@@ -352,143 +459,67 @@ function walkTo(tx, tz) {
     }
     out.push([x, z]); px = x; pz = z;
   }
-  st.move = { kind: 'walk', pts: out, k: 0, stuck: 0 };
+  st.move = { kind: 'walk', pts: out, k: 0, stuck: 0, ...opts };
 }
 
 function updateMove(dt) {
   const m = st.move; if (!m) return;
-  if (m.kind === 'fly') {
-    m.t += dt / m.dur;
-    const t = Math.min(1, m.t), e = ease(t);
-    st.x = lerp(m.from.x, m.to.x, e); st.z = lerp(m.from.z, m.to.z, e);
-    st.y = lerp(m.from.y, m.to.y, e) + Math.sin(Math.PI * e) * m.arc;
-    st.yaw = lerp(m.from.yaw, m.to.yaw, easeOut(t)); st.pitch = lerp(m.from.pitch, m.to.pitch, easeOut(t)) - Math.sin(Math.PI * e) * Math.min(0.5, m.arc * 0.05);
-    if (t >= 1) { st.move = null; m.done && m.done(); }
+  const finish = () => {
+    if (m.kind === 'walk' && m.face) { st.move = { kind: 'turn', yaw: angleTo(st.yaw, m.face[0]), pitch: m.face[1], t: 0, done: m.done }; return; }
+    st.move = null; m.done && m.done();
+  };
+  if (m.kind === 'turn') { // at the end of the walk, raise your eyes to the work
+    m.t += dt;
+    const k = Math.min(1, dt * 2.6);
+    st.yaw = lerp(st.yaw, m.yaw, k); st.pitch = lerp(st.pitch, m.pitch, k);
+    if (m.t > 1.6 || (Math.abs(st.yaw - m.yaw) < 0.01 && Math.abs(st.pitch - m.pitch) < 0.01)) finish();
   } else if (m.kind === 'walk') {
     const [x, z] = m.pts[m.k], dx = x - st.x, dz = z - st.z, d = Math.hypot(dx, dz);
-    if (d < 0.35) { if (++m.k >= m.pts.length) st.move = null; return; }
+    if (d < (m.fine ? 0.12 : 0.35)) { if (++m.k >= m.pts.length) finish(); return; }
     const ty = Math.atan2(dx, -dz);
     st.yaw = lerp(st.yaw, angleTo(st.yaw, ty), Math.min(1, dt * 3));
     st.pitch = lerp(st.pitch, -0.04, Math.min(1, dt * 2));
     const s = Math.min(d, SPEED * (m.slow || 1.25) * dt);
-    if (!tryMove(dx / d * s, dz / d * s)) { if ((m.stuck += dt) > 0.6) st.move = null; } else m.stuck = 0;
+    if (!tryMove(dx / d * s, dz / d * s)) { if ((m.stuck += dt) > 0.6) { if (!open(placeAt(st.x + dx / d * 0.6, st.z + dz / d * 0.6))) shut(); finish(); } } else m.stuck = 0;
   }
 }
 
-/* ---------------------------------------------------------- the descent */
-function setDepth(d) {
-  st.depth = d; st.place = Math.min(d, PLACES.length - 1);
+/* ------------------------------------------------- coming into a place */
+// (Dec 22, Vadim: "no jumping from zone to zone, no flying over: we walk") you come into the next
+// place on foot, through its gate; the sky and the music turn to it, and it tells you its name
+function enterPlace(p) {
+  if (p === st.place) return;
+  const back = p < st.place;
+  st.place = p; st.depth = p;
   const e = el();
-  obstacles = cellGeometry(e).obstacles;
-  slots = slotsOf(st.place, works.length);
-  st.bend = e.bend;
-  st.workYaw.clear(); st.clarOld.clear();
   document.documentElement.style.setProperty('--accent', e.accent);
-  $('depth').textContent = place().name + ' · ' + (ROMAN[d] || d + 1);
-  $('ascend').hidden = d === 0;
+  $('depth').textContent = place().name + ' · ' + ROMAN[p];
   music.setElement(e);
-  if (d > st.deepest) { st.deepest = d; localStorage.setItem('wg.deepest', d); }
+  if (p > st.deepest) { st.deepest = p; localStorage.setItem('wg.deepest', p); }
   st.qs = { t: 0, heard: new Set(), still: 0, look: 0, hinted: 0, at: [st.x, st.z] };
   $('quest').classList.remove('on');
-  if (st.started) arrive();
+  captionK = -1;
+  if (st.started && !back) arrive();
+  else if (st.started && !sealed()) questLine(quest().ask);
 }
 
-// (Dec 22, Vadim: landing right in front of the fountain is strange; you should stand in the alley and
-// walk forward, with nothing in your way) you come down at the gate, at the head of the alley, facing
-// in, and walk a few steps along it towards the centre of the cell
-function crane(done) {
-  const z0 = place().enter || 11.0, z1 = place().stop || 8.8;
-  st.x = 0; st.z = z0; st.y = 46; st.yaw = 0; st.pitch = -1.5;
-  st.move = { kind: 'fly', from: { x: 0, y: 46, z: z0 + 6, yaw: -0.6, pitch: -1.52 }, to: { x: 0, y: EYE, z: z0, yaw: 0, pitch: -0.02 }, t: 0, dur: REDUCED ? 2 : 6.5, arc: 0,
-    done: () => { st.move = { kind: 'walk', pts: [[0, z1]], k: 0, stuck: 0, slow: 0.55 }; done && done(); } };
+// the gate forward is shut: say what the place asks
+let shutT = 0;
+function shut() {
+  if (performance.now() - shutT < 4000) return;
+  shutT = performance.now();
+  const q = quest();
+  questLine(q && q.kind !== 'end' ? 'The gate is shut. ' + q.ask : 'The gate is shut.', true);
 }
 
-function flash(on, ms) {
-  const fl = $('flash'); fl.style.transition = 'opacity ' + ms + 'ms ease'; fl.style.opacity = on ? (REDUCED ? 0.6 : 1) : 0;
-}
-
-// the plate of engraved lines over the garden (see engrave.js): a, form, swell
-st.eng = { a: 0, form: 1, swell: 0 };
-function animate(ms, fn) {
-  return new Promise((res) => {
-    const t0 = performance.now();
-    const step = () => { const t = Math.min(1, (performance.now() - t0) / ms); fn(t); if (t < 1) requestAnimationFrame(step); else res(); };
-    requestAnimationFrame(step);
-  });
-}
-const LINES = !REDUCED;
-
-async function dive() {
-  const n = st.near; if (!n || st.busy) return;
-  // the Holy Cloud is the last level: there is nothing under it, so a work there only shows itself
-  if (place().last) { openPhoto(); return; }
-  if (!sealed()) { sealedNote(); return; }
-  st.busy = true; hideCaption(); music.whoosh(false); hint(null);
-  trail.dive(n.wx, n.wz, st.depth);
-  st.stack.push({ depth: st.depth, x: st.x, z: st.z, yaw: st.yaw, pitch: st.pitch, wx: n.wx, wz: n.wz, wy: n.wy, key: n.key, k: n.k });
-  st.burst.key = n.key;
-  const [yw, pt] = lookAtPoint(n.wx, n.wy, n.wz);
-  const fx = st.x, fz = st.z, dur = REDUCED ? 1.2 : 2.4, t0 = performance.now();
-  await new Promise((res) => {
-    const step = () => {
-      const t = Math.min(1, (performance.now() - t0) / 1000 / dur), e = ease(t);
-      st.x = lerp(fx, n.wx, e * 0.85); st.z = lerp(fz, n.wz, e * 0.85);
-      st.y = lerp(EYE, n.wy, e); st.yaw = angleTo(st.yaw, yw); st.pitch = lerp(pt, 0, e);
-      st.burst.v = Math.pow(t, 2.2);
-      // the garden is cut into lines, and the lines come loose
-      if (LINES) st.eng = { a: smooth(0.22, 0.62, t), form: 1 - 0.85 * smooth(0.62, 1, t), swell: smooth(0.5, 1, t) };
-      else if (t > 0.55 && !step.f) { step.f = 1; flash(true, dur * 450); }
-      if (t < 1) requestAnimationFrame(step); else res();
-    };
-    requestAnimationFrame(step);
-  });
-  st.burst.key = '';
-  // inside the work: the next dimension, the next place
-  setDepth(st.depth + 1);
-  crane(() => { st.busy = false; });
-  if (LINES) {
-    // and inside the work they gather again, into its world
-    await animate(2600, (t) => { st.eng = { a: 1 - smooth(0.62, 1, t), form: 0.15 + 0.85 * smooth(0.12, 0.62, t), swell: 1 - smooth(0.05, 0.6, t) }; });
-  } else { st.dim = 0.25; flash(false, 1600); fadeDim(1, 2500); }
-  save();
-}
-
-async function ascend() {
-  if (!st.stack.length || st.busy) return;
-  st.busy = true; hideCaption(); music.whoosh(true);
-  if (LINES) await animate(900, (t) => { st.eng = { a: smooth(0, 0.7, t), form: 1 - 0.85 * smooth(0.4, 1, t), swell: smooth(0.3, 1, t) }; });
-  else { flash(true, 700); await wait(750); }
-  const s = st.stack.pop();
-  setDepth(s.depth);
-  // you come out of the work you entered, with its points still flying home
-  st.x = s.wx + (s.x - s.wx) * 0.25; st.z = s.wz + (s.z - s.wz) * 0.25; st.y = s.wy;
-  st.burst.key = s.key; st.burst.v = 1;
-  if (LINES) animate(1800, (t) => { st.eng = { a: 1 - smooth(0.55, 1, t), form: 0.15 + 0.85 * smooth(0.1, 0.6, t), swell: 1 - smooth(0.05, 0.55, t) }; });
-  else flash(false, 1400);
-  st.yaw = s.yaw; st.pitch = 0;
-  flyTo(s.x, s.z, s.yaw, s.pitch, { dur: 2.6, arc: 0 });
-  const t0 = performance.now();
-  const step = () => {
-    const t = Math.min(1, (performance.now() - t0) / 2400);
-    st.burst.v = 1 - easeOut(t);
-    if (t < 1) requestAnimationFrame(step); else { st.burst.key = ''; st.busy = false; }
-  };
-  requestAnimationFrame(step);
-}
-
-function fadeDim(to, ms) {
-  const from = st.dim, t0 = performance.now();
-  const step = () => { const t = Math.min(1, (performance.now() - t0) / ms); st.dim = lerp(from, to, easeOut(t)); if (t < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 
 /* ------------------------------------------------------- the seven seals */
 // (Dec 22, Vadim: tell the world of the Walled Garden in more varied, narrative ways; like a game, a
 // quest, where the visitor has to find something.) Every place hides a seal and asks for it its own
 // way (see QUEST in places.js). Its works open the way down only once the seal is found, and the seal
-// brings one fable of the garden with it. The Holy Cloud, the last place, ends the story.
+// brings one fable of the garden with it, and opens the gate to the next place. The Holy Cloud, the
+// last place, ends the story.
 const quest = () => QUEST[place().key] || null;
 const sealed = () => { const q = quest(); return !q || q.kind === 'end' || st.seals.has(place().key); };
 const sealCount = () => PLACES.filter((P) => QUEST[P.key] && QUEST[P.key].kind !== 'end' && st.seals.has(P.key)).length;
@@ -527,6 +558,7 @@ function questSpots(ownOnly) {
   }
   const out = [], [ci, cj] = cellOf(st.x, st.z), n = ownOnly ? 0 : 1;
   for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
+    if (placeAtJ(j) !== st.place) continue;
     const mx = i & 1 ? -1 : 1, mz = j & 1 ? -1 : 1, own = i === ci && j === cj;
     for (const sp of loc) out.push({ ...sp, own, x: i * S + sp.p[0] * mx, y: sp.p[1], z: j * S + sp.p[2] * mz });
   }
@@ -605,6 +637,7 @@ function questTap(p) {
 function found(p) {
   if (sealed() || st.got) return;
   st.seals.add(place().key); localStorage.setItem('wg.seals', JSON.stringify([...st.seals]));
+  relock();
   music.chime(2); setTimeout(() => music.chime(4), 420);
   st.got = { from: p.slice(), x: p[0], y: p[1], z: p[2], t: 0 };
   $('quest').classList.remove('on');
@@ -621,9 +654,10 @@ function fill(text) {
 }
 
 function tellFable() {
-  const q = quest(), n = sealCount();
+  const q = quest(), n = sealCount(), next = PLACES[st.place + 1];
   showCard(ROMAN[st.place], place().name, fill(q.fable),
-    n >= N_SEALS ? 'All seven seals. The works here take you to the top of the garden.' : 'Seal ' + ROMAN[n - 1] + ' of ' + ROMAN[N_SEALS - 1] + '. The works here now take you deeper.');
+    (n >= N_SEALS ? 'All seven seals. ' : 'Seal ' + ROMAN[n - 1] + ' of ' + ROMAN[N_SEALS - 1] + '. ') +
+    (next ? 'The gate ahead is open: walk on to ' + next.name + '.' : ''));
 }
 
 function showCard(num, title, text, note, end) {
@@ -653,11 +687,6 @@ function arrive() {
   }, 4200);
 }
 
-function sealedNote() {
-  const q = quest(); if (!q) return;
-  questLine(q.ask, true);
-  const c = $('caption'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
-}
 
 /* ---------------------------------------------------------------- the UI */
 let quoteTimer = 0;
@@ -672,9 +701,8 @@ function showQuote([text, src]) {
 
 let captionK = -1;
 function updateCaption() {
-  const n = st.near, cap = $('caption'), lock = !sealed() && !place().last, b = $('c-enter');
-  if (b.classList.contains('locked') !== lock) { b.classList.toggle('locked', lock); b.textContent = lock ? 'Sealed' : 'Enter ↓'; }
-  const show = n && !st.busy && st.y < 3 && n.dh < 8.2 && n.clar > 0.7 && (!st.move || st.move.kind !== 'fly');
+  const n = st.near, cap = $('caption');
+  const show = n && !st.busy && st.y < 3 && n.dh < 8.2 && n.clar > 0.7;
   if (!show) { if (captionK !== -1) hideCaption(); return; }
   if (captionK === n.k) return;
   captionK = n.k;
@@ -740,7 +768,7 @@ canvas.addEventListener('pointermove', (e) => {
   p.x = e.clientX; p.y = e.clientY;
   if (press && press.id === e.pointerId) press.moved += Math.abs(dx) + Math.abs(dy);
   if (press && press.moved < 6 && !holdWalk) return;
-  if (st.busy || (st.move && st.move.kind === 'fly')) return;
+  if (st.busy) return;
   if (st.move && st.move.kind === 'walk' && press && press.moved > 12) st.move = null;
   if (press && press.moved > 60 && hinted.walk) done('look');
   const k = (MOBILE ? 0.0052 : 0.0034) * (FOV / 1.2);
@@ -766,7 +794,7 @@ addEventListener('keydown', (e) => {
   if (!st.started || e.target.tagName === 'INPUT') return;
   keys.add(e.key.toLowerCase()); input();
   if (e.key === 'Escape') { $('photo').hidden = true; $('info').hidden = true; }
-  if (e.key === 'Enter' && $('caption').classList.contains('on')) dive();
+  if (e.key === 'Enter' && $('caption').classList.contains('on')) openPhoto();
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
@@ -789,8 +817,12 @@ function tap(sx, sy) {
   }
   // a work?
   let best = null;
-  for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) for (let si = 0; si < slots.length; si++) {
-    const [ci, cj] = cellOf(st.x, st.z), i = ci + di, j = cj + dj, t = slotAt(i, j, slots[si]);
+  const [ci, cj] = cellOf(st.x, st.z);
+  for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
+    const i = ci + di, j = cj + dj, ss = slotsFor(placeAtJ(j));
+    if (!open(placeAtJ(j))) continue;
+    for (let si = 0; si < ss.length; si++) {
+    const t = slotAt(i, j, ss[si]);
     const p = project(f, t.x - st.x, t.y - st.y, t.z - st.z); if (!p) continue;
     const r = Math.max(22, 1.5 * t.s * f.focal / st.dpr / p.d);
     // (Dec 16 — Vadim: after the jump another work was shown): the work whose centre is nearest the tap for its
@@ -798,6 +830,7 @@ function tap(sx, sy) {
     // further off
     const d = Math.hypot(p.x - sx, p.y - sy), score = d / r;
     if (d < r && (!best || score < best.score)) best = { t, score };
+    }
   }
   if (best) { viewWork(best.t); return; }
   // the ground: where the ray meets the folded floor
@@ -818,6 +851,12 @@ function tap(sx, sy) {
   let tx = st.x + dx * t, tz = st.z + dz * t;
   // the lake: touch it, and it tells you what it knows
   if (q && q.kind === 'touch' && !sealed() && !st.got && inLake(tx, tz) && t * s < 16) { ripple(sx, sy); music.chime(3); found([tx, 0.3, tz]); return; }
+  // beyond a shut gate: walk up to the gate, and hear what opens it
+  if (!open(placeAt(tx, tz))) {
+    shut();
+    const last = Math.max(unlocked, st.place), edge = last === 0 ? -11 : -last * S - 11;
+    tz = Math.max(tz, edge); tx = cellOf(tx, tz)[0] * S + clamp(tx - cellOf(tx, tz)[0] * S, -10.5, 10.5);
+  }
   // a tap on the pool, or on a wall: go to the nearest place you can stand
   for (let k = 0; k < 20 && blocked(tx, tz); k++) { tx = lerp(tx, st.x, 0.15); tz = lerp(tz, st.z, 0.15); }
   ripple(sx, sy);
@@ -865,9 +904,10 @@ function frame(now) {
     if (keys.has('arrowleft')) st.yaw -= 1.6 * dt;
     if (keys.has('arrowright')) st.yaw += 1.6 * dt;
     if ((fwd || side) && !st.busy) {
-      if (st.move && st.move.kind === 'walk') st.move = null;
+      if (st.move) st.move = null;
       const y = st.yaw + st.gyroYaw, l = Math.hypot(fwd, side);
-      tryMove((Math.sin(y) * fwd + Math.cos(y) * side) / l * SPEED * dt, (-Math.cos(y) * fwd + Math.sin(y) * side) / l * SPEED * dt);
+      const mx = (Math.sin(y) * fwd + Math.cos(y) * side) / l * SPEED * dt, mz = (-Math.cos(y) * fwd + Math.sin(y) * side) / l * SPEED * dt;
+      if (!tryMove(mx, mz) && !open(placeAt(st.x + mx * 20, st.z + mz * 20))) shut();
     }
     // the look keeps a little momentum
     if (!pointers.size && !st.move) {
@@ -879,25 +919,24 @@ function frame(now) {
     // idle: the garden walks you
     if (!st.idle && now - st.lastInput > 28000 && !st.busy && !st.move) { st.idle = true; tourNext = 0; }
     if (st.idle && !st.move && !st.busy && now > tourNext) {
-      const [ci, cj] = cellOf(st.x, st.z), h = hash2(ci, cj, Math.floor(now / 1000)), a = Math.floor(h * 5);
-      const [di, dj] = [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]][a];
-      const t = slotTarget(ci + di, cj + dj, Math.floor(hash2(cj, ci, Math.floor(now / 1000) + 7) * slots.length));
+      // it walks you along your own row, among the works of the place you are in
+      const [ci, cj] = cellOf(st.x, st.z), h = hash2(ci, cj, Math.floor(now / 1000)), a = Math.floor(h * 4);
+      const di = [1, -1, 0, 0][a], ns = slotsFor(st.place).length;
+      const t = ns ? slotTarget(ci + di, cj, Math.floor(hash2(cj, ci, Math.floor(now / 1000) + 7) * ns)) : null;
       if (t) viewWork(t, () => { tourNext = performance.now() + 9000; });
       tourNext = Infinity;
     }
-    // which monad you are in
-    const [i, j] = cellOf(st.x, st.z), key = st.depth + ':' + i + ':' + j;
+    // which monad you are in, and which place
+    const [i, j] = cellOf(st.x, st.z), key = i + ':' + j;
     if (key !== st.cellKey) {
-      const first = !st.cellKey; st.cellKey = key; st.visited.add(key);
+      st.cellKey = key; st.visited.add(key);
       // (Dec 17, Vadim: "nobody will read text": no quotes on the way)
+      enterPlace(placeAtJ(j));
     }
   }
+  easeLook(dt);
   lastFrame = render(now, dt);
-  if (engr) {
-    if (st.eng.a > 0.002) engr.capture(canvas); // the frame just drawn, before the browser clears it
-    engr.draw(st.eng.a, st.eng.form, st.eng.swell, now / 1000, '#f3ecd9');
-  }
-  if (st.started) { updateCaption(); trail.step(dt, st.x, st.z, st.depth); }
+  if (st.started) { updateCaption(); trail.step(dt, st.x, st.z, 0); }
   // keep the frame rate: fewer points when it is slow, more when there is room
   stats.acc += dt; stats.n++;
   if (stats.acc > 1.2) {
@@ -934,17 +973,21 @@ async function boot() {
   places = placeIndex(works);
   try {
     R = new Renderer(canvas); gl = R.gl;
-    engr = new Engraving($('plate'));
   } catch (e) {
     fallback('This garden needs WebGL 2, which this browser does not offer. Here are the works.');
     return;
   }
   resize(); addEventListener('resize', resize);
   buildSeal();
-  setDepth(0);
-  st.y = 46; st.pitch = -1.5; st.yaw = -0.6; st.z = 13.5;
+  relock();
+  // (Dec 22, Vadim: "at the start we begin where the alley is, always") you stand in the alley,
+  // outside the first gate, looking in
+  st.x = 0; st.z = 14.5; st.y = EYE; st.yaw = 0; st.pitch = -0.02;
+  enterPlace(0);
   requestAnimationFrame(frame);
   const prog = $('progress');
+  // every place is built before you walk: they all lie along the way, and you see the next one through the gate
+  for (let p = 0; p < PLACES.length; p++) { geo(p); occ(p); await new Promise((r) => setTimeout(r, 0)); }
   let done = 0;
   await Promise.all(works.map(async (w, k) => {
     try {
@@ -965,7 +1008,8 @@ $('enter').addEventListener('click', () => {
   st.started = true; st.lastInput = performance.now();
   trail.t = 0;
   arrive();
-  crane(() => { setTimeout(() => hint('walk'), 900); });
+  // and you walk in through the gate, slowly, a few steps down the alley
+  st.move = { kind: 'walk', pts: [[0, 8.8]], k: 0, stuck: 0, slow: 0.55, done: () => setTimeout(() => hint('walk'), 900) };
 });
 
 /* ------------------------------------------------- the hints, one at a time */
@@ -1015,10 +1059,11 @@ $('leave').addEventListener('click', openTrail);
 $('t-back').addEventListener('click', () => { const sec = $('trail'); sec.classList.remove('on'); setTimeout(() => { sec.hidden = true; }, 600); });
 $('sound').addEventListener('click', () => { const m = !$('sound').classList.toggle('off'); music.setMuted(!m); });
 $('gyro').addEventListener('click', enableGyro);
-$('ascend').addEventListener('click', ascend);
 $('fable').addEventListener('click', (e) => { if (e.target.id === 'f-path') { closeCard(); openTrail({ preventDefault() {} }); } else closeCard(); });
-$('l-reset').addEventListener('click', () => { st.seals.clear(); localStorage.removeItem('wg.seals'); $('l-seals').textContent = '0 / ' + N_SEALS; captionK = -1; if (!sealed()) questLine(quest().ask); });
-$('c-enter').addEventListener('click', dive);
+$('l-reset').addEventListener('click', () => {
+  st.seals.clear(); localStorage.removeItem('wg.seals'); $('l-seals').textContent = '0 / ' + N_SEALS; captionK = -1; relock();
+  if (!sealed()) questLine(quest().ask);
+});
 $('c-photo').addEventListener('click', openPhoto);
 $('c-title').addEventListener('click', openPhoto);
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { b.closest('.sheet').hidden = true; });
