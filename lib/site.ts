@@ -74,3 +74,6 @@ export const navItems = [
   { id: "bio", label: "Bio", href: "/#bio" },
   { id: "contacts", label: "Contacts", href: "/#contacts" },
 ] as const;
+
+/** The address of a work's own page. */
+export const workHref = (id: string) => `/works/${id}`;

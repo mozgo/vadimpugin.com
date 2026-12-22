@@ -1,7 +1,8 @@
 "use client";
 
 import { FeaturedEvent } from "@/components/FeaturedEvent";
-import { featuredWork, site, type Work } from "@/lib/site";
+import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
+import { featuredWork, site, workHref, type Work } from "@/lib/site";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -9,250 +10,6 @@ function captionLine(work: Work) {
   return [work.year, work.medium].filter(Boolean).join(", ");
 }
 
-/**
- * Splits a description into the label line (year, materials, dimensions),
- * when the first paragraph is one, and the text that follows.
- */
-function splitDescription(work: Work) {
-  const paragraphs = work.description
-    .split(/\n\n+/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-  const hasCaption = Boolean(work.year || work.medium);
-  if (hasCaption && paragraphs.length > 1 && paragraphs[0].length <= 220) {
-    return { details: paragraphs[0], paragraphs: paragraphs.slice(1) };
-  }
-  return { details: null, paragraphs };
-}
-
-/** Year, materials and size as separate rows when the label line allows. */
-function workSpecs(work: Work, details: string | null) {
-  const specs: { label: string; value: string }[] = [];
-  if (!details) {
-    if (work.year) specs.push({ label: "Year", value: work.year });
-    if (work.medium) specs.push({ label: "Materials", value: work.medium });
-    return specs;
-  }
-  const prefix = [work.year, work.medium].filter(Boolean).join(". ") + ". ";
-  if (work.year && work.medium && details.startsWith(prefix)) {
-    specs.push({ label: "Year", value: work.year });
-    specs.push({ label: "Materials", value: work.medium });
-    const size = details.slice(prefix.length).trim();
-    if (size) specs.push({ label: "Size", value: size.replace(" (", "\n(") });
-    return specs;
-  }
-  if (work.year && details.startsWith(`${work.year}. `)) {
-    specs.push({ label: "Year", value: work.year });
-    specs.push({ label: "Details", value: details.slice(work.year.length + 2).trim() });
-    return specs;
-  }
-  return [{ label: "Details", value: details }];
-}
-
-type Neighbour = { work: Work; onOpen: () => void } | null;
-
-function WorkDetail({
-  work,
-  position,
-  previous,
-  next,
-  onClose,
-}: {
-  work: Work;
-  /** Place in the grid ("05" of "08"), null for the exhibition. */
-  position: { current: string; total: string } | null;
-  previous: Neighbour;
-  next: Neighbour;
-  onClose: () => void;
-}) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [work.id]);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowRight" && next) next.onOpen();
-      if (event.key === "ArrowLeft" && previous) previous.onOpen();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, next, previous]);
-
-  const { details, paragraphs } = splitDescription(work);
-  const specs = workSpecs(work, details);
-  const [lead, ...rest] = paragraphs;
-
-  return (
-    <article
-      ref={panelRef}
-      aria-labelledby={`work-${work.id}-title`}
-      className="work-story col-span-full scroll-mt-20 border-t border-black pt-4 md:scroll-mt-24 md:pt-5"
-    >
-      <div className="flex items-start justify-between gap-6">
-        <p className="flex items-baseline gap-1.5 tabular-nums">
-          {position ? (
-            <>
-              <span className="text-[2.25rem] font-medium leading-none tracking-[-0.03em] md:text-[3rem]">
-                {position.current}
-              </span>
-              <span className="text-[0.9375rem] text-muted">/ {position.total}</span>
-            </>
-          ) : (
-            <span className="label text-muted">Exhibition</span>
-          )}
-        </p>
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="round-button close-button flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black md:h-12 md:w-12"
-        >
-          <span aria-hidden="true" className="close-cross relative block h-3.5 w-3.5">
-            <span className="absolute left-0 top-1/2 h-px w-full rotate-45 bg-current" />
-            <span className="absolute left-0 top-1/2 h-px w-full -rotate-45 bg-current" />
-          </span>
-        </button>
-      </div>
-
-      <h3
-        id={`work-${work.id}-title`}
-        className="story-title mt-8 max-w-[14ch] text-[clamp(2.75rem,9vw,7rem)] font-medium leading-[0.9] tracking-[-0.045em] md:mt-12"
-      >
-        {work.title}
-      </h3>
-
-      <div className="mt-10 grid gap-10 pb-12 md:mt-14 md:grid-cols-12 md:gap-x-6 md:pb-16">
-        <div className="md:col-span-5 lg:col-span-4">
-          <div className="story-text md:sticky md:top-24">
-            {specs.length > 0 && (
-              <dl className="border-t border-black text-[0.9375rem]">
-                {specs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-hairline py-3"
-                  >
-                    <dt className="label pt-[0.2rem] text-muted">{spec.label}</dt>
-                    <dd className="whitespace-pre-line leading-snug tabular-nums">{spec.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {lead && (
-              <p className="mt-8 whitespace-pre-line text-[1.25rem] leading-[1.4] tracking-[-0.01em] md:text-[1.375rem]">
-                {lead}
-              </p>
-            )}
-            {rest.length > 0 && (
-              <div className="mt-5 space-y-4 text-base leading-relaxed text-black/75">
-                {rest.map((paragraph) => (
-                  <p key={paragraph.slice(0, 40)} className="whitespace-pre-line">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-4 md:col-span-7 md:space-y-6 lg:col-span-8">
-          {work.images.map((image, index) => (
-            <Image
-              key={image}
-              src={image}
-              alt={`${work.title}, image ${index + 1}`}
-              width={1600}
-              height={2000}
-              className="story-image"
-              style={{ width: "100%", height: "auto", animationDelay: `${150 + index * 90}ms` }}
-              sizes="(max-width: 768px) 100vw, 60vw"
-              loading={index < 2 ? "eager" : "lazy"}
-            />
-          ))}
-
-          {work.videos.map((video) => (
-            <video
-              key={video}
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full bg-black"
-            >
-              <source src={video} type="video/mp4" />
-            </video>
-          ))}
-        </div>
-      </div>
-
-      {(previous || next) && (
-        <nav
-          aria-label="More works"
-          className="grid grid-cols-2 border-y border-black"
-        >
-          <StoryLink neighbour={previous} direction="previous" />
-          <StoryLink neighbour={next} direction="next" />
-        </nav>
-      )}
-    </article>
-  );
-}
-
-function StoryLink({
-  neighbour,
-  direction,
-}: {
-  neighbour: Neighbour;
-  direction: "previous" | "next";
-}) {
-  const isNext = direction === "next";
-  if (!neighbour) return <div className={isNext ? "border-l border-hairline" : ""} />;
-  const { work, onOpen } = neighbour;
-
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`story-link group flex min-w-0 items-center gap-3 py-4 text-left md:gap-5 md:py-6 ${
-        isNext ? "flex-row-reverse border-l border-hairline pl-3 text-right md:pl-6" : "pr-3 md:pr-6"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className="round-button flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black md:h-12 md:w-12"
-      >
-        <svg
-          viewBox="0 0 16 16"
-          className={`story-arrow h-4 w-4 ${isNext ? "" : "rotate-180"}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.25"
-        >
-          <path d="M2 8h12M9 3l5 5-5 5" />
-        </svg>
-      </span>
-      {work.featuredImage && (
-        <span className="hidden h-16 w-14 shrink-0 overflow-hidden sm:block md:h-20 md:w-16">
-          <Image
-            src={work.featuredImage}
-            alt=""
-            width={160}
-            height={200}
-            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
-            sizes="64px"
-          />
-        </span>
-      )}
-      <span className="min-w-0 flex-1">
-        <span className="label block text-muted">{isNext ? "Next" : "Previous"}</span>
-        <span className="mt-1 block truncate text-[1rem] font-medium leading-tight tracking-[-0.01em] md:text-[1.375rem]">
-          {work.title}
-        </span>
-      </span>
-    </button>
-  );
-}
 
 function WorkCard({
   work,
@@ -317,6 +74,19 @@ export function WorksSection({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [visibleIds, setVisibleIds] = useState<Set<string>>(() => new Set());
   const lastClosedId = useRef<string | null>(null);
+  // The page the grid lives on ("/" or "/archive"), so the address can go
+  // back to it when a story closes.
+  const basePath = useRef<string | null>(null);
+
+  // While a story is open the address bar shows the work's own page, so the
+  // address can be copied and sent; it opens that work by itself.
+  useEffect(() => {
+    if (basePath.current === null) basePath.current = window.location.pathname;
+    const target = expandedId ? workHref(expandedId) : basePath.current;
+    if (window.location.pathname !== target) {
+      window.history.replaceState(window.history.state, "", target);
+    }
+  }, [expandedId]);
 
   const openWork = useCallback((id: string) => {
     setExpandedId((current) => (current === id ? null : id));
