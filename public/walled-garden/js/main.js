@@ -4,7 +4,7 @@
 // (Dec 22, Vadim: no jumping or flying from zone to zone, "we walk"; and "we always start in the
 // alley") The places of the garden lie one after another along the way in (see places.js): you
 // start in the Alley of Mascarons and walk forward, through the gate of each cell into the next
-// place, the Court of Cartouches, the Fountain, ... up to the Holy Cloud, the last. Each gate
+// place, the Fountain, the Court of Cartouches, ... up to the Holy Cloud, the last. Each gate
 // forward opens once the seal of the place you are in is found.
 
 import { Renderer } from './render.js';
@@ -59,6 +59,8 @@ const st = {
   // the seven seals, one in each place; kept on this phone so a second visit does not start over
   seals: new Set(JSON.parse(localStorage.getItem('wg.seals') || '[]')),
   qs: null, // the quest of the place you are in: how long you have looked, what you have heard
+  alleyEnd: false, // this visit: the empty niche is found, and the alley ends ahead
+  vx: 0, vz: 0, dodge: 0, // the way you have on you (a glide keeps it a little after you stop)
 };
 let R, gl, works = [], workClouds = [], cells = new Map(), music = new Music();
 let places = { own: [[]] };
@@ -69,8 +71,15 @@ const WATCHERS = new Set(['the-gatekeeper', 'watch-bird', 'supreme-misleader', '
 
 /* --------------------------------------------------------- the garden's laws */
 // the places, one row of cells each, along the way in (towards -z): the alley is your row and every
-// row behind you; one row forward is the Court of Cartouches, two the Fountain, and so on
-const placeAtJ = (j) => (j >= 0 ? 0 : Math.min(-j, PLACES.length - 1));
+// row behind you; past the alley's last row comes the Fountain, then the Court of Cartouches, and so on.
+// (Dec 23, Vadim: "the first level along the alley, endless") the alley has no end you can see: as long
+// as its empty niche is not found, it keeps three rows ahead of you, out beyond the haze, so the next
+// place never comes into sight. Find the niche and it stops growing: its end, the gate to the Fountain,
+// comes out of the haze ahead as you walk on. Nothing moves under you; the rows were never seen.
+let alleyLen = 0;
+const ALLEY_AHEAD = 3;
+const placeAtJ = (j) => (j >= -alleyLen ? 0 : Math.min(-j - alleyLen, PLACES.length - 1));
+function growAlley() { if (!st.alleyEnd) alleyLen = Math.max(alleyLen, ALLEY_AHEAD - Math.round(st.z / S)); }
 // the first place whose seal is not yet found: you can walk that far and no further
 let unlocked = 0;
 function relock() {
@@ -109,6 +118,55 @@ function tryMove(dx, dz) {
   if (Math.abs(dx) > 1e-4 && !blocked(nx, st.z)) { st.x = nx; return true; }
   if (Math.abs(dz) > 1e-4 && !blocked(st.x, nz)) { st.z = nz; return true; }
   return false;
+}
+
+// (Dec 23, Vadim: "each time a little different") every place has its own way of walking (walk in
+// places.js): its pace; in the alley the palissades draw you to the middle of the alley you walk; by the
+// fountain your steps go round the water, and you look on round it as you go (turn away from the water
+// and you walk off); on the lake and in the cloud you keep a little way on you after you stop.
+const WALK0 = { pace: 1 };
+const walkOf = (p) => (PLACES[p] && PLACES[p].walk) || WALK0;
+function walkStep(fwd, side, dt) {
+  const W = walkOf(st.place), l = Math.hypot(fwd, side), y = st.yaw + st.gyroYaw;
+  let vx = 0, vz = 0;
+  if (l) {
+    vx = (Math.sin(y) * fwd + Math.cos(y) * side) / l * SPEED * W.pace;
+    vz = (-Math.cos(y) * fwd + Math.sin(y) * side) / l * SPEED * W.pace;
+  }
+  const k = W.glide ? Math.min(1, dt * 2.2 / W.glide) : 1;
+  st.vx = lerp(st.vx, vx, k); st.vz = lerp(st.vz, vz, k);
+  if (Math.hypot(st.vx, st.vz) < 0.03) { st.vx = st.vz = 0; return; }
+  let mx = st.vx * dt, mz = st.vz * dt;
+  const [lx, lz] = local(st.x, st.z);
+  if (W.guide === 'orbit' && l && orbit(mx, mz, lx, lz)) return;
+  if (W.guide === 'axis' && fwd && !side && !st.dodge && Math.hypot(lx, lz) > 4.5) {
+    const pull = Math.min(1, dt * 1.0);
+    if (Math.abs(mz) > Math.abs(mx) && Math.abs(lx) < 5.5) mx -= lx * pull;
+    else if (Math.abs(mx) > Math.abs(mz) && Math.abs(lz) < 5.5) mz -= lz * pull;
+  }
+  const step = Math.hypot(mx, mz), x0 = st.x, z0 = st.z;
+  const went = (dx, dz) => { if (!tryMove(dx, dz)) return false; if (Math.hypot(st.x - x0, st.z - z0) > step * 0.5) return true; st.x = x0; st.z = z0; return false; };
+  if (went(mx, mz)) { st.dodge = 0; return; }
+  // something stands in the way (a pool, a plinth): your step bends round it, keeping to one side
+  const pref = st.dodge || (lx * mz - lz * mx >= 0 ? 1 : -1);
+  for (const a of [0.4, 0.8, 1.2, 1.57]) for (const sg of [pref, -pref]) {
+    const c = Math.cos(a * sg), sn = Math.sin(a * sg);
+    if (went(mx * c - mz * sn, mx * sn + mz * c)) { st.dodge = sg; return; }
+  }
+  st.vx = st.vz = 0;
+  if (!open(placeAt(st.x + mx * 20, st.z + mz * 20))) shut();
+}
+// round the fountain: the step turns into an arc about the water, and your eyes turn with it
+function orbit(mx, mz, lx, lz) {
+  const r = Math.hypot(lx, lz), s = Math.hypot(mx, mz);
+  if (r < 0.5 || r > 9.5 || !s) return false;
+  const ux = lx / r, uz = lz / r;
+  if ((mx * ux + mz * uz) / s > 0.5) return false; // you face away from the water: off the round
+  const sg = mx * -uz + mz * ux >= 0 ? 1 : -1, a = sg * s / r, c = Math.cos(a), sn = Math.sin(a);
+  const nx = st.x + (lx * c - lz * sn - lx), nz = st.z + (lx * sn + lz * c - lz);
+  if (blocked(nx, nz)) return false;
+  st.x = nx; st.z = nz; st.yaw += a;
+  return true;
 }
 
 const place = () => PLACES[st.place] || PLACES[0];
@@ -495,7 +553,7 @@ function updateMove(dt) {
     const ty = Math.atan2(dx, -dz);
     st.yaw = lerp(st.yaw, angleTo(st.yaw, ty), Math.min(1, dt * 3));
     st.pitch = lerp(st.pitch, -0.04, Math.min(1, dt * 2));
-    const s = Math.min(d, SPEED * (m.slow || 1.25) * dt);
+    const s = Math.min(d, SPEED * (m.slow || 1.25) * walkOf(st.place).pace * dt);
     if (!tryMove(dx / d * s, dz / d * s)) { if ((m.stuck += dt) > 0.6) { if (!open(placeAt(st.x + dx / d * 0.6, st.z + dz / d * 0.6))) shut(); finish(); } } else m.stuck = 0;
   }
 }
@@ -516,7 +574,7 @@ function enterPlace(p) {
   $('quest').classList.remove('on');
   captionK = -1;
   if (st.started && !back) arrive();
-  else if (st.started && !sealed()) questLine(quest().ask);
+  else if (st.started && asking()) questLine(quest().ask);
 }
 
 // the gate forward is shut: say what the place asks
@@ -538,6 +596,8 @@ function shut() {
 // last place, ends the story.
 const quest = () => QUEST[place().key] || null;
 const sealed = () => { const q = quest(); return !q || q.kind === 'end' || st.seals.has(place().key); };
+// still asking: the seal is not found, or (on a later visit) the alley's niche is not found again
+const asking = () => !sealed() || (place().key === 'alley' && !st.alleyEnd);
 const sealCount = () => PLACES.filter((P) => QUEST[P.key] && QUEST[P.key].kind !== 'end' && st.seals.has(P.key)).length;
 const N_SEALS = PLACES.filter((P) => QUEST[P.key] && QUEST[P.key].kind !== 'end').length;
 let sealVao = null, beamVao = null, sealN = 0, beamN = 0;
@@ -589,8 +649,9 @@ function drawSeals(f, list) {
     gl.uniform1f(ug.uSize, size); gl.drawArrays(gl.POINTS, 0, n);
   };
   if (st.got) draw(sealVao, sealN, st.got.x, st.got.y, st.got.z, 0.06); // the seal, on its way to you
-  if (sealed()) return;
-  const late = st.qs && st.qs.t > 45; // lost? after a while a column of light shows where it is
+  const alley = place().key === 'alley' && !st.alleyEnd;
+  if (sealed() && !alley) return;
+  const late = st.qs && st.qs.t > (alley ? 25 : 45); // lost? after a while a column of light shows where it is
   for (const p of questSpots()) {
     if (p.show) draw(sealVao, sealN, p.x, p.y + bob, p.z, 0.06);
     if (late && p.beam && p.own) draw(beamVao, beamN, p.x, 0, p.z, 0.07);
@@ -613,6 +674,9 @@ function questStep(dt) {
   }
   const q = quest(); if (!q || st.busy || !st.started) return;
   qs.t += dt;
+  if (place().key === 'alley' && !st.alleyEnd && sealed()) { // a second visit: the niche still ends the alley
+    for (const p of questSpots()) if (Math.hypot(p.x - st.x, p.z - st.z) < q.r) { endAlley(); questLine('The alley ends ahead. Walk on.', true); return; }
+  }
   if (sealed()) return;
   const [lx, lz, i, j] = local(st.x, st.z), d = Math.hypot(lx, lz);
   if (q.kind === 'find') {
@@ -650,8 +714,10 @@ function questTap(p) {
   }
 }
 
+function endAlley() { st.alleyEnd = true; music.chime(3); }
 function found(p) {
   if (sealed() || st.got) return;
+  if (place().key === 'alley') st.alleyEnd = true;
   st.seals.add(place().key); localStorage.setItem('wg.seals', JSON.stringify([...st.seals]));
   relock();
   music.chime(2); setTimeout(() => music.chime(4), 420);
@@ -673,7 +739,7 @@ function tellFable() {
   const q = quest(), n = sealCount(), next = PLACES[st.place + 1];
   showCard(ROMAN[st.place], place().name, fill(q.fable),
     (n >= N_SEALS ? 'All seven seals. ' : 'Seal ' + ROMAN[n - 1] + ' of ' + ROMAN[N_SEALS - 1] + '. ') +
-    (next ? 'The gate ahead is open: walk on to ' + next.name + '.' : ''));
+    (next ? (place().key === 'alley' ? 'The alley ends ahead: walk on to ' : 'The gate ahead is open: walk on to ') + next.name + '.' : ''));
 }
 
 function showCard(num, title, text, note, end) {
@@ -699,7 +765,7 @@ function arrive() {
     a.classList.remove('on');
     if (!q) return;
     if (q.kind === 'end') setTimeout(() => showCard(ROMAN[st.place], P.name, fill(q.fable), '', true), 1200);
-    else if (!sealed()) questLine(q.ask);
+    else if (asking()) questLine(q.ask);
   }, 4200);
 }
 
@@ -821,7 +887,7 @@ function tap(sx, sy) {
   const f = lastFrame; if (!f) return;
   // a thing the place asks you to find, knock on or listen to?
   const q = quest();
-  if (q && !sealed() && !st.got && ['find', 'open', 'listen'].includes(q.kind)) {
+  if (q && asking() && !st.got && ['find', 'open', 'listen'].includes(q.kind)) {
     let best = null;
     for (const p of questSpots()) {
       if (!p.tap && !p.show) continue;
@@ -919,12 +985,9 @@ function frame(now) {
     if (keys.has('d')) side += 1;
     if (keys.has('arrowleft')) st.yaw -= 1.6 * dt;
     if (keys.has('arrowright')) st.yaw += 1.6 * dt;
-    if ((fwd || side) && !st.busy) {
-      if (st.move) st.move = null;
-      const y = st.yaw + st.gyroYaw, l = Math.hypot(fwd, side);
-      const mx = (Math.sin(y) * fwd + Math.cos(y) * side) / l * SPEED * dt, mz = (-Math.cos(y) * fwd + Math.sin(y) * side) / l * SPEED * dt;
-      if (!tryMove(mx, mz) && !open(placeAt(st.x + mx * 20, st.z + mz * 20))) shut();
-    }
+    if ((fwd || side) && !st.busy && st.move) st.move = null;
+    if (!st.busy && !st.move) walkStep(fwd, side, dt);
+    growAlley();
     // the look keeps a little momentum
     if (!pointers.size && !st.move) {
       st.yaw += st.vyaw * dt; st.pitch = clamp(st.pitch + st.vpitch * dt, -1.2, 1.1);
@@ -999,6 +1062,7 @@ async function boot() {
   // (Dec 22, Vadim: "at the start we begin where the alley is, always") you stand in the alley,
   // outside the first gate, looking in
   st.x = 0; st.z = 14.5; st.y = EYE; st.yaw = 0; st.pitch = -0.02;
+  growAlley();
   enterPlace(0);
   requestAnimationFrame(frame);
   const prog = $('progress');
@@ -1078,7 +1142,7 @@ $('gyro').addEventListener('click', enableGyro);
 $('fable').addEventListener('click', (e) => { if (e.target.id === 'f-path') { closeCard(); openTrail({ preventDefault() {} }); } else closeCard(); });
 $('l-reset').addEventListener('click', () => {
   st.seals.clear(); localStorage.removeItem('wg.seals'); $('l-seals').textContent = '0 / ' + N_SEALS; captionK = -1; relock();
-  if (!sealed()) questLine(quest().ask);
+  if (asking()) questLine(quest().ask);
 });
 $('c-photo').addEventListener('click', openPhoto);
 $('c-title').addEventListener('click', openPhoto);

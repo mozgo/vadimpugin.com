@@ -1,6 +1,6 @@
 // The places of the garden, one for each dimension (Dec 18, Vadim: "each time a different location",
 // not one garden whose colour changes). Enter any work and you go one dimension down, into the next
-// place: the alley of mascarons, the court of cartouches, the fountain, the labyrinth, the belvedere
+// place: the alley of mascarons, the fountain, the court of cartouches, the labyrinth, the belvedere
 // where the talking stones sit, the data lake, the Chinese garden beyond the firewall, and last, the
 // Holy Cloud at the top of the garden, which holds every work and has no garden under it.
 //
@@ -88,32 +88,36 @@ export const QUEST = {
 // (Dec 23, Vadim: the stages must differ radically) each place has its own air: the colour of its haze,
 // how far you see, how strongly the visitor's own hour shows through (haze), the cast of its light
 // (tint) and the grain of its points (size). Between two places it changes as you walk the gate.
+// (Dec 23, Vadim: "the first level along the alley, endless; the second around the fountain; each time a
+// little different") each place also has its own way of walking: pace; guide, 'axis' (the alley draws
+// you to its middle) or 'orbit' (by the fountain your steps go round the water); glide, how long you
+// keep your way on you after you stop (on the lake, in the cloud).
 export const PLACES = [
-  { key: 'alley', mood: { sky: '#060a14', fog: 1 / 36, haze: 0.35, tint: [0.8, 0.88, 1.08], size: 1 },
+  { key: 'alley', mood: { sky: '#060a14', fog: 1 / 36, haze: 0.35, tint: [0.8, 0.88, 1.08], size: 1 }, walk: { pace: 1.15, guide: 'axis' },
     element: 'metal', name: 'The Alley of Mascarons', works: ['the-gatekeeper', 'watch-bird', 'supreme-misleader'], slots: alleySlots() },
-  { key: 'cartouches', mood: { sky: '#5c4227', fog: 1 / 120, haze: 0.45, tint: [1.18, 1.02, 0.82], size: 1.05 },
-    element: 'earth', name: 'The Court of Cartouches', works: ['the-walled-garden', 'attachment', 'the-pan-and-his-arms', 'baroque-opera'],
-    slots: diag(8.25, 2.7, 0.78, (q) => q) },
-  { key: 'fountain', mood: { sky: '#0b2c3c', fog: 1 / 44, haze: 0.3, tint: [0.82, 1.0, 1.15], size: 0.95 },
+  { key: 'fountain', mood: { sky: '#0b2c3c', fog: 1 / 44, haze: 0.3, tint: [0.82, 1.0, 1.15], size: 0.95 }, walk: { pace: 0.9, guide: 'orbit' },
     element: 'water', name: 'The Fountain', works: ['engagement', 'profiling'], jet: 3.2,
     // the two face each other across the fountain
     slots: diag(5.5, 2.08, 0.72, (q) => (q === 0 ? 0 : 1), [0, 2]) },
-  { key: 'labyrinth', mood: { sky: '#010604', fog: 1 / 26, haze: 0.12, tint: [0.72, 1.0, 0.78], size: 0.85 },
+  { key: 'cartouches', mood: { sky: '#5c4227', fog: 1 / 120, haze: 0.45, tint: [1.18, 1.02, 0.82], size: 1.05 }, walk: { pace: 1 },
+    element: 'earth', name: 'The Court of Cartouches', works: ['the-walled-garden', 'attachment', 'the-pan-and-his-arms', 'baroque-opera'],
+    slots: diag(8.25, 2.7, 0.78, (q) => q) },
+  { key: 'labyrinth', mood: { sky: '#010604', fog: 1 / 26, haze: 0.12, tint: [0.72, 1.0, 0.78], size: 0.85 }, walk: { pace: 0.85 },
     element: 'wood', name: 'The Labyrinth', works: ['fold'], enter: 11.0, stop: 10.7, view: 3.4,
     slots: [{ x: 0, z: 0, y: 2.25, s: 0.92, face: null, w: 0 }] },
-  { key: 'belvedere', mood: { sky: '#b88a4c', fog: 1 / 170, haze: 0.25, tint: [1.22, 1.02, 0.78], size: 1 },
+  { key: 'belvedere', mood: { sky: '#b88a4c', fog: 1 / 170, haze: 0.25, tint: [1.22, 1.02, 0.78], size: 1 }, walk: { pace: 0.75 },
     element: 'metal', name: 'The Belvedere', works: ['supreme-misleader', 'attachment'],
     pal: { mode: 'lydian', tonic: 69, bpm: 78, wet: 0.35, hedge: ['#d9c79c', '#efe3c2', '#fff4da', '#b59f72'], stone: '#efe6d2', accent: '#f0c75a', glow: '#ffe7b0', sky: '#08060a', broderie: '#f3e2b0' },
     slots: diag(7.0, 1.95, 0.75, (q) => q % 2) },
-  { key: 'datalake', mood: { sky: '#000305', fog: 1 / 58, haze: 0.05, tint: [0.62, 1.05, 1.08], size: 1.3 },
+  { key: 'datalake', mood: { sky: '#000305', fog: 1 / 58, haze: 0.05, tint: [0.62, 1.05, 1.08], size: 1.3 }, walk: { pace: 1, glide: 1.1 },
     element: 'water', name: 'The Data Lake', works: ['profiling', 'attachment'],
     pal: { mode: 'dorian', tonic: 52, bpm: 92, wet: 0.25, sky: '#000608', hedge: ['#0b3b3e', '#105257', '#17707a', '#082a2c'], water: '#38f2d0', glow: '#9dffe9', accent: '#d6fff6', broderie: '#5ff5da', gravel: '#4e8f8f', stone: '#6fa3a3' },
     slots: diag(7.4, 2.1, 0.8, (q) => q % 2) },
-  { key: 'chinese', mood: { sky: '#1e0703', fog: 1 / 44, haze: 0.2, tint: [1.25, 0.82, 0.66], size: 1 },
+  { key: 'chinese', mood: { sky: '#1e0703', fog: 1 / 44, haze: 0.2, tint: [1.25, 0.82, 0.66], size: 1 }, walk: { pace: 0.7 },
     element: 'fire', name: 'The Garden beyond the Firewall', works: ['watch-bird'],
     pal: { hedge: ['#8e1c14', '#b0281a', '#c8402a', '#6e140e'], stone: '#cbbfa6', accent: '#f1c24b', glow: '#ffcf7a', broderie: '#e0c27a', gravel: '#b9ad94', ground: '#120806', sky: '#07040a', water: '#7fd1b0' },
     slots: diag(7.4, 2.45, 0.78, () => 0, [0, 2]) },
-  { key: 'holycloud', mood: { sky: '#d8d6cf', fog: 1 / 30, haze: 0, tint: [1.12, 1.12, 1.12], size: 1.35 },
+  { key: 'holycloud', mood: { sky: '#d8d6cf', fog: 1 / 30, haze: 0, tint: [1.12, 1.12, 1.12], size: 1.35 }, walk: { pace: 0.8, glide: 1.6 },
     element: 'metal', name: 'The Holy Cloud', works: 'all', last: true, open: true,
     pal: { mode: 'major', tonic: 72, bpm: 40, wet: 0.95, sky: '#2a2c36', hedge: ['#f4f1ea', '#e6e2da', '#ffffff', '#d8d3c8'], ground: '#d9d6cf', gravel: '#ffffff', stone: '#f3efe6', glow: '#fff7e0', accent: '#ffd98a', water: '#ffffff' },
     slots: [] },
