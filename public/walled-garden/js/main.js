@@ -133,14 +133,28 @@ function cellGeometry(e) {
   return g;
 }
 const geo = (p) => cellGeometry(elOf(p));
-// what you see round you: the sky, the haze and the fold of the place you are in, eased from the
-// place before as you come through its gate
-const look = { sky: null, accent: null, bend: 0, fogD: 1 / 68 };
+// what you see round you: the air of the place you are in (its haze, how far you see, the cast of its
+// light, the grain of its points, the fold). It is not switched at a line: across the last metres before
+// a gate and the first after it the two places' airs are mixed by where you stand, so the change is
+// walked, never a jump (Dec 23, Vadim: no more jumps between the zones)
+const moods = [];
+function moodOf(p) {
+  if (moods[p]) return moods[p];
+  const m = PLACES[p].mood, e = elOf(p);
+  return (moods[p] = { sky: hexf(m.sky), accent: hexf(e.accent), bend: e.bend, fogD: m.fog, haze: m.haze, tint: m.tint, size: m.size });
+}
+const MOOD_KEYS = ['sky', 'accent', 'bend', 'fogD', 'haze', 'tint', 'size'];
+const mixMood = (a, b, t) => Object.fromEntries(MOOD_KEYS.map((k) => [k, Array.isArray(a[k]) ? mix3(a[k], b[k], t) : lerp(a[k], b[k], t)]));
+function moodHere() {
+  const j = Math.round(st.z / S), lz = st.z - j * S, a = placeAtJ(j), b = placeAtJ(lz < 0 ? j - 1 : j + 1);
+  if (a === b) return moodOf(a);
+  // half and half in the gate itself; a shut gate lets less of the next place through
+  return mixMood(moodOf(a), moodOf(b), 0.5 * smooth(5.5, 12, Math.abs(lz)) * (open(b) ? 1 : 0.45));
+}
+let look = null;
 function easeLook(dt) {
-  const e = el(), k = look.sky ? Math.min(1, dt * 0.9) : 1, ks = hexf(e.sky), ka = hexf(e.accent);
-  look.sky = look.sky ? look.sky.map((v, i) => lerp(v, ks[i], k)) : ks;
-  look.accent = look.accent ? look.accent.map((v, i) => lerp(v, ka[i], k)) : ka;
-  look.bend = lerp(look.bend, e.bend, k); look.fogD = lerp(look.fogD, e.key === 'water' ? 1 / 64 : 1 / 68, k);
+  const t = moodHere();
+  look = look ? mixMood(look, t, Math.min(1, dt * 1.6)) : { ...t };
   st.bend = look.bend;
 }
 
@@ -156,14 +170,16 @@ function frameUniforms(now) {
   const e = el(), pitch = clamp(st.pitch + st.gyroPitch, -1.55, 1.4), yaw = st.yaw + st.gyroYaw;
   const view = viewRot(yaw, pitch);
   const aspect = W / Hh, tan = Math.tan(FOV / 2);
-  const L = lightAt(sky, now), fog = mix3(look.sky || hexf(e.sky), L.haze, L.hazeAmt).map((v) => v * st.dim);
+  const m = look || moodOf(Math.max(0, st.place)), L = lightAt(sky, now);
+  // the visitor's own hour shows through each place's air only as much as the place lets it
+  const fog = mix3(m.sky, L.haze, L.hazeAmt * m.haze).map((v) => v * st.dim);
   return {
     e, yaw, pitch, view, aspect, tan,
     proj: perspective(FOV, aspect, 0.05, 400),
     rot3: new Float32Array([view[0], view[4], view[8], view[1], view[5], view[9], view[2], view[6], view[10]]),
     time: (Date.now() / 1000) % 3600,
-    bend: st.bend, focal: Hh / (2 * tan), fogD: look.fogD * L.fogK,
-    fog, sky: fog, accent: look.accent || hexf(e.accent), tint: L.tint, light: L, dimSky: st.dim,
+    bend: st.bend, focal: Hh / (2 * tan), fogD: m.fogD * L.fogK, grain: m.size,
+    fog, sky: fog, accent: m.accent, tint: mix3(L.tint, m.tint, 0.7), light: L, dimSky: st.dim,
   };
 }
 
@@ -202,7 +218,7 @@ function render(now, dt) {
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
   gl.clear(gl.DEPTH_BUFFER_BIT);
   const list = visibleCells(f);
-  const q = st.q, base = 0.075;
+  const q = st.q, base = 0.075 * f.grain;
   // the cells
   R.common(R.solid, f);
   const us = R.solid.u;
@@ -307,7 +323,7 @@ function render(now, dt) {
       const frac = c.r === 0 ? 1 : c.r === 1 ? 0.6 : 0.3;
       gl.uniform3f(ug.uOff, c.ox, -st.y, c.oz);
       gl.uniform2f(ug.uMir, c.i & 1 ? -1 : 1, c.j & 1 ? -1 : 1);
-      gl.uniform1f(ug.uSize, 0.075 / Math.sqrt(frac));
+      gl.uniform1f(ug.uSize, 0.075 * f.grain / Math.sqrt(frac));
       gl.drawArrays(gl.POINTS, 0, Math.floor(g.ng * frac));
     }
   }

@@ -43,15 +43,19 @@ const ROT = [(x, z) => [x, z], (x, z) => [-z, x], (x, z) => [-x, -z], (x, z) => 
 const FLIP = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
 
 // what each place keeps of the common garden, and what it builds instead (see locationPieces)
+// (Dec 23, Vadim: the stages must differ radically) each place also has its own enclosure: the alley a
+// tall palissade, a corridor that watches you; the court low walls open to the sky; the labyrinth high
+// hedges; the belvedere only a balustrade, all view; the data lake a low quay over black water; the
+// Chinese garden its red firewall; the holy cloud nothing at all
 const KEEP = {
-  alley: { walls: 'baroque', arches: true, beds: true, pool: 'round', ground: 'garden', basin: BASIN },
-  cartouches: { walls: 'baroque', arches: true, beds: true, pool: 'octagon', ground: 'garden', basin: BASIN },
-  fountain: { walls: 'baroque', arches: true, beds: true, pool: 'fountain', ground: 'garden', basin: BASIN },
-  labyrinth: { walls: 'baroque', arches: false, beds: false, pool: 'none', ground: 'gravel', basin: 0.95 },
-  belvedere: { walls: 'baroque', arches: true, beds: true, pool: 'none', ground: 'garden', basin: 0 },
-  datalake: { walls: 'baroque', arches: true, beds: false, pool: 'round', ground: 'lake', basin: BASIN },
-  chinese: { walls: 'chinese', arches: false, beds: false, pool: 'none', ground: 'gravel', basin: 3.45 },
-  holycloud: { walls: 'none', arches: false, beds: false, pool: 'none', ground: 'cloud', basin: 1.75 },
+  alley: { walls: 'baroque', wallH: 6.2, arches: true, beds: true, pool: 'round', ground: 'garden', basin: BASIN },
+  cartouches: { walls: 'baroque', wallH: 2.6, arches: true, beds: true, pool: 'octagon', ground: 'garden', basin: BASIN },
+  fountain: { walls: 'baroque', wallH: 4.2, arches: true, beds: true, pool: 'fountain', ground: 'garden', basin: BASIN },
+  labyrinth: { walls: 'baroque', wallH: 5.2, arches: false, beds: false, pool: 'none', ground: 'gravel', basin: 0.95 },
+  belvedere: { walls: 'balustrade', wallH: 1.05, arches: true, beds: true, pool: 'none', ground: 'paving', basin: 0 },
+  datalake: { walls: 'quay', wallH: 0.5, arches: true, beds: false, pool: 'round', ground: 'lake', basin: BASIN },
+  chinese: { walls: 'chinese', wallH: 4.2, arches: false, beds: false, pool: 'none', ground: 'raked', basin: 3.45 },
+  holycloud: { walls: 'none', wallH: 0, arches: false, beds: false, pool: 'none', ground: 'cloud', basin: 1.75 },
 };
 
 export function buildCell(el, seed, pk = 'alley') {
@@ -69,15 +73,22 @@ export function buildCell(el, seed, pk = 'alley') {
   const leafKind = el.motion === 'glint' ? 6 : el.motion === 'still' ? 0 : 1;
 
   /* ---------- the ground ---------- */
-  for (let k = 0; k < (F.ground === 'cloud' ? 0 : 15000); k++) {
+  for (let k = 0; k < (F.ground === 'cloud' ? 0 : F.ground === 'paving' || F.ground === 'raked' ? 22000 : 15000); k++) {
     const x = (R() * 2 - 1) * WALL_IN, z = (R() * 2 - 1) * WALL_IN, r = Math.hypot(x, z);
     if (r < (F.pool === 'none' ? 0.2 : BASIN + 0.12)) continue;
     const ax = Math.abs(x), az = Math.abs(z);
     if (F.ground === 'lake' && r > RP + 0.15 && Math.min(ax, az) > 1.45) continue; // the lake, drawn below
-    const bed = F.ground === 'garden' && Math.min(ax, az) > 2.0 && Math.max(ax, az) < 9.6 && r > RP + 0.3;
+    const bed = (F.ground === 'garden' || F.ground === 'paving') && Math.min(ax, az) > 2.0 && Math.max(ax, az) < 9.6 && r > RP + 0.3;
     if (bed) {
       if (R() < 0.5) continue;
       solid.add(x, 0.01, z, jit(R() < 0.8 ? fill : ground, 22), 0);
+    } else if (F.ground === 'paving') { // slabs of two marbles, in a chequer set on the diagonal, with joints
+      const u = (x + z) / 1.3, v = (x - z) / 1.3, fu = u - Math.floor(u), fv = v - Math.floor(v);
+      const joint = fu < 0.04 || fv < 0.04, dark = (Math.floor(u) + Math.floor(v)) & 1;
+      solid.add(x, 0.005, z, joint ? shade(stone, 0.32) : jit(shade(dark ? mixc(stone, accent, 0.25) : stone, dark ? 0.58 : 0.96), 10), 0);
+    } else if (F.ground === 'raked') { // gravel raked in rings round the stone, as in a dry garden
+      const g = 0.5 + 0.5 * Math.cos(r * 11);
+      solid.add(x, 0.005 + g * 0.025, z, jit(shade(gravel, 0.42 + 0.5 * g), 14), 0);
     } else {
       const g = R() < 0.82 ? gravel : mixc(gravel, ground, 0.6);
       solid.add(x, 0.005 + R() * 0.02, z, jit(shade(g, 0.62 + R() * 0.28), 24), 0);
@@ -86,7 +97,9 @@ export function buildCell(el, seed, pk = 'alley') {
 
   /* ---------- the walls, with a gate in each ---------- */
   const moon = F.walls === 'chinese', MR = 1.75, MY = 1.4; // beyond the firewall the gates are moon gates
-  const inOpening = moon ? (z, y) => Math.hypot(z, y - MY) < MR : (z, y) => Math.abs(z) < GATE && (y < GATE_SPRING || Math.hypot(z, y - GATE_SPRING) < GATE);
+  const WH = F.wallH || WALL_H, lowGate = WH < GATE_SPRING + GATE + 0.4; // a wall too low for an arch has a plain gap
+  const inOpening = moon ? (z, y) => Math.hypot(z, y - MY) < MR : lowGate ? (z) => Math.abs(z) < GATE
+    : (z, y) => Math.abs(z) < GATE && (y < GATE_SPRING || Math.hypot(z, y - GATE_SPRING) < GATE);
   const wallCol = (y, z) => {
     let c;
     if (el.key === 'earth') { // brick, in courses
@@ -97,7 +110,7 @@ export function buildCell(el, seed, pk = 'alley') {
       const b = 0.55 + 0.45 * Math.pow(Math.abs(Math.sin(y * 1.7 + 0.3)), 3);
       c = jit(shade(hedges[2], b), 12);
     } else if (el.key === 'water') {
-      c = jit(mixc(hedges[0], hedges[2], clamp(y / WALL_H, 0, 1)), 20);
+      c = jit(mixc(hedges[0], hedges[2], clamp(y / WH, 0, 1)), 20);
     } else c = hedgeCol();
     return shade(c, 0.5 + 0.5 * clamp(y / 1.8, 0, 1));
   };
@@ -107,9 +120,12 @@ export function buildCell(el, seed, pk = 'alley') {
   for (let k = 0; k < (F.walls === 'none' ? 0 : 4); k++) {
     const T = ROT[k]; ROTK = k;
     const put = (x, y, z, c, kind) => { const [a, b] = T(x, z); solid.add(a, y, b, c, kind); };
+    const putG = (x, y, z, c, kind) => { const [a, b] = T(x, z); glow.add(a, y, b, c, kind); };
+    if (F.walls === 'balustrade') { balustrade(put); continue; }
+    if (F.walls === 'quay') { quay(put, putG); continue; }
     // inner face
-    for (let i = 0; i < 4400; i++) {
-      const z = (R() * 2 - 1) * H, y = R() * WALL_H;
+    for (let i = 0; i < Math.round(4400 * WH / WALL_H); i++) {
+      const z = (R() * 2 - 1) * H, y = R() * WH;
       if (inOpening(z, y)) continue;
       const d = leafy ? (R() - 0.5) * 0.12 : 0;
       put(WALL_IN + d, y, z, wallCol(y, z), wallKind);
@@ -117,11 +133,12 @@ export function buildCell(el, seed, pk = 'alley') {
     // the top
     for (let i = 0; i < 700; i++) {
       const z = (R() * 2 - 1) * H, x = WALL_IN + R() * (H - WALL_IN);
-      put(x, WALL_H + (leafy ? R() * 0.08 : 0), z, shade(wallCol(WALL_H, z), 1.12), wallKind);
+      put(x, WH + (leafy ? R() * 0.08 : 0), z, shade(wallCol(WH, z), 1.12), wallKind);
     }
     if (moon) { firewall(put); continue; }
     // the reveal of the gate
-    for (let i = 0; i < 420; i++) {
+    if (lowGate) for (let i = 0; i < 240; i++) put(WALL_IN + R() * (H - WALL_IN), R() * WH, (R() < 0.5 ? -1 : 1) * GATE, shade(stone, 0.75 + R() * 0.2), 0);
+    else for (let i = 0; i < 420; i++) {
       const L1 = GATE_SPRING, L2 = Math.PI * GATE, t = R() * (2 * L1 + L2), x = WALL_IN + R() * (H - WALL_IN);
       let y, z;
       if (t < L1) { y = t; z = GATE; } else if (t < 2 * L1) { y = t - L1; z = -GATE; } else { const a = (t - 2 * L1) / GATE; z = GATE * Math.cos(a); y = GATE_SPRING + GATE * Math.sin(a); }
@@ -130,7 +147,7 @@ export function buildCell(el, seed, pk = 'alley') {
     // pilasters at the gate, in stone
     for (const s of [-1, 1]) {
       for (let i = 0; i < 520; i++) {
-        const y = R() * (WALL_H + 0.15), f = R();
+        const y = R() * (WH + 0.15), f = R();
         let x, z;
         if (f < 0.55) { x = WALL_IN - 0.16; z = s * (GATE + 0.05 + R() * 0.7); }
         else if (f < 0.78) { x = WALL_IN - 0.16 * R(); z = s * (GATE + 0.05); }
@@ -138,20 +155,62 @@ export function buildCell(el, seed, pk = 'alley') {
         put(x, y, z, jit(shade(stone, 0.6 + 0.4 * clamp(y / 2, 0, 1)), 16), 0);
       }
       // an urn on top of each pilaster
-      urn(put, WALL_IN + 0.15, WALL_H + 0.15, s * (GATE + 0.42), 0.5);
+      urn(put, WALL_IN + 0.15, WH + 0.15, s * (GATE + 0.42), 0.5);
     }
     // finials along the top
     for (let z = -10.5; z <= 10.6; z += 3) {
       if (Math.abs(z) < 2.8) continue;
       for (let i = 0; i < 70; i++) {
         const u = R() * 2 - 1, a = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u), r = 0.17;
-        put(WALL_IN + 0.22 + rr * Math.cos(a) * r, WALL_H + 0.3 + u * r, z + rr * Math.sin(a) * r, jit(stone, 20), 0);
+        put(WALL_IN + 0.22 + rr * Math.cos(a) * r, WH + 0.3 + u * r, z + rr * Math.sin(a) * r, jit(stone, 20), 0);
       }
-      for (let i = 0; i < 18; i++) put(WALL_IN + 0.22, WALL_H + R() * 0.15, z + (R() - 0.5) * 0.08, shade(stone, 0.7), 0);
+      for (let i = 0; i < 18; i++) put(WALL_IN + 0.22, WH + R() * 0.15, z + (R() - 0.5) * 0.08, shade(stone, 0.7), 0);
     }
     // mascarons, faces that the wall grows; and one over the gate
-    for (const z of [-6.6, 6.6]) mascaron(put, eyes, k, WALL_IN - 0.02, 2.2, z, 1);
-    mascaron(put, eyes, k, WALL_IN - 0.02, GATE_SPRING + GATE + 0.22, 0, 0.42);
+    if (WH > 3.4) for (const z of [-6.6, 6.6]) mascaron(put, eyes, k, WALL_IN - 0.02, 2.2, z, 1);
+    if (!lowGate) mascaron(put, eyes, k, WALL_IN - 0.02, GATE_SPRING + GATE + 0.22, 0, 0.42);
+    // the tall palissade of the alley has a second tier of faces, higher up, all watching
+    if (WH > 5.5) for (const z of [-9.4, -3.8, 3.8, 9.4]) mascaron(put, eyes, k, WALL_IN - 0.02, WH - 1.35, z, 0.68);
+  }
+
+  // the belvedere has no wall, only a balustrade: you see out over the garden
+  function balustrade(put) {
+    const top = WH;
+    for (let i = 0; i < 3400; i++) {
+      const z = (R() * 2 - 1) * H; if (Math.abs(z) < GATE) continue;
+      const f = R(), rail = f < 0.62, y0 = rail ? top - 0.13 : 0, d = R() * 0.32;
+      if (R() < 0.5) put(WALL_IN, y0 + R() * 0.13, z, jit(shade(stone, rail ? 0.82 : 0.55), 10), 0); // the faces
+      else put(WALL_IN + d, y0 + 0.13, z, jit(shade(stone, rail ? 1.05 : 0.7), 10), 0); // the tops
+    }
+    for (let z = -H + 0.17; z < H; z += 0.32) { // balusters, turned like vases
+      if (Math.abs(z) < GATE + 0.3) continue;
+      for (let i = 0; i < 80; i++) {
+        const h = R(), a = R() * Math.PI * 2, rr = 0.045 + 0.06 * Math.pow(Math.sin(Math.PI * clamp((h - 0.05) / 0.75, 0, 1)), 2) + (h > 0.86 ? 0.025 : 0);
+        put(WALL_IN + 0.16 + Math.cos(a) * rr, 0.13 + h * (top - 0.26), z + Math.sin(a) * rr, jit(shade(stone, 0.55 + 0.45 * h), 12), 0);
+      }
+    }
+    for (const s of [-1, 1]) { // a post on each side of the gap, with an urn on it
+      for (let i = 0; i < 420; i++) {
+        const f = R(), y = R() * (top + 0.12);
+        const x = f < 0.5 ? WALL_IN - 0.02 : WALL_IN - 0.02 + R() * 0.4, z = s * (f < 0.5 ? GATE + R() * 0.4 : f < 0.75 ? GATE : GATE + 0.4);
+        put(x, y, z, jit(shade(stone, 0.6 + 0.4 * y / top), 12), 0);
+      }
+      urn(put, WALL_IN + 0.18, top + 0.12, s * (GATE + 0.2), 0.62);
+    }
+  }
+
+  // the data lake is held only by a low quay of dark stone, its edge lit like a screen's
+  function quay(put, putG) {
+    for (let i = 0; i < 2600; i++) {
+      const z = (R() * 2 - 1) * H; if (Math.abs(z) < GATE) continue;
+      if (R() < 0.55) put(WALL_IN, R() * WH, z, jit(shade(stone, 0.28 + 0.2 * R()), 8), 0);
+      else put(WALL_IN + R() * (H - WALL_IN), WH, z, jit(shade(stone, 0.45), 8), 0);
+    }
+    for (let i = 0; i < 1300; i++) {
+      const z = (R() * 2 - 1) * H; if (Math.abs(z) < GATE) continue;
+      putG(WALL_IN - 0.01, WH + 0.01, z, jit(glowC, 20), 0);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 260; i++) putG(WALL_IN + R() * (H - WALL_IN), WH + 0.01, s * GATE, glowC, 0);
   }
 
   // the wall beyond which the Chinese garden lies: vermilion, a moon gate, a roof of green tiles, and fire
