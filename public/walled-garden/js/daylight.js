@@ -1,6 +1,6 @@
 // The garden keeps the visitor's own hours: at night fog and the moon (in its real phase), at dawn and
 // dusk a low warm sun, by day a pale haze and the sun high. On top of that every visit draws its own
-// sky, so no two entries look alike: where the sun or the moon stands, how thick the haze is, the tint.
+// sky, so no two entries look alike: how thick the haze is, the tint.
 import { clamp, lerp, smooth, mix3 } from './util.js';
 
 // [hour, haze colour, haze amount, fog density factor, tint of the garden]
@@ -21,11 +21,12 @@ function moonPhase(date) {
   return ((days / 29.530588853) % 1 + 1) % 1;
 }
 
+// (Dec 24, Vadim: symmetry) the sun and the moon stand on the garden's axis, at the end of the alley
 export function visitSky(date = new Date()) {
   const r = () => (crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296);
   return {
-    date, az: r() * Math.PI * 2, haze: 0.8 + r() * 0.45, fog: 0.86 + r() * 0.3,
-    hue: [(r() - 0.5) * 0.08, (r() - 0.5) * 0.06, (r() - 0.5) * 0.08], moonAz: r() * Math.PI * 2,
+    date, az: 0, haze: 0.8 + r() * 0.45, fog: 0.86 + r() * 0.3,
+    hue: [(r() - 0.5) * 0.08, (r() - 0.5) * 0.06, (r() - 0.5) * 0.08], moonAz: 0,
     t0: performance.now(), phase: moonPhase(date),
   };
 }
