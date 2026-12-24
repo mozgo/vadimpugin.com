@@ -21,7 +21,7 @@ const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
 // (Dec 24, Vadim: "at the start, show the symmetrical perspective of the garden") you stand on the axis at
 // the head of the alley, and look straight down it, a little wider than when you walk
-const START = 20.3, FOV_START = 1.45;
+const START = 22, FOV_START = 1.45;
 const EYE = 1.65, SPEED = 2.4, VIEW = 4.6, FOV = 1.2;
 // (Dec 22, Vadim: more detail, more points) the cells round yours are drawn fuller than before
 const LOD = [1, 0.6, 0.3, 0.14, 0.07];
@@ -76,11 +76,11 @@ const WATCHERS = new Set(['the-gatekeeper', 'watch-bird', 'supreme-misleader', '
 // the places, one row of cells each, along the way in (towards -z): the alley is your row and every
 // row behind you; past the alley's last row comes the Fountain, then the Court of Cartouches, and so on.
 // (Dec 23, Vadim: "the first level along the alley, endless") the alley has no end you can see: as long
-// as its empty niche is not found, it keeps three rows ahead of you, out beyond the haze, so the next
+// as its empty niche is not found, it keeps five rows ahead of you, out beyond the haze, so the next
 // place never comes into sight. Find the niche and it stops growing: its end, the gate to the Fountain,
 // comes out of the haze ahead as you walk on. Nothing moves under you; the rows were never seen.
 let alleyLen = 0;
-const ALLEY_AHEAD = 3;
+const ALLEY_AHEAD = 5, ALLEY_LAST = 3;
 const placeAtJ = (j) => (j >= -alleyLen ? 0 : Math.min(-j - alleyLen, PLACES.length - 1));
 function growAlley() { if (!st.alleyEnd) alleyLen = Math.max(alleyLen, ALLEY_AHEAD - Math.round(st.z / S)); }
 // the first place whose seal is not yet found: you can walk that far and no further
@@ -142,10 +142,9 @@ function walkStep(fwd, side, dt) {
   let mx = st.vx * dt, mz = st.vz * dt;
   const [lx, lz] = local(st.x, st.z);
   if (W.guide === 'orbit' && l && orbit(mx, mz, lx, lz)) return;
-  if (W.guide === 'axis' && fwd && !side && !st.dodge && Math.hypot(lx, lz) > 4.5) {
+  if (W.guide === 'axis' && fwd && !side && !st.dodge) {
     const pull = Math.min(1, dt * 1.0);
-    if (Math.abs(mz) > Math.abs(mx) && Math.abs(lx) < 5.5) mx -= lx * pull;
-    else if (Math.abs(mx) > Math.abs(mz) && Math.abs(lz) < 5.5) mz -= lz * pull;
+    if (Math.abs(mz) > Math.abs(mx) * 2) mx -= lx * pull;
   }
   const step = Math.hypot(mx, mz), x0 = st.x, z0 = st.z;
   const went = (dx, dz) => { if (!tryMove(dx, dz)) return false; if (Math.hypot(st.x - x0, st.z - z0) > step * 0.5) return true; st.x = x0; st.z = z0; return false; };
@@ -168,7 +167,7 @@ function orbit(mx, mz, lx, lz) {
   const sg = mx * -uz + mz * ux >= 0 ? 1 : -1, a = sg * s / r, c = Math.cos(a), sn = Math.sin(a);
   const nx = st.x + (lx * c - lz * sn - lx), nz = st.z + (lx * sn + lz * c - lz);
   if (blocked(nx, nz)) return false;
-  st.x = nx; st.z = nz; st.yaw += a;
+  st.x = nx; st.z = nz; st.yaw += a; aim.yaw += a;
   return true;
 }
 
@@ -258,6 +257,7 @@ function visibleCells(f) {
   const fx = Math.sin(f.yaw), fz = -Math.cos(f.yaw), rx = Math.cos(f.yaw), rz = Math.sin(f.yaw);
   const t = f.tan * f.aspect * 1.05, cull = Math.abs(f.pitch) < 0.7;
   for (let i = ci - ring; i <= ci + ring; i++) for (let j = cj - ring; j <= cj + ring; j++) {
+    if (i !== ci && placeAtJ(j) === 0) continue; // the alley has no neighbours: you never see past its hedges
     const ox = i * S - st.x, oz = j * S - st.z, r = Math.max(Math.abs(i - ci), Math.abs(j - cj));
     const d = Math.hypot(ox, oz);
     if (cull && r > 0) {
@@ -339,6 +339,7 @@ function render(now, dt) {
     if (c.r > 2) continue;
     const mx = c.i & 1 ? -1 : 1, mz = c.j & 1 ? -1 : 1;
     slotsFor(c.p).forEach((sl, si) => {
+      if (sl.lost && c.j < 0) return; // the niche that has lost its face
       const k = slotWork(c.i, c.j, sl, c.p), cl = workClouds[k];
       if (!cl || !cl.vao) return;
       const ox = c.ox + sl.x * mx, oz = c.oz + sl.z * mz, dh = Math.hypot(ox, oz);
@@ -359,17 +360,19 @@ function render(now, dt) {
       // a watcher turns slowly, so you see it turn; the others simply face you
       yw += dy * Math.min(1, dt * (watcher ? 0.32 : 0.9));
       st.workYaw.set(key, yw);
+      // along the alley the faces keep nearly their form all the way down, so the two rows run to the vanishing point
+      const form = c.p === 0 ? Math.max(clar, 0.8) : clar;
       const burst = st.burst.key === key ? st.burst.v : 0;
       gl.uniform3f(uw.uCenter, ox, sl.y - st.y, oz);
-      gl.uniform1f(uw.uYaw, yw); gl.uniform1f(uw.uClar, clar); gl.uniform1f(uw.uBurst, burst);
+      gl.uniform1f(uw.uYaw, yw); gl.uniform1f(uw.uClar, form); gl.uniform1f(uw.uBurst, burst);
       gl.uniform1f(uw.uGrow, sl.s);
       // (Dec 24) while it is confused a work is a thin swarm of light, not a wall: the axis shows through it
       // up close every point of the photo is drawn, fine and sharp; further off, fewer and larger
       const frac = clamp(Math.pow(7.5 * sl.s / Math.max(dh, 0.1), 2) * (0.55 + q * 0.5), 0.05, 1);
       gl.uniform1f(uw.uSize, (works[k].cut ? 0.019 : 0.017) * Math.sqrt(sl.s) * 256 / Math.max(256, works[k].w, works[k].h));
-      gl.uniform1f(uw.uScale, lerp(1, 1 / Math.sqrt(frac), clar));
+      gl.uniform1f(uw.uScale, lerp(1, 1 / Math.sqrt(frac), form));
       gl.bindVertexArray(cl.vao);
-      gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * frac * lerp(0.12, 1, clar)));
+      gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * frac * lerp(0.12, 1, form)));
       // the attention it is given, and the bell when it comes into focus
       const old = st.clarOld.get(key) || 0;
       if (clar > 0.86 && old <= 0.86 && st.started) music.chime(k % 5);
@@ -416,7 +419,7 @@ function render(now, dt) {
 
   // the sound of the nearest pool
   const lx = st.x - Math.round(st.x / S) * S, lz = st.z - Math.round(st.z / S) * S;
-  music.setNear(smooth(10, 3.6, Math.hypot(lx, lz)) * (st.y < 4 ? 1 : 0.3), clarMax);
+  music.setNear(place().key === 'alley' ? 0 : smooth(10, 3.6, Math.hypot(lx, lz)) * (st.y < 4 ? 1 : 0.3), clarMax);
   return f;
 }
 
@@ -561,6 +564,29 @@ function walkTo(tx, tz, opts = {}) {
   st.move = { kind: 'walk', pts: out, k: 0, stuck: 0, ...opts };
 }
 
+// (Dec 24, Vadim: "the camera must turn smoothly, without sharp jumps") nothing turns the camera itself: a
+// drag, a key or a walk moves the aim, and the eyes follow it like a head on a neck (a critically damped
+// spring: it starts gently, never overshoots, and does not care how even the frames are)
+const aim = { yaw: 0, pitch: 0, w: 9 };
+const TURN = 1.15; // how fast a walk may turn you, in radians a second
+function follow(dt) {
+  const W = st.move ? 4.5 : 11;
+  aim.w = lerp(aim.w, W, Math.min(1, dt * 5));
+  const w = aim.w, e = Math.exp(-w * dt);
+  for (const [k, v] of [['yaw', 'vyaw'], ['pitch', 'vpitch']]) {
+    const d = st[k] - aim[k], t = (st[v] + w * d) * dt;
+    st[v] = (st[v] - w * t) * e; st[k] = aim[k] + (d + t) * e;
+  }
+  const g = 1 - Math.exp(-dt * 10); // the phone's sensors tremble: they are smoothed too
+  if (st.gyro) { st.gyroYaw += (st.gyro.yaw - st.gyroYaw) * g; st.gyroPitch += (st.gyro.pitch - st.gyroPitch) * g; }
+}
+function aimAt(yaw, pitch, dt) {
+  const s = TURN * dt;
+  aim.yaw += clamp(angleTo(aim.yaw, yaw) - aim.yaw, -s, s); aim.pitch += clamp(pitch - aim.pitch, -s * 0.6, s * 0.6);
+}
+// let go of whatever turned you: the eyes come to rest a little further on
+function letGo() { aim.yaw = st.yaw + st.vyaw / aim.w; aim.pitch = clamp(st.pitch + st.vpitch / aim.w, -1.2, 1.1); }
+
 function updateMove(dt) {
   const m = st.move; if (!m) return;
   const finish = () => {
@@ -569,16 +595,17 @@ function updateMove(dt) {
   };
   if (m.kind === 'turn') { // at the end of the walk, raise your eyes to the work
     m.t += dt;
-    const k = Math.min(1, dt * 2.6);
-    st.yaw = lerp(st.yaw, m.yaw, k); st.pitch = lerp(st.pitch, m.pitch, k);
-    if (m.t > 1.6 || (Math.abs(st.yaw - m.yaw) < 0.01 && Math.abs(st.pitch - m.pitch) < 0.01)) finish();
+    aimAt(m.yaw, m.pitch, dt);
+    if (m.t > 5 || (Math.abs(angleTo(st.yaw, m.yaw) - st.yaw) < 0.01 && Math.abs(st.pitch - m.pitch) < 0.01)) finish();
   } else if (m.kind === 'walk') {
     const [x, z] = m.pts[m.k], dx = x - st.x, dz = z - st.z, d = Math.hypot(dx, dz);
     if (d < (m.fine ? 0.12 : 0.35)) { if (++m.k >= m.pts.length) finish(); return; }
     const ty = Math.atan2(dx, -dz);
-    st.yaw = lerp(st.yaw, angleTo(st.yaw, ty), Math.min(1, dt * 3));
-    st.pitch = lerp(st.pitch, -0.04, Math.min(1, dt * 2));
-    const s = Math.min(d, SPEED * (m.slow || 1.25) * walkOf(st.place).pace * dt);
+    if (d > 0.5 || m.k < m.pts.length - 1) aimAt(ty, -0.02, dt); // the last half metre no longer turns you
+    // you set off slowly, and slower still while you turn to where you are going
+    m.v = Math.min(1, (m.v || 0) + dt * 1.6);
+    const off = Math.abs(angleTo(st.yaw, ty) - st.yaw), turn = d > 0.5 ? clamp(1.25 - off / 1.4, 0.15, 1) : 1;
+    const s = Math.min(d, SPEED * (m.slow || 1.25) * walkOf(st.place).pace * m.v * turn * dt);
     if (!tryMove(dx / d * s, dz / d * s)) { if ((m.stuck += dt) > 0.6) { if (!open(placeAt(st.x + dx / d * 0.6, st.z + dz / d * 0.6))) shut(); finish(); } } else m.stuck = 0;
   }
 }
@@ -659,7 +686,7 @@ function questSpots(ownOnly) {
   }
   const out = [], [ci, cj] = cellOf(st.x, st.z), n = ownOnly ? 0 : 1;
   for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
-    if (placeAtJ(j) !== st.place) continue;
+    if (placeAtJ(j) !== st.place || (q.from !== undefined && j > q.from)) continue;
     const mx = i & 1 ? -1 : 1, mz = j & 1 ? -1 : 1, own = i === ci && j === cj;
     for (const sp of loc) out.push({ ...sp, own, x: i * S + sp.p[0] * mx, y: sp.p[1], z: j * S + sp.p[2] * mz });
   }
@@ -739,10 +766,12 @@ function questTap(p) {
   }
 }
 
-function endAlley() { st.alleyEnd = true; music.chime(3); }
+// the niche is found: the alley ends three rows on, still out beyond the haze, so nothing you see changes
+function lastRows() { st.alleyEnd = true; alleyLen = Math.min(alleyLen, ALLEY_LAST - Math.round(st.z / S)); }
+function endAlley() { lastRows(); music.chime(3); }
 function found(p) {
   if (sealed() || st.got) return;
-  if (place().key === 'alley') st.alleyEnd = true;
+  if (place().key === 'alley') lastRows();
   st.seals.add(place().key); localStorage.setItem('wg.seals', JSON.stringify([...st.seals]));
   relock();
   music.chime(2); setTimeout(() => music.chime(4), 420);
@@ -859,14 +888,14 @@ function save() {
 /* ------------------------------------------------------------ the input */
 const pointers = new Map();
 let press = null, holdWalk = false;
-function input() { st.lastInput = performance.now(); if (st.idle) { st.idle = false; st.move = null; } }
+function input() { st.lastInput = performance.now(); if (st.idle) { st.idle = false; st.move = null; letGo(); } }
 
 canvas.addEventListener('pointerdown', (e) => {
   if (!st.started) return;
   input(); canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
-  st.vyaw = 0; st.vpitch = 0;
+  letGo();
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = pointers.get(e.pointerId); if (!p) return;
@@ -876,19 +905,23 @@ canvas.addEventListener('pointermove', (e) => {
   if (press && press.id === e.pointerId) press.moved += Math.abs(dx) + Math.abs(dy);
   if (press && press.moved < 6 && !holdWalk) return;
   if (st.busy) return;
-  if (st.move && st.move.kind === 'walk' && press && press.moved > 12) st.move = null;
+  if (st.move && st.move.kind === 'walk' && press && press.moved > 12) { st.move = null; letGo(); }
   if (press && press.moved > 60 && hinted.walk) done('look');
   const k = (MOBILE ? 0.0052 : 0.0034) * (FOV / 1.2);
-  st.yaw -= dx * k; st.pitch = clamp(st.pitch + dy * k, -1.2, 1.1);
-  st.vyaw = -dx * k / 0.016; st.vpitch = dy * k / 0.016;
+  aim.yaw -= dx * k; aim.pitch = clamp(aim.pitch + dy * k, -1.2, 1.1);
+  flick(-dx * k, e.timeStamp);
 });
+// how fast the finger was moving when it left the glass: the look runs on a little, and comes to rest
+const fl = { v: 0, t: 0 };
+function flick(d, t) { const h = clamp((t - fl.t) / 1000, 0.004, 0.1); fl.v = lerp(fl.v, d / h, 0.35); fl.t = t; }
 function release(e) {
   if (!pointers.has(e.pointerId)) return;
   pointers.delete(e.pointerId);
   if (press && press.id === e.pointerId) {
     const dt = performance.now() - press.t;
     if (!holdWalk && press.moved < 10 && dt < 350) tap(e.clientX, e.clientY);
-    press = null;
+    if (press.moved > 12 && !st.move && e.timeStamp - fl.t < 60) aim.yaw += clamp(fl.v * 0.14, -0.5, 0.5);
+    fl.v = 0; press = null;
   }
   holdWalk = false;
 }
@@ -929,6 +962,7 @@ function tap(sx, sy) {
     const i = ci + di, j = cj + dj, ss = slotsFor(placeAtJ(j));
     if (!open(placeAtJ(j))) continue;
     for (let si = 0; si < ss.length; si++) {
+    if (ss[si].lost && j < 0) continue;
     const t = slotAt(i, j, ss[si]);
     const p = project(f, t.x - st.x, t.y - st.y, t.z - st.z); if (!p) continue;
     const r = Math.max(22, 1.5 * t.s * f.focal / st.dpr / p.d);
@@ -978,17 +1012,22 @@ function ripple(x, y) {
 
 function enableGyro() {
   const on = () => {
-    st.gyro = { base: null };
+    // where the back of the phone points, from all three angles at once: taken alone, the compass angle leaps
+    // from side to side when the phone is held upright
+    st.gyro = { base: null, last: 0, yaw: 0, pitch: 0 };
     addEventListener('deviceorientation', (e) => {
-      if (!st.gyro || e.alpha == null) return;
-      if (!st.gyro.base) st.gyro.base = { a: e.alpha, b: e.beta };
-      let da = e.alpha - st.gyro.base.a; da -= Math.round(da / 360) * 360;
-      st.gyroYaw = -da * Math.PI / 180;
-      st.gyroPitch = clamp((e.beta - st.gyro.base.b) * Math.PI / 180, -0.9, 0.9);
+      const g = st.gyro; if (!g || e.alpha == null) return;
+      const q = Math.PI / 180, a = e.alpha * q, b = e.beta * q, c = e.gamma * q;
+      const fx = -(Math.cos(a) * Math.sin(c) + Math.sin(a) * Math.sin(b) * Math.cos(c));
+      const fy = -(Math.sin(a) * Math.sin(c) - Math.cos(a) * Math.sin(b) * Math.cos(c)), fz = -Math.cos(b) * Math.cos(c);
+      const pitch = Math.asin(clamp(fz, -1, 1));
+      if (!g.base) { g.last = Math.atan2(fx, fy); g.base = { yaw: g.last, pitch }; }
+      if (Math.hypot(fx, fy) > 0.2) g.last = angleTo(g.last, Math.atan2(fx, fy)); // lying flat, it has no heading
+      g.yaw = g.last - g.base.yaw; g.pitch = clamp(pitch - g.base.pitch, -0.9, 0.9);
     });
     $('gyro').classList.add('on');
   };
-  if (st.gyro) { st.gyro = null; st.yaw += st.gyroYaw; st.pitch += st.gyroPitch; st.gyroYaw = 0; st.gyroPitch = 0; $('gyro').classList.remove('on'); return; }
+  if (st.gyro) { st.gyro = null; st.yaw += st.gyroYaw; st.pitch += st.gyroPitch; aim.yaw += st.gyroYaw; aim.pitch += st.gyroPitch; st.gyroYaw = 0; st.gyroPitch = 0; $('gyro').classList.remove('on'); return; }
   if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
     DeviceOrientationEvent.requestPermission().then((r) => r === 'granted' && on()).catch(() => {});
   } else on();
@@ -1001,33 +1040,28 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (st.started) {
     // walking: hold, keys
-    if (press && !holdWalk && press.moved < 10 && now - press.t > 380 && !st.busy) { holdWalk = true; st.move = null; done('walk'); }
+    if (press && !holdWalk && press.moved < 10 && now - press.t > 380 && !st.busy) { holdWalk = true; if (st.move) { st.move = null; letGo(); } done('walk'); }
     let fwd = 0, side = 0;
     if (holdWalk) fwd = 1;
     if (keys.has('w') || keys.has('arrowup')) fwd += 1;
     if (keys.has('s') || keys.has('arrowdown')) fwd -= 1;
     if (keys.has('a')) side -= 1;
     if (keys.has('d')) side += 1;
-    if (keys.has('arrowleft')) st.yaw -= 1.6 * dt;
-    if (keys.has('arrowright')) st.yaw += 1.6 * dt;
-    if ((fwd || side) && !st.busy && st.move) st.move = null;
+    if (keys.has('arrowleft')) aim.yaw -= 1.6 * dt;
+    if (keys.has('arrowright')) aim.yaw += 1.6 * dt;
+    if ((fwd || side) && !st.busy && st.move) { st.move = null; letGo(); }
     if (!st.busy && !st.move) walkStep(fwd, side, dt);
     growAlley();
     st.fov = lerp(st.fov, FOV, Math.min(1, dt * 0.7));
-    // the look keeps a little momentum
-    if (!pointers.size && !st.move) {
-      st.yaw += st.vyaw * dt; st.pitch = clamp(st.pitch + st.vpitch * dt, -1.2, 1.1);
-      const k = Math.pow(0.02, dt); st.vyaw *= k; st.vpitch *= k;
-    }
-    updateMove(dt);
+    updateMove(dt); follow(dt);
     questStep(dt);
     // idle: the garden walks you
     if (!st.idle && now - st.lastInput > 28000 && !st.busy && !st.move) { st.idle = true; tourNext = 0; }
     if (st.idle && !st.move && !st.busy && now > tourNext) {
       // it walks you along your own row, among the works of the place you are in
       const [ci, cj] = cellOf(st.x, st.z), h = hash2(ci, cj, Math.floor(now / 1000)), a = Math.floor(h * 4);
-      const di = [1, -1, 0, 0][a], ns = slotsFor(st.place).length;
-      const t = ns ? slotTarget(ci + di, cj, Math.floor(hash2(cj, ci, Math.floor(now / 1000) + 7) * ns)) : null;
+      const alley = place().key === 'alley', di = alley ? 0 : [1, -1, 0, 0][a], ns = slotsFor(st.place).length;
+      const t = ns ? slotTarget(ci + di, alley ? cj - 1 : cj, Math.floor(hash2(cj, ci, Math.floor(now / 1000) + 7) * ns)) : null;
       if (t) viewWork(t, () => { tourNext = performance.now() + 9000; });
       tourNext = Infinity;
     }
@@ -1115,7 +1149,7 @@ $('enter').addEventListener('click', () => {
   trail.t = 0;
   arrive();
   // and you walk in through the gate, slowly, a few steps down the alley
-  st.move = { kind: 'walk', pts: [[0, 8.8]], k: 0, stuck: 0, slow: 0.8, done: () => setTimeout(() => hint('walk'), 900) };
+  st.move = { kind: 'walk', pts: [[0, 14]], k: 0, stuck: 0, slow: 0.8, done: () => setTimeout(() => hint('walk'), 900) };
 });
 
 /* ------------------------------------------------- the hints, one at a time */

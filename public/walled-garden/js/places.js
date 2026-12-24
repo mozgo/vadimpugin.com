@@ -19,18 +19,15 @@ const diag = (r, y, s, w, which = [0, 1, 2, 3]) => which.map((q) => {
   return { x: sx * r * Q, z: sz * r * Q, y, s, face: [-sx * Q, -sz * Q], w: w(q) };
 });
 
-// the alley: a portrait gallery of mascarons on both sides of each alley, the Gatekeeper at the centre,
-// where the axes end
+// the alley (Dec 24, Vadim: "make the first story an endless alley that you walk along", not a garden with
+// a fountain in the way): one straight walk between two hedges, a mascaron in every niche, the same face on
+// both sides. From the second cell on, one niche of each cell has lost its face: the first seal waits there.
+export const NICHES = [-10, -6, -2, 2, 6, 10];
 function alleySlots() {
-  const out = [{ x: 0, z: 0, y: 2.7, s: 1.12, face: null, w: 0 }];
-  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([ax, az], k) => {
-    const px = -az, pz = ax; // across the alley
-    [7.4, 9.6].forEach((d, di) => [-1, 1].forEach((side) => {
-      // one niche has lost its face: the first seal waits on its empty plinth (see QUEST below)
-      if (k === 0 && di === 0 && side === -1) return;
-      out.push({ x: ax * d + px * side * 2.45, z: az * d + pz * side * 2.45, y: 1.88, s: 0.6, face: [-px * side, -pz * side], w: 1 + ((k + di) % 2) }); // the same face on both sides (Dec 24, Vadim: symmetry)
-    }));
-  });
+  const out = [];
+  NICHES.forEach((z, k) => [-1, 1].forEach((side) => {
+    out.push({ x: side * 2.75, z, y: 1.88, s: 0.6, face: [-side, 0], w: k % 3, lost: z === -6 && side === 1 });
+  }));
   return out;
 }
 
@@ -42,7 +39,7 @@ function alleySlots() {
 //   look:   look down into the water             listen: tap the talking stones, three of them
 //   touch:  tap the lake                          wait:   stand under the oak and do nothing
 export const QUEST = {
-  alley: { kind: 'find', at: [7.4, 1.62, -2.45], r: 1.75,
+  alley: { kind: 'find', at: [2.75, 1.62, -6], r: 1.75, from: -1,
     line: 'The alley decides where you walk. The faces in the hedge decide where you look.',
     ask: 'One niche has lost its face. Find it.',
     fable: 'Each mascaron is an agent with a will of its own, and more and more often they step out of the wall into ordinary life. This one has left you its place.' },
@@ -93,7 +90,7 @@ export const QUEST = {
 // you to its middle) or 'orbit' (by the fountain your steps go round the water); glide, how long you
 // keep your way on you after you stop (on the lake, in the cloud).
 export const PLACES = [
-  { key: 'alley', mood: { sky: '#060a14', fog: 1 / 36, haze: 0.35, tint: [0.8, 0.88, 1.08], size: 1 }, walk: { pace: 1.15, guide: 'axis' },
+  { key: 'alley', mood: { sky: '#060a14', fog: 1 / 42, haze: 0.35, tint: [0.8, 0.88, 1.08], size: 1 }, walk: { pace: 1.15, guide: 'axis' },
     pal: { bend: 0 }, // no fold here: the axis is strict, and every line runs to one point
     element: 'metal', name: 'The Alley of Mascarons', works: ['the-gatekeeper', 'watch-bird', 'supreme-misleader'], slots: alleySlots() },
   { key: 'fountain', mood: { sky: '#0b2c3c', fog: 1 / 44, haze: 0.3, tint: [0.82, 1.0, 1.15], size: 0.95 }, walk: { pace: 0.9, guide: 'orbit' },

@@ -54,12 +54,12 @@ const ROT = [(x, z) => [x, z], (x, z) => [-z, x], (x, z) => [-x, -z], (x, z) => 
 const FLIP = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
 
 // what each place keeps of the common garden, and what it builds instead (see locationPieces)
-// (Dec 23, Vadim: the stages must differ radically) each place also has its own enclosure: the alley a
-// tall palissade, a corridor that watches you; the court low walls open to the sky; the labyrinth high
+// (Dec 23, Vadim: the stages must differ radically) each place also has its own enclosure: the alley two
+// hedges without end, a corridor that watches you; the court low walls open to the sky; the labyrinth high
 // hedges; the belvedere only a balustrade, all view; the data lake a low quay over black water; the
 // Chinese garden its red firewall; the holy cloud nothing at all
 const KEEP = {
-  alley: { walls: 'baroque', wallH: 6.2, arches: true, beds: true, pool: 'round', ground: 'garden', basin: BASIN },
+  alley: { walls: 'none', wallH: 0, arches: false, beds: false, pool: 'none', ground: 'alley', basin: 0 },
   cartouches: { walls: 'baroque', wallH: 2.6, arches: true, beds: true, pool: 'octagon', ground: 'garden', basin: BASIN },
   fountain: { walls: 'baroque', wallH: 4.2, arches: true, beds: true, pool: 'fountain', ground: 'garden', basin: BASIN },
   labyrinth: { walls: 'baroque', wallH: 5.2, arches: false, beds: false, pool: 'none', ground: 'gravel', basin: 0.95 },
@@ -84,7 +84,7 @@ export function buildCell(el, seed, pk = 'alley') {
   const leafKind = el.motion === 'glint' ? 6 : el.motion === 'still' ? 0 : 1;
 
   /* ---------- the ground ---------- */
-  for (let k = 0; k < (F.ground === 'cloud' ? 0 : F.ground === 'paving' || F.ground === 'raked' ? 22000 : 15000); k++) {
+  for (let k = 0; k < (F.ground === 'cloud' || F.ground === 'alley' ? 0 : F.ground === 'paving' || F.ground === 'raked' ? 22000 : 15000); k++) {
     const x = (R() * 2 - 1) * WALL_IN, z = (R() * 2 - 1) * WALL_IN, r = Math.hypot(x, z);
     if (r < (F.pool === 'none' ? 0.2 : BASIN + 0.12)) continue;
     const ax = Math.abs(x), az = Math.abs(z);
@@ -307,8 +307,8 @@ export function buildCell(el, seed, pk = 'alley') {
       arch(put, putG, ax);
     }
   }
-  function arch(put, putG, x0) {
-    const W = 1.6, Y = 2.3, L1 = Y, L2 = Math.PI * W, Ltot = 2 * L1 + L2;
+  function arch(put, putG, x0, W = 1.6, Y = 2.3) {
+    const L1 = Y, L2 = Math.PI * W, Ltot = 2 * L1 + L2;
     const path = (t) => { // position and in-plane normal along the arch, t in [0, Ltot]
       if (t < L1) return [t, -W, 0, 1]; // y, z, normal (ny, nz)
       if (t > L1 + L2) return [Ltot - t, W, 0, -1];
@@ -443,8 +443,9 @@ export function buildCell(el, seed, pk = 'alley') {
 
   /* ---------- topiary ---------- */
   const spots = [];
-  if (!['datalake', 'chinese', 'holycloud'].includes(pk)) spots.push([10.6, 10.6, pk === 'labyrinth' ? 2.1 : 1.45]);
-  if (pk === 'alley' || pk === 'belvedere') spots.push([3.8, 3.8, 0.7]);
+  if (pk === 'alley') spots.push([5.3, 2, 1.8], [5.3, 6, 1.8], [5.3, 10, 1.8]); // tall trees behind the hedges
+  else if (!['datalake', 'chinese', 'holycloud'].includes(pk)) spots.push([10.6, 10.6, pk === 'labyrinth' ? 2.1 : 1.45]);
+  if (pk === 'belvedere') spots.push([3.8, 3.8, 0.7]);
   if (pk === 'belvedere' || pk === 'fountain') for (const x of [6.6, 8.5]) { spots.push([x, 2.35, 0.62]); spots.push([2.35, x, 0.62]); }
   for (const [fx, fz] of FLIP) for (const [x, z, s] of spots) topiary(fx * x, fz * z, s);
 
@@ -513,34 +514,40 @@ export function buildCell(el, seed, pk = 'alley') {
     ({ alley, cartouches, fountain, labyrinth, belvedere, datalake, chinese, holycloud })[pk]();
     return { segs, circ, rings };
 
-    // I. the alley: on both sides of each alley a palissade of clipped hedge with niches, and in front of
-    // each niche a mascaron on its plinth, a portrait gallery that watches you go by
+    // I. the alley: one straight walk along z, from one side of the cell to the other, so that cell after cell
+    // makes an alley without end: two clipped hedges with a niche every four metres, a mascaron on its plinth
+    // in each, and an arch of cloth between one pair of niches and the next. Nothing stands in the way.
     function alley() {
-      const L = 3.0, D0 = 6.3, D1 = 11.2, HT = 3.5, NICHES = [7.4, 9.6];
-      segs.push([D0, L, D1, L, 0.2], [L, D0, L, D1, 0.2]);
-      for (const d of NICHES) circ.push([d, 2.45, 0.42], [2.45, d, 0.42]);
-      const inNiche = (d, y) => NICHES.some((n) => { const u = (d - n) / 0.88; return Math.abs(u) < 1 && y < 2.25 + 0.88 * Math.sqrt(1 - u * u); });
-      for (let i = 0; i < 6200; i++) {
-        const d = D0 + R() * (D1 - D0), f = R();
-        let y, l, c;
-        if (f < 0.8) { y = R() * HT; const n = inNiche(d, y); l = L + (n ? 0.55 : 0) + (R() - 0.5) * 0.1; c = shade(hedgeCol(), (n ? 0.32 : 0.45) + 0.6 * clamp(y / HT, 0, 1)); }
-        else if (f < 0.93) { y = HT + R() * 0.06; l = L + R() * 0.55; c = shade(hedgeCol(), 1.1); }
-        else { y = R() * HT; l = L + R() * 0.55; c = shade(hedgeCol(), 0.5); if (R() < 0.5) { /* the end, cut square */ add8(D0, y, l, c, leafKind); continue; } }
-        add8(d, y, l, c, leafKind);
+      const L = 3.2, HT = 4.3, NZ = [2, 6, 10];
+      segs.push([L, 0, L, H, 0.2, 1]);
+      for (const z of NZ) circ.push([2.75, z, 0.42]);
+      const inNiche = (z, y) => NZ.some((n) => { const u = (z - n) / 0.95; return Math.abs(u) < 1 && y < 2.35 + 0.95 * Math.sqrt(1 - u * u); });
+      for (let i = 0; i < 9500; i++) {
+        const z = R() * H, f = R();
+        let y, x, c;
+        if (f < 0.88) { y = R() * HT; const n = inNiche(z, y); x = L + (n ? 0.6 : 0) + (R() - 0.5) * 0.1; c = shade(hedgeCol(), (n ? 0.3 : 0.45) + 0.6 * clamp(y / HT, 0, 1)); }
+        else { y = HT + R() * 0.06; x = L + R() * 0.6; c = shade(hedgeCol(), 1.1); }
+        add4(x, y, z, c, leafKind);
       }
-      for (let i = 0; i < 1400; i++) { // the sides of the niches, in shadow
-        const n = NICHES[(R() * 2) | 0], s2 = R() < 0.5 ? -1 : 1, y = R() * 2.25;
-        add8(n + s2 * 0.88, y, L + R() * 0.55, shade(hedgeCol(), 0.3), leafKind);
+      for (let i = 0; i < 1500; i++) { // the sides of the niches, in shadow
+        const n = NZ[(R() * 3) | 0], s2 = R() < 0.5 ? -1 : 1;
+        add4(L + R() * 0.6, R() * 2.35, n + s2 * 0.95, shade(hedgeCol(), 0.3), leafKind);
       }
-      // balls clipped on the palissade, between the niches
-      for (const d of [6.6, 8.5, 10.8]) for (let i = 0; i < 160; i++) {
-        const u = R() * 2 - 1, a = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u), r = 0.3;
-        add8(d + rr * Math.cos(a) * r, HT + 0.32 + u * r, L + 0.27 + rr * Math.sin(a) * r, shade(hedgeCol(), 1.1), leafKind);
+      for (const z of NZ) {
+        pedestal(add4, 2.75, z, 0.95, 0.27, 520);
+        for (let i = 0; i < 24; i++) glow4(2.42 + R() * 0.04, 0.12 + R() * 0.06, z, accent, 0); // a votive light
+        for (const s of [-1, 1]) for (const k of [0, 2]) { // a small face over each niche, whose eyes follow you
+          mascaron((x, y, zz, c, kind) => { const [a, b] = ROT[k](x, zz); solid.add(a, y, b, c, kind); }, eyes, k, L - 0.05, 3.78, s * z, 0.5);
+        }
       }
-      for (const d of NICHES) {
-        pedestal(add8, d, 2.45, 0.95, 0.27, 520);
-        for (let i = 0; i < 24; i++) for (const [fx, fz] of FLIP) { glow.add(fx * d, 0.12 + R() * 0.06, fz * (2.12 + R() * 0.04), accent, 0); glow.add(fx * (2.12 + R() * 0.04), 0.12 + R() * 0.06, fz * d, accent, 0); } // a votive light
+      // the arches; put draws in the frame of an alley along x, so the axes change places
+      for (const z of [-12, -8, -4, 0, 4, 8, 12]) arch((x, y, zz, c, kind) => solid.add(zz, y, x, c, kind), (x, y, zz, c, kind) => glow.add(zz, y, x, c, kind), z, 2.25, 2.75);
+      // the walk: gravel, paler along its middle, and a border of clipped box at the foot of each hedge
+      for (let i = 0; i < 4200; i++) {
+        const x = R() * L, z = R() * H, mid = Math.exp(-x * x / 0.5);
+        add4(x, 0.005 + R() * 0.02, z, jit(shade(gravel, 0.42 + 0.4 * mid + R() * 0.2), 20), 0);
       }
+      for (let i = 0; i < 900; i++) add4(2.95 + R() * 0.25, R() * 0.32, R() * H, shade(hedgeCol(), 0.8), leafKind);
     }
 
     // II. the court of cartouches: a curved exedra in each quarter, facing the pool, and in it a great
