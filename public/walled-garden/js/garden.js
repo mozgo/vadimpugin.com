@@ -4,6 +4,7 @@
 // mirror cube, so the gates line up into an enfilade with no end.
 
 import { rng, hex, clamp, lerp, shuffleInPlace } from './util.js';
+import { MAZE_TURN } from './path.js';
 
 export const S = 24;            // the cell
 export const H = S / 2;
@@ -628,7 +629,10 @@ export function buildCell(el, seed, pk = 'alley') {
       const RK = [2.55, 4.35, 6.15, 7.95, 9.75], T = 0.2;
       const rad = (k, a) => RK[k] + 0.3 * Math.cos(8 * a);
       const ht = (k, a) => 2.2 + 0.12 * k + 0.5 * Math.cos(12 * a) * (k % 2 ? 1 : -1);
-      const open = (k, a) => { const g = 0.75 / RK[k]; return k % 2 ? a > Math.PI / 2 - g : a < g; };
+      // the ways through: on the axis, then a little round from it, and so on by turns, so that the path to the
+      // heart winds between the hedges but never goes the whole way about (see path.js)
+      const way = (k) => { const m = Math.PI / 2 - (k % 2 ? MAZE_TURN : 0), g = 0.75 / RK[k]; return [m - g, m + g]; };
+      const open = (k, a) => { const [a0, a1] = way(k); return a > a0 && a < a1; };
       RK.forEach((_, k) => {
         // its path for the walker, one quadrant, as short walls
         let prev = null;
@@ -647,10 +651,10 @@ export function buildCell(el, seed, pk = 'alley') {
           if (R() < 0.015) c = jit(accent, 30);
           add4(Math.cos(a) * r, y, Math.sin(a) * r, c, leafKind);
         }
-        for (let i = 0; i < 260; i++) { // the ends at each way through, rounded
-          const g = 0.75 / RK[k], a = k % 2 ? Math.PI / 2 - g : g, h = ht(k, a), q = R() * Math.PI, y = R() * h;
-          const r0 = rad(k, a), x = Math.cos(a) * r0 + Math.cos(q) * T * (k % 2 ? 1 : 0), z = Math.sin(a) * r0 + Math.sin(q) * T;
-          add4(x + (k % 2 ? 0 : -Math.sin(a) * Math.sin(q) * T), y, z, shade(hedgeCol(), 0.6), leafKind);
+        for (let i = 0; i < 420; i++) { // the ends at each way through, rounded
+          const [a0, a1] = way(k), far = k % 2 && i % 2, a = far ? a1 : a0, q = R() * Math.PI, y = R() * ht(k, a);
+          const r = rad(k, a) + Math.cos(q) * T, b = a + (far ? -1 : 1) * Math.sin(q) * T / RK[k];
+          add4(Math.cos(b) * r, y, Math.sin(b) * r, shade(hedgeCol(), 0.6), leafKind);
         }
       });
       for (let i = 0; i < 1200; i++) { // the plinth at the heart
