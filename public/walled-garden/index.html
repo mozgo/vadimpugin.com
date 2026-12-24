@@ -23,7 +23,8 @@
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 
-  #flash { position: fixed; inset: 0; background: #fffdf4; opacity: 0; pointer-events: none; }
+  #flash { position: fixed; inset: 0; background: #fffdf4; opacity: 0; pointer-events: none; z-index: 5; transition: opacity 1s ease; }
+  #flash.on { opacity: 1; }
 
   /* the threshold: the mark is engraved, then the title, then the way in */
   #intro { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
@@ -83,50 +84,60 @@
   #intro:not([hidden]) ~ .hud { opacity: 0; pointer-events: none; }
   .hud { transition: opacity 1s; }
 
-  #quote { position: fixed; left: 50%; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 6px); transform: translate(-50%, 8px); width: min(560px, 88vw);
+  #quote { position: fixed; left: 50%; bottom: calc(var(--foot) + 14px); transform: translate(-50%, 8px); width: min(560px, 88vw);
     text-align: center; opacity: 0; transition: opacity 1.6s ease, transform 1.6s ease; pointer-events: none; z-index: 2; text-shadow: 0 1px 12px #000, 0 0 2px #000; }
   #quote.on { opacity: 1; transform: translate(-50%, 0); }
   #quote p { margin: 0; font-style: italic; font-size: 18px; line-height: 1.5; }
   #quote cite { display: block; margin-top: 8px; font-style: normal; color: var(--dim); font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
   body:has(#caption.on) #quote { opacity: 0; }
 
-  #caption { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 16px); width: min(440px, calc(100vw - 28px));
-    background: rgba(6,6,5,.62); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 16px 18px 14px; z-index: 3;
+  #caption { position: fixed; left: 50%; bottom: calc(var(--foot) + 10px); transform: translate(-50%, 16px); width: min(440px, calc(100vw - 28px));
+    background: rgba(6,6,5,.62); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 12px 12px 12px 18px; z-index: 3; display: flex; align-items: center; gap: 14px;
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity .6s, transform .6s; }
   #caption.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-  #c-title { font-size: 25px; font-weight: 500; text-align: left; line-height: 1.2; }
-  #c-meta { color: var(--dim); margin: 6px 0 14px; font-size: 13px; }
+  #caption .what { flex: 1; min-width: 0; }
+  #caption .row { flex: none; }
+  #c-photo { padding: 11px 16px; }
+  #c-title { font-size: 23px; font-weight: 500; text-align: left; line-height: 1.2; }
+  #c-meta { color: var(--dim); margin: 3px 0 0; font-size: 13px; }
   .row { display: flex; gap: 8px; }
   .row button { flex: 1; padding: 11px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); font-size: 14px; }
   .row button.go { border-color: var(--accent); color: var(--accent); }
 
-  #hint { position: fixed; left: 50%; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 24px); transform: translate(-50%, 6px); text-align: center; color: var(--ink);
+  #hint { position: fixed; left: 50%; bottom: calc(var(--foot) + 18px); transform: translate(-50%, 6px); text-align: center; color: var(--ink);
     opacity: 0; transition: opacity 1.2s, transform 1.2s; pointer-events: none; text-shadow: 0 1px 10px #000, 0 0 2px #000; z-index: 2;
     font-style: italic; font-size: 21px; letter-spacing: .02em; white-space: nowrap; }
   #hint.on { opacity: .92; transform: translate(-50%, 0); }
   body:has(#caption.on) #hint { opacity: 0; }
 
 
-  /* the seven seals: a place arrives like the title of a chapter, says what it asks, and tells a fable */
+  /* the line of the places: the whole garden as one line, where you are on it, and the way on */
+  :root { --foot: calc(max(10px, env(safe-area-inset-bottom)) + 92px); }
+  #way { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; padding: 34px 14px max(10px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center;
+    background: linear-gradient(to top, rgba(4,7,12,.85), rgba(4,7,12,.55) 60%, rgba(4,7,12,0)); pointer-events: none; opacity: 0; transition: opacity 1.4s ease .8s; }
+  body.walking #way { opacity: 1; }
+  body.walking #way button { pointer-events: auto; }
+  #next { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; font-size: 19px; color: var(--ink); text-shadow: 0 1px 8px #000; }
+  #next svg { width: 17px; height: 17px; stroke: var(--accent); fill: none; stroke-width: 1.6; }
+  #places { display: flex; gap: 5px; width: min(560px, 100%); }
+  #places button { flex: 1; height: 38px; padding: 0; position: relative; }
+  #places button::before, #places i { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 2px; border-radius: 2px; background: rgba(243,236,217,.28); }
+  #places i { background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  #places [aria-current]::before, #places [aria-current] i { height: 4px; top: 17px; }
+  body.flat #way, body:has(#fable.on) #way, body:has(#trail.on) #way { display: none; }
+
+  /* a place arrives like the title of a chapter */
   #arrive { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 24px; pointer-events: none;
     opacity: 0; transition: opacity 1.6s ease; text-shadow: 0 1px 14px #000, 0 0 3px #000; }
   #arrive.on { opacity: 1; }
   #arrive h2 { font-weight: 300; letter-spacing: .22em; text-transform: uppercase; font-size: clamp(22px, 5.6vw, 42px); margin: 10px 0 12px; line-height: 1.15; }
   #arrive p { font-style: italic; font-size: clamp(17px, 4.4vw, 21px); line-height: 1.45; max-width: 30ch; margin: 0 auto; }
   #a-num { color: var(--accent); }
-  #quest { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 68px); width: max-content; max-width: 88vw;
-    text-align: center; font-style: italic; font-size: 17px; color: var(--accent); opacity: 0; transition: opacity 1.2s; pointer-events: none;
-    text-shadow: 0 1px 10px #000, 0 0 2px #000; }
-  #quest.on { opacity: 1; }
-  /* a soft dusk over the top of the picture, so the name of the place and what it asks read against pale arches */
+  /* a soft dusk over the top of the picture, so the name of the place reads against pale arches */
   #c + .dusk { position: fixed; z-index: 1; inset: 0 0 auto; height: 170px; pointer-events: none; background: linear-gradient(to bottom, rgba(4,7,12,.82), rgba(4,7,12,.62) 60%, rgba(4,7,12,0)); }
   #intro:not([hidden]) ~ .dusk, #c:has(~ #intro:not([hidden])) + .dusk { opacity: 0; }
   .dusk { transition: opacity 1.2s ease; }
   #arrive { background: radial-gradient(ellipse at 50% 50%, rgba(4,7,12,.72), rgba(4,7,12,0) 65%); }
-  #quest { color: var(--ink); }
-  #quest.pulse { animation: pulse 1.6s ease 2; }
-  @keyframes pulse { 50% { opacity: .35; } }
-  body:has(#arrive.on) #quest, body:has(#fable.on) #quest { opacity: 0; }
   #fable { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; background: rgba(2,3,2,.5);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); opacity: 0; transition: opacity 1s ease; cursor: pointer; }
   #fable.on { opacity: 1; }
@@ -138,10 +149,6 @@
   #f-note { color: var(--dim); margin-top: 20px !important; font-style: normal !important; font-family: var(--mono); font-size: 10px !important; letter-spacing: .14em; text-transform: uppercase; line-height: 1.6 !important; }
   #fable .row { margin-top: 22px; justify-content: center; }
   #f-path { flex: 0 1 220px; }
-  #c-enter.locked { border-color: rgba(255,255,255,.22); color: var(--dim); }
-  #caption.shake { animation: shake .5s ease; }
-  @keyframes shake { 20%, 60% { transform: translate(calc(-50% - 7px), 0); } 40%, 80% { transform: translate(calc(-50% + 7px), 0); } }
-
   /* the passage into a work: engraved lines */
   #plate { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; opacity: 0; }
 
@@ -173,7 +180,7 @@
   #ledger { list-style: none; padding: 0; margin: 0; font-size: 15px; }
   #ledger li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
   #ledger li span:last-child { font-family: var(--mono); font-size: 12px; color: var(--dim); white-space: nowrap; }
-  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 0; }
   .facts div { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px; }
   .facts b { display: block; font-weight: 400; font-size: 20px; margin-top: 4px; font-family: var(--serif); letter-spacing: 0; text-transform: none; }
   .controls { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; }
@@ -235,13 +242,15 @@
 </div>
 
 <div id="arrive" aria-live="polite"><b class="mono" id="a-num"></b><h2 id="a-name"></h2><p id="a-line"></p></div>
-<div id="quest" aria-live="polite"></div>
 <div id="quote" aria-live="polite"></div>
 <div id="hint"></div>
+<nav id="way" aria-label="The way through the garden">
+  <button id="next"><span id="next-t"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+  <div id="places"></div>
+</nav>
 <canvas id="plate"></canvas>
 <div id="caption" role="dialog" aria-label="The work in front of you">
-  <button id="c-title"></button>
-  <div id="c-meta"></div>
+  <div class="what"><button id="c-title"></button><div id="c-meta"></div></div>
   <div class="row">
     <button id="c-photo">Photograph</button>
   </div>
@@ -263,19 +272,18 @@
     <h2>The Walled Garden</h2>
     <div class="mono" style="color:var(--dim)">Vadim Pugin</div>
     <p>This garden is made of monads. Every point you see is a simple substance with a perception of its own, and the garden has no end: each walled cell is a mirror of all the others.</p>
-    <p>Each place hides a seal and asks for it in its own way: find, knock, look, listen, touch, or do nothing at all. Find it, and the place tells you one of the garden's fables, and the gate to the next place opens.</p>
-    <p>The garden has eight places, one after another along the way in, and you walk through all of them. Each work is a cloud of small perceptions from far away; walk up to it and it becomes distinct. You start in the Alley of Mascarons, which goes on and on until you find its empty niche, and walk on round the Fountain, through the Court of Cartouches, the Labyrinth, the Belvedere where the talking stones sit, the Data Lake, the Garden beyond the Firewall with the useless oak and its dragon, and last, the Holy Cloud at the end of the way, which holds every work.</p>
+    <p>The garden has eight places on one path, from the Alley of Mascarons to the Holy Cloud, and no gate is ever shut. Each work is a cloud of small perceptions from far away; come close and it becomes distinct.</p>
     <p>Nothing here keeps its own time. Every eye in every wall blinks at the same moment, and the music follows the world's clock, so whoever walks the garden anywhere hears the same chord at the same moment. Leibniz called this the pre-established harmony.</p>
     <p>A walled garden is also the closed perimeter of the platforms we live in. This one keeps no data: what you look at is counted below, on this phone only.</p>
 
     <h3 class="mono">How to walk</h3>
     <div class="controls">
-      <span>Drag</span><span>look around</span>
-      <span>Hold</span><span>walk forward</span>
-      <span>Tap the ground</span><span>go there, through the gates</span>
-      <span>Tap a work</span><span>walk up to it</span>
-      <span>The gates</span><span>each opens once the seal of your place is found</span>
-      <span>Keys</span><span>W A S D or arrows, Enter</span>
+      <span>Swipe up or scroll</span><span>walk on; down, walk back</span>
+      <span>Hold</span><span>keep walking</span>
+      <span>Swipe sideways</span><span>look around</span>
+      <span>Tap a work</span><span>come close; walk on to return to the path</span>
+      <span>The line below</span><span>the eight places; tap one and you walk there</span>
+      <span>Keys</span><span>arrows or W A S D, Enter</span>
     </div>
 
     <h3 class="mono">Your attention</h3>
@@ -284,9 +292,7 @@
       <div>Given<b id="l-total">0 s</b></div>
       <div>Monads<b id="l-monads">0</b></div>
       <div>Deepest<b id="l-deep">0</b></div>
-      <div>Seals<b id="l-seals">0</b></div>
     </div>
-    <p style="margin-top:14px"><button id="l-reset" class="mono" style="color:var(--dim)">Lose the seals and begin again</button></p>
     <p style="margin-top:34px"><a href="/">vadimpugin.com</a></p>
   </div>
 </section>
