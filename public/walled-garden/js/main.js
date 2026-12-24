@@ -19,6 +19,9 @@ import { visitSky, lightAt } from './daylight.js';
 
 const $ = (id) => document.getElementById(id);
 const TAU = Math.PI * 2;
+// (Dec 24, Vadim: "at the start, show the symmetrical perspective of the garden") you stand on the axis at
+// the head of the alley, and look straight down it, a little wider than when you walk
+const START = 20.3, FOV_START = 1.45;
 const EYE = 1.65, SPEED = 2.4, VIEW = 4.6, FOV = 1.2;
 // (Dec 22, Vadim: more detail, more points) the cells round yours are drawn fuller than before
 const LOD = [1, 0.6, 0.3, 0.14, 0.07];
@@ -43,7 +46,7 @@ const QUOTES = [
 /* ------------------------------------------------------------------ state */
 const st = {
   depth: 0, place: -1, first: -1,
-  x: 0, y: EYE, z: 14.5, yaw: 0, pitch: -0.02, // the walker
+  x: 0, y: EYE, z: START, yaw: 0, pitch: 0, fov: FOV, // the walker
   vyaw: 0, vpitch: 0,
   gyro: null, gyroYaw: 0, gyroPitch: 0,
   move: null,     // a scripted movement: walk along waypoints, then turn to look
@@ -92,7 +95,7 @@ const slotCache = [];
 const slotsFor = (p) => (slotCache[p] ||= slotsOf(p, works.length));
 function slotWork(i, j, sl, p = placeAtJ(j)) {
   const own = places.own[p] && places.own[p].length ? places.own[p] : works.map((w, k) => k);
-  const shift = PLACES[p].works === 'all' ? 0 : i + j * 2;
+  const shift = PLACES[p].works === 'all' ? 0 : Math.abs(i) + j * 2; // the same to the left and to the right of the axis
   const n = own.length; return own[(((sl.w + shift) % n) + n) % n];
 }
 // a slot of cell (i, j) in the world: the cell is a reflection of its neighbour, and so is the slot
@@ -227,13 +230,13 @@ function resize() {
 function frameUniforms(now) {
   const e = el(), pitch = clamp(st.pitch + st.gyroPitch, -1.55, 1.4), yaw = st.yaw + st.gyroYaw;
   const view = viewRot(yaw, pitch);
-  const aspect = W / Hh, tan = Math.tan(FOV / 2);
+  const aspect = W / Hh, tan = Math.tan(st.fov / 2);
   const m = look || moodOf(Math.max(0, st.place)), L = lightAt(sky, now);
   // the visitor's own hour shows through each place's air only as much as the place lets it
   const fog = mix3(m.sky, L.haze, L.hazeAmt * m.haze).map((v) => v * st.dim);
   return {
     e, yaw, pitch, view, aspect, tan,
-    proj: perspective(FOV, aspect, 0.05, 400),
+    proj: perspective(st.fov, aspect, 0.05, 400),
     rot3: new Float32Array([view[0], view[4], view[8], view[1], view[5], view[9], view[2], view[6], view[10]]),
     time: (Date.now() / 1000) % 3600,
     bend: st.bend, focal: Hh / (2 * tan), fogD: m.fogD * L.fogK, grain: m.size,
@@ -266,6 +269,21 @@ function visibleCells(f) {
   }
   out.sort((a, b) => a.d - b.d);
   return out;
+}
+
+// is there a hedge between you and this point? Asked only of works set in the hedges; one that floats over
+// the centre of a cell stands clear of them. (the last metre does not count: a work stands close to its own)
+function inSight(wx, wz) {
+  const d = Math.hypot(wx - st.x, wz - st.z), n = Math.ceil((d - 1) / 0.15);
+  for (let k = 1; k < n; k++) {
+    const t = k * 0.15 / d, [lx, lz, , j] = local(lerp(st.x, wx, t), lerp(st.z, wz, t)), ob = geo(placeAtJ(j)).obstacles;
+    const x = Math.abs(lx), z = Math.abs(lz);
+    for (const s of (ob && ob.segs) || []) {
+      const ex = s[2] - s[0], ez = s[3] - s[1], u = clamp(((x - s[0]) * ex + (z - s[1]) * ez) / (ex * ex + ez * ez || 1), 0, 1);
+      if (Math.hypot(x - s[0] - ex * u, z - s[1] - ez * u) < s[4]) return false;
+    }
+  }
+  return true;
 }
 
 const stats = { t: 0, n: 0, acc: 0 };
@@ -345,12 +363,13 @@ function render(now, dt) {
       gl.uniform3f(uw.uCenter, ox, sl.y - st.y, oz);
       gl.uniform1f(uw.uYaw, yw); gl.uniform1f(uw.uClar, clar); gl.uniform1f(uw.uBurst, burst);
       gl.uniform1f(uw.uGrow, sl.s);
+      // (Dec 24) while it is confused a work is a thin swarm of light, not a wall: the axis shows through it
       // up close every point of the photo is drawn, fine and sharp; further off, fewer and larger
       const frac = clamp(Math.pow(7.5 * sl.s / Math.max(dh, 0.1), 2) * (0.55 + q * 0.5), 0.05, 1);
       gl.uniform1f(uw.uSize, (works[k].cut ? 0.019 : 0.017) * Math.sqrt(sl.s) * 256 / Math.max(256, works[k].w, works[k].h));
-      gl.uniform1f(uw.uScale, 1 / Math.sqrt(frac));
+      gl.uniform1f(uw.uScale, lerp(1, 1 / Math.sqrt(frac), clar));
       gl.bindVertexArray(cl.vao);
-      gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * frac));
+      gl.drawArrays(gl.POINTS, 0, Math.floor(cl.n * frac * lerp(0.12, 1, clar)));
       // the attention it is given, and the bell when it comes into focus
       const old = st.clarOld.get(key) || 0;
       if (clar > 0.86 && old <= 0.86 && st.started) music.chime(k % 5);
@@ -361,7 +380,13 @@ function render(now, dt) {
         if (st.started) trail.look(key, k, wx, wz, 0, dt);
       }
       clarMax = Math.max(clarMax, clar);
-      if (dh < bestD && open(c.p)) { bestD = dh; near = { k, key, c, si, dh, clar, wx, wz, wy: sl.y, s: sl.s, face }; }
+      // (Dec 24, Vadim: "the titles were mixed up") the title is of the work you look at: the one nearest the
+      // middle of your view, not the one nearest your feet, which may be beside you or behind a hedge
+      if (dh > 9 || clar <= 0.7 || !open(c.p)) return;
+      const pr = project(f, ox, sl.y - st.y, oz);
+      if (!pr || pr.x < 0 || pr.x > innerWidth || pr.y < 0 || pr.y > innerHeight) return;
+      const off = Math.hypot(pr.x - innerWidth / 2, (pr.y - innerHeight / 2) * 0.5) * st.dpr / f.focal + dh * 0.012;
+      if (off < bestD && (!face || inSight(wx, wz))) { bestD = off; near = { k, key, c, si, dh, clar, wx, wz, wy: sl.y, s: sl.s, face }; }
     });
   }
   st.near = near;
@@ -784,7 +809,7 @@ function showQuote([text, src]) {
 let captionK = -1;
 function updateCaption() {
   const n = st.near, cap = $('caption');
-  const show = n && !st.busy && st.y < 3 && n.dh < 8.2 && n.clar > 0.7;
+  const show = n && !st.busy && st.y < 3;
   if (!show) { if (captionK !== -1) hideCaption(); return; }
   if (captionK === n.k) return;
   captionK = n.k;
@@ -988,6 +1013,7 @@ function frame(now) {
     if ((fwd || side) && !st.busy && st.move) st.move = null;
     if (!st.busy && !st.move) walkStep(fwd, side, dt);
     growAlley();
+    st.fov = lerp(st.fov, FOV, Math.min(1, dt * 0.7));
     // the look keeps a little momentum
     if (!pointers.size && !st.move) {
       st.yaw += st.vyaw * dt; st.pitch = clamp(st.pitch + st.vpitch * dt, -1.2, 1.1);
@@ -1060,8 +1086,8 @@ async function boot() {
   buildSeal();
   relock();
   // (Dec 22, Vadim: "at the start we begin where the alley is, always") you stand in the alley,
-  // outside the first gate, looking in
-  st.x = 0; st.z = 14.5; st.y = EYE; st.yaw = 0; st.pitch = -0.02;
+  // on its axis, looking down it
+  st.x = 0; st.z = START; st.y = EYE; st.yaw = 0; st.pitch = 0; st.fov = FOV_START;
   growAlley();
   enterPlace(0);
   requestAnimationFrame(frame);
@@ -1089,7 +1115,7 @@ $('enter').addEventListener('click', () => {
   trail.t = 0;
   arrive();
   // and you walk in through the gate, slowly, a few steps down the alley
-  st.move = { kind: 'walk', pts: [[0, 8.8]], k: 0, stuck: 0, slow: 0.55, done: () => setTimeout(() => hint('walk'), 900) };
+  st.move = { kind: 'walk', pts: [[0, 8.8]], k: 0, stuck: 0, slow: 0.8, done: () => setTimeout(() => hint('walk'), 900) };
 });
 
 /* ------------------------------------------------- the hints, one at a time */

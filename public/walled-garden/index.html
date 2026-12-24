@@ -27,14 +27,15 @@
 
   /* the threshold: the mark is engraved, then the title, then the way in */
   #intro { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px;
-    background: radial-gradient(ellipse at 50% 45%, rgba(2,13,10,.25), rgba(2,6,5,.92) 70%); transition: opacity 1.3s ease; z-index: 5; }
+    /* the garden shows through: its axis runs to the middle of the mark; only the ground under the title is dimmed */
+    background: linear-gradient(to bottom, rgba(2,6,10,0) 52%, rgba(2,6,10,.72) 68%, rgba(2,6,10,.8)); transition: opacity 1.3s ease; z-index: 5; }
   #intro.gone { opacity: 0; pointer-events: none; }
   /* the mark stands in the very middle of the screen; the title and the way in sit under it (Dec 17, Vadim) */
   :root { --m: min(46vw, 210px, 34vh); }
   #intro .in { position: absolute; left: 0; right: 0; top: calc(50% + var(--m) / 2 + 26px); display: flex; flex-direction: column; align-items: center; padding: 0 20px; }
   #slot { display: none; }
   #intro h1 { font-weight: 300; font-size: clamp(26px, 7vw, 54px); letter-spacing: .26em; margin: 0 0 1.4em -.26em; line-height: 1.15;
-    opacity: 0; transition: opacity 1.6s ease 2.6s; }
+    text-shadow: 0 0 18px rgba(2,6,10,.9), 0 0 4px rgba(2,6,10,.7); opacity: 0; transition: opacity 1.6s ease 2.6s; }
   #enter { color: var(--ink); padding: 12px 30px; font-size: 15px; letter-spacing: .34em; text-transform: uppercase; font-weight: 500;
     opacity: 0; transition: opacity 1.2s ease, color .3s; min-width: 200px; }
   body.drawn #intro h1 { opacity: 1; }
@@ -116,7 +117,13 @@
   #quest { position: fixed; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 68px); width: max-content; max-width: 88vw;
     text-align: center; font-style: italic; font-size: 17px; color: var(--accent); opacity: 0; transition: opacity 1.2s; pointer-events: none;
     text-shadow: 0 1px 10px #000, 0 0 2px #000; }
-  #quest.on { opacity: .92; }
+  #quest.on { opacity: 1; }
+  /* a soft dusk over the top of the picture, so the name of the place and what it asks read against pale arches */
+  #c + .dusk { position: fixed; z-index: 1; inset: 0 0 auto; height: 170px; pointer-events: none; background: linear-gradient(to bottom, rgba(4,7,12,.82), rgba(4,7,12,.62) 60%, rgba(4,7,12,0)); }
+  #intro:not([hidden]) ~ .dusk, #c:has(~ #intro:not([hidden])) + .dusk { opacity: 0; }
+  .dusk { transition: opacity 1.2s ease; }
+  #arrive { background: radial-gradient(ellipse at 50% 50%, rgba(4,7,12,.72), rgba(4,7,12,0) 65%); }
+  #quest { color: var(--ink); }
   #quest.pulse { animation: pulse 1.6s ease 2; }
   @keyframes pulse { 50% { opacity: .35; } }
   body:has(#arrive.on) #quest, body:has(#fable.on) #quest { opacity: 0; }
@@ -176,7 +183,7 @@
   /* without WebGL 2 */
   #flat { display: none; }
   body.flat #flat { display: block; position: fixed; inset: 0; overflow: auto; padding: 40px 20px; }
-  body.flat #intro, body.flat .hud, body.flat canvas, body.flat #depth { display: none; }
+  body.flat #intro, body.flat .hud, body.flat canvas, body.flat .dusk, body.flat #depth { display: none; }
   body.flat #medal { position: static; width: 110px; margin: 10px auto 26px; transform: none; }
   #flatlist h2 { grid-column: 1 / -1; font-weight: 400; font-size: 22px; letter-spacing: .2em; text-transform: uppercase; margin: 30px 0 0; text-align: center; }
   #flatlist h2 span { display: block; font-size: 15px; letter-spacing: .1em; text-transform: none; font-style: italic; color: var(--dim); margin-top: 6px; }
@@ -190,6 +197,7 @@
 </head>
 <body>
 <canvas id="c" aria-label="The Walled Garden, an endless garden you can walk through"></canvas>
+<div class="dusk" aria-hidden="true"></div>
 <div id="flash"></div>
 
 <section id="intro">

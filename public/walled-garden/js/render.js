@@ -16,7 +16,7 @@ in vec3 aPos; in vec4 aCol;
 uniform vec3 uOff; uniform vec2 uMir; uniform float uSize, uDim, uWallH;
 out vec3 vC;
 void main(){
-  uint id = uint(gl_VertexID);
+  uint id = uint(gl_VertexID) >> 1; // a point and its twin (see mirror in garden.js) move and shine as one
   float r1 = rnd(id * 3u + 1u), r2 = rnd(id * 3u + 2u);
   vec3 p = aPos; int kind = int(aCol.a * 255.0 + 0.5);
   vec3 c = aCol.rgb;

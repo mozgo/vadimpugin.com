@@ -30,6 +30,17 @@ class Cloud {
     this.col[i * 4] = clamp(c[0], 0, 255); this.col[i * 4 + 1] = clamp(c[1], 0, 255);
     this.col[i * 4 + 2] = clamp(c[2], 0, 255); this.col[i * 4 + 3] = kind;
   }
+  // (Dec 24, Vadim: "symmetry is very important to us") the half at x > 0, and its exact reflection:
+  // each point is followed by its twin, so any prefix (the level of detail) is symmetric too
+  mirror(rand) {
+    const half = [];
+    for (let i = 0; i < this.n; i++) if (this.pos[i * 3] >= 0) half.push(i);
+    for (let i = half.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [half[i], half[j]] = [half[j], half[i]]; }
+    const { pos, col } = this, n = half.length * 2;
+    this.pos = new Float32Array(n * 3); this.col = new Uint8Array(n * 4); this.n = 0;
+    for (const i of half) for (const s of [1, -1]) this.add(s * pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], col.subarray(i * 4, i * 4 + 3), col[i * 4 + 3]);
+  }
+  pairs() { return { pos: this.pos, col: this.col, n: this.n }; }
   done(rand) {
     const n = this.n;
     const pos = this.pos.slice(0, n * 3), col = this.col.slice(0, n * 4);
@@ -871,7 +882,8 @@ export function buildCell(el, seed, pk = 'alley') {
     const p = solid.pos, c = solid.col;
     solid.add(p[i * 3] + (R() - 0.5) * 0.05, p[i * 3 + 1] + (R() - 0.5) * 0.05, p[i * 3 + 2] + (R() - 0.5) * 0.05, [c[i * 4], c[i * 4 + 1], c[i * 4 + 2]], c[i * 4 + 3]);
   }
-  return { solid: solid.done(R), glow: glow.done(R), eyes: eyes.done(), obstacles };
+  if (pk === 'alley') solid.mirror(R);
+  return { solid: pk === 'alley' ? solid.pairs() : solid.done(R), glow: glow.done(R), eyes: eyes.done(), obstacles };
 }
 
 // what stands in the walker's way in a place, in one quadrant of the cell (every place is symmetric

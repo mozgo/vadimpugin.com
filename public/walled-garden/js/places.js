@@ -28,7 +28,7 @@ function alleySlots() {
     [7.4, 9.6].forEach((d, di) => [-1, 1].forEach((side) => {
       // one niche has lost its face: the first seal waits on its empty plinth (see QUEST below)
       if (k === 0 && di === 0 && side === -1) return;
-      out.push({ x: ax * d + px * side * 2.45, z: az * d + pz * side * 2.45, y: 1.88, s: 0.6, face: [-px * side, -pz * side], w: 1 + ((k + di + (side > 0 ? 1 : 0)) % 2) });
+      out.push({ x: ax * d + px * side * 2.45, z: az * d + pz * side * 2.45, y: 1.88, s: 0.6, face: [-px * side, -pz * side], w: 1 + ((k + di) % 2) }); // the same face on both sides (Dec 24, Vadim: symmetry)
     }));
   });
   return out;
@@ -94,6 +94,7 @@ export const QUEST = {
 // keep your way on you after you stop (on the lake, in the cloud).
 export const PLACES = [
   { key: 'alley', mood: { sky: '#060a14', fog: 1 / 36, haze: 0.35, tint: [0.8, 0.88, 1.08], size: 1 }, walk: { pace: 1.15, guide: 'axis' },
+    pal: { bend: 0 }, // no fold here: the axis is strict, and every line runs to one point
     element: 'metal', name: 'The Alley of Mascarons', works: ['the-gatekeeper', 'watch-bird', 'supreme-misleader'], slots: alleySlots() },
   { key: 'fountain', mood: { sky: '#0b2c3c', fog: 1 / 44, haze: 0.3, tint: [0.82, 1.0, 1.15], size: 0.95 }, walk: { pace: 0.9, guide: 'orbit' },
     element: 'water', name: 'The Fountain', works: ['engagement', 'profiling'], jet: 3.2,
