@@ -69,7 +69,8 @@ export default async function WorkPage({
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-[1440px] px-4 pb-20 pt-4 sm:px-6 md:pb-32 md:pt-6 lg:px-10">
+      {/* The scroll margin is the height of the sticky header, so that it never covers the work. */}
+      <main className="mx-auto max-w-[1440px] px-4 scroll-mt-14 pb-20 pt-4 sm:px-6 md:scroll-mt-16 md:pb-32 md:pt-6 lg:px-10">
         <h1 className="sr-only">{work.title}, a work by {site.artist.name}</h1>
         <WorkDetail
           work={work}
