@@ -1,3 +1,4 @@
+import imageSizes from "@/data/image-sizes.json";
 import siteData from "@/data/site.json";
 
 export type Work = {
@@ -77,3 +78,11 @@ export const navItems = [
 
 /** The address of a work's own page. */
 export const workHref = (id: string) => `/works/${id}`;
+
+/** The photo's real size, measured by scripts/image-sizes.mjs. */
+export function imageSize(path: string) {
+  const [width, height] = (imageSizes as unknown as Record<string, [number, number]>)[path] ?? [
+    1600, 2000,
+  ];
+  return { width, height };
+}
