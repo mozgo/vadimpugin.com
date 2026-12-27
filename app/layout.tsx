@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import { site } from "@/lib/site";
 
@@ -45,6 +46,8 @@ export default function RootLayout({
     <html lang="en" className={`${interTight.variable} h-full scroll-smooth`}>
       <body className="min-h-full bg-white font-sans text-black antialiased">
         {children}
+        {/* Counts visits, see lib/analytics.ts. The address exists once Web Analytics is on in Vercel. */}
+        {process.env.NODE_ENV === "production" && <Script src="/_vercel/insights/script.js" />}
       </body>
     </html>
   );
