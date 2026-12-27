@@ -1,6 +1,6 @@
 "use client";
 
-import { workHref, type Work } from "@/lib/site";
+import { imageSize, workHref, type Work } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -56,7 +56,7 @@ export function WorkDetail({
   next,
   onClose,
   closeHref,
-  scrollOnOpen = true,
+  scrollOnOpen = "smooth",
 }: {
   work: Work;
   /** Place in the grid ("05" of "08"), null for the exhibition. */
@@ -66,13 +66,17 @@ export function WorkDetail({
   /** In the grid the story closes in place; on its own page it links back. */
   onClose?: () => void;
   closeHref?: string;
-  scrollOnOpen?: boolean;
+  /**
+   * How the page moves to the story: smoothly from a card, at once from
+   * another story, or not at all on the work's own page.
+   */
+  scrollOnOpen?: "smooth" | "instant" | false;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   useEffect(() => {
-    if (scrollOnOpen) panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scrollOnOpen) panelRef.current?.scrollIntoView({ behavior: scrollOnOpen, block: "start" });
   }, [work.id, scrollOnOpen]);
 
   useEffect(() => {
@@ -100,7 +104,9 @@ export function WorkDetail({
     <article
       ref={panelRef}
       aria-labelledby={`work-${work.id}-title`}
-      className="work-story col-span-full scroll-mt-20 border-t border-black pt-4 md:scroll-mt-24 md:pt-5"
+      // The scroll margin is the header's height without its hairline: the
+      // story starts flush under it and nothing of the card above shows.
+      className="work-story col-span-full scroll-mt-14 border-t border-black pt-4 md:scroll-mt-16 md:pt-5"
     >
       <div className="flex items-start justify-between gap-6">
         <p className="flex items-baseline gap-1.5 tabular-nums">
@@ -190,8 +196,7 @@ export function WorkDetail({
               key={image}
               src={image}
               alt={`${work.title}, image ${index + 1}`}
-              width={1600}
-              height={2000}
+              {...imageSize(image)}
               className="story-image"
               style={{ width: "100%", height: "auto", animationDelay: `${150 + index * 90}ms` }}
               sizes="(max-width: 768px) 100vw, 60vw"

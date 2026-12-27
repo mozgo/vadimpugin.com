@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "image-sizes": "node scripts/image-sizes.mjs",
+    "predev": "npm run image-sizes",
     "dev": "next dev",
+    "prebuild": "npm run image-sizes",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -11,7 +14,8 @@
   "dependencies": {
     "next": "16.5.2",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

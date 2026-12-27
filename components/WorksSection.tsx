@@ -3,7 +3,7 @@
 import { FeaturedEvent } from "@/components/FeaturedEvent";
 import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
 import { countView } from "@/lib/analytics";
-import { featuredWork, site, workHref, type Work } from "@/lib/site";
+import { featuredWork, imageSize, site, workHref, type Work } from "@/lib/site";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -39,8 +39,7 @@ function WorkCard({
         <Image
           src={work.featuredImage}
           alt=""
-          width={1600}
-          height={2000}
+          {...imageSize(work.featuredImage)}
           className="w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           style={{ height: "auto" }}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -73,6 +72,8 @@ export function WorksSection({
   withFeaturedEvent = false,
 }: WorksSectionProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // Going from one story to another moves the page at once, like a new page.
+  const [switched, setSwitched] = useState(false);
   const [visibleIds, setVisibleIds] = useState<Set<string>>(() => new Set());
   const lastClosedId = useRef<string | null>(null);
   // The page the grid lives on ("/" or "/archive"), so the address can go
@@ -91,8 +92,9 @@ export function WorksSection({
   }, [expandedId]);
 
   const openWork = useCallback((id: string) => {
-    setExpandedId((current) => (current === id ? null : id));
-  }, []);
+    setSwitched(expandedId !== null);
+    setExpandedId(id);
+  }, [expandedId]);
 
   const closeWork = useCallback(() => {
     setExpandedId((current) => {
@@ -102,6 +104,7 @@ export function WorksSection({
   }, []);
 
   const openFeaturedWork = useCallback(() => {
+    setSwitched(false);
     setExpandedId(site.featuredEvent.workId);
   }, []);
 
@@ -146,7 +149,7 @@ export function WorksSection({
 
   const neighbour = (index: number): Neighbour =>
     index >= 0 && index < works.length
-      ? { work: works[index], onOpen: () => setExpandedId(works[index].id) }
+      ? { work: works[index], onOpen: () => openWork(works[index].id) }
       : null;
 
   const total = String(works.length).padStart(2, "0");
@@ -208,6 +211,7 @@ export function WorksSection({
                     previous={neighbour(index - 1)}
                     next={neighbour(index + 1)}
                     onClose={closeWork}
+                    scrollOnOpen={switched ? "instant" : "smooth"}
                   />
                 ) : (
                   <WorkCard
