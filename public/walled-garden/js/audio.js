@@ -72,8 +72,10 @@ export class Music {
   }
   setElement(el) {
     this.el = el; this.scale = SCALES[el.mode]; this.lastStep = -1;
-    this.eighth = 30 / BPM[el.key]; this.minor = el.mode === 'dorian' || el.mode === 'aeolian';
-    if (this.ctx) this.wet.gain.setTargetAtTime(el.key === 'water' ? 0.9 : el.key === 'earth' ? 0.3 : 0.55, this.ctx.currentTime, 1);
+    // a place may tune its element otherwise (its own mode, tonic, tempo and room), so that two places of
+    // one element still do not sound alike
+    this.eighth = 30 / (el.bpm || BPM[el.key]); this.minor = el.mode === 'dorian' || el.mode === 'aeolian';
+    if (this.ctx) this.wet.gain.setTargetAtTime(el.wet ?? (el.key === 'water' ? 0.9 : el.key === 'earth' ? 0.3 : 0.55), this.ctx.currentTime, 1);
   }
   setNear(fountain, clarity) {
     this.fountain = fountain; this.clarity = clarity;

@@ -4,6 +4,7 @@
 // mirror cube, so the gates line up into an enfilade with no end.
 
 import { rng, hex, clamp, lerp, shuffleInPlace } from './util.js';
+import { MAZE_TURN } from './path.js';
 
 export const S = 24;            // the cell
 export const H = S / 2;
@@ -30,6 +31,17 @@ class Cloud {
     this.col[i * 4] = clamp(c[0], 0, 255); this.col[i * 4 + 1] = clamp(c[1], 0, 255);
     this.col[i * 4 + 2] = clamp(c[2], 0, 255); this.col[i * 4 + 3] = kind;
   }
+  // (Dec 24, Vadim: "symmetry is very important to us") the half at x > 0, and its exact reflection:
+  // each point is followed by its twin, so any prefix (the level of detail) is symmetric too
+  mirror(rand) {
+    const half = [];
+    for (let i = 0; i < this.n; i++) if (this.pos[i * 3] >= 0) half.push(i);
+    for (let i = half.length - 1; i > 0; i--) { const j = (rand() * (i + 1)) | 0; [half[i], half[j]] = [half[j], half[i]]; }
+    const { pos, col } = this, n = half.length * 2;
+    this.pos = new Float32Array(n * 3); this.col = new Uint8Array(n * 4); this.n = 0;
+    for (const i of half) for (const s of [1, -1]) this.add(s * pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], col.subarray(i * 4, i * 4 + 3), col[i * 4 + 3]);
+  }
+  pairs() { return { pos: this.pos, col: this.col, n: this.n }; }
   done(rand) {
     const n = this.n;
     const pos = this.pos.slice(0, n * 3), col = this.col.slice(0, n * 4);
@@ -43,15 +55,19 @@ const ROT = [(x, z) => [x, z], (x, z) => [-z, x], (x, z) => [-x, -z], (x, z) => 
 const FLIP = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
 
 // what each place keeps of the common garden, and what it builds instead (see locationPieces)
+// (Dec 23, Vadim: the stages must differ radically) each place also has its own enclosure: the alley two
+// hedges without end, a corridor that watches you; the court low walls open to the sky; the labyrinth high
+// hedges; the belvedere only a balustrade, all view; the data lake a low quay over black water; the
+// Chinese garden its red firewall; the holy cloud nothing at all
 const KEEP = {
-  alley: { walls: 'baroque', arches: true, beds: true, pool: 'round', ground: 'garden', basin: BASIN },
-  cartouches: { walls: 'baroque', arches: true, beds: true, pool: 'octagon', ground: 'garden', basin: BASIN },
-  fountain: { walls: 'baroque', arches: true, beds: true, pool: 'fountain', ground: 'garden', basin: BASIN },
-  labyrinth: { walls: 'baroque', arches: false, beds: false, pool: 'none', ground: 'gravel', basin: 0.95 },
-  belvedere: { walls: 'baroque', arches: true, beds: true, pool: 'none', ground: 'garden', basin: 0 },
-  datalake: { walls: 'baroque', arches: true, beds: false, pool: 'round', ground: 'lake', basin: BASIN },
-  chinese: { walls: 'chinese', arches: false, beds: false, pool: 'none', ground: 'gravel', basin: 3.45 },
-  holycloud: { walls: 'none', arches: false, beds: false, pool: 'none', ground: 'cloud', basin: 1.75 },
+  alley: { walls: 'none', wallH: 0, arches: false, beds: false, pool: 'none', ground: 'alley', basin: 0 },
+  cartouches: { walls: 'baroque', wallH: 2.6, arches: true, beds: true, pool: 'octagon', ground: 'garden', basin: BASIN },
+  fountain: { walls: 'baroque', wallH: 4.2, arches: true, beds: true, pool: 'fountain', ground: 'garden', basin: BASIN },
+  labyrinth: { walls: 'baroque', wallH: 5.2, arches: false, beds: false, pool: 'none', ground: 'gravel', basin: 0.95 },
+  belvedere: { walls: 'balustrade', wallH: 1.05, arches: true, beds: true, pool: 'none', ground: 'paving', basin: 0 },
+  datalake: { walls: 'quay', wallH: 0.5, arches: true, beds: false, pool: 'round', ground: 'lake', basin: BASIN },
+  chinese: { walls: 'chinese', wallH: 4.2, arches: false, beds: false, pool: 'none', ground: 'raked', basin: 3.45 },
+  holycloud: { walls: 'none', wallH: 0, arches: false, beds: false, pool: 'none', ground: 'cloud', basin: 1.75 },
 };
 
 export function buildCell(el, seed, pk = 'alley') {
@@ -69,15 +85,22 @@ export function buildCell(el, seed, pk = 'alley') {
   const leafKind = el.motion === 'glint' ? 6 : el.motion === 'still' ? 0 : 1;
 
   /* ---------- the ground ---------- */
-  for (let k = 0; k < (F.ground === 'cloud' ? 0 : 15000); k++) {
+  for (let k = 0; k < (F.ground === 'cloud' || F.ground === 'alley' ? 0 : F.ground === 'paving' || F.ground === 'raked' ? 22000 : 15000); k++) {
     const x = (R() * 2 - 1) * WALL_IN, z = (R() * 2 - 1) * WALL_IN, r = Math.hypot(x, z);
     if (r < (F.pool === 'none' ? 0.2 : BASIN + 0.12)) continue;
     const ax = Math.abs(x), az = Math.abs(z);
     if (F.ground === 'lake' && r > RP + 0.15 && Math.min(ax, az) > 1.45) continue; // the lake, drawn below
-    const bed = F.ground === 'garden' && Math.min(ax, az) > 2.0 && Math.max(ax, az) < 9.6 && r > RP + 0.3;
+    const bed = (F.ground === 'garden' || F.ground === 'paving') && Math.min(ax, az) > 2.0 && Math.max(ax, az) < 9.6 && r > RP + 0.3;
     if (bed) {
       if (R() < 0.5) continue;
       solid.add(x, 0.01, z, jit(R() < 0.8 ? fill : ground, 22), 0);
+    } else if (F.ground === 'paving') { // slabs of two marbles, in a chequer set on the diagonal, with joints
+      const u = (x + z) / 1.3, v = (x - z) / 1.3, fu = u - Math.floor(u), fv = v - Math.floor(v);
+      const joint = fu < 0.04 || fv < 0.04, dark = (Math.floor(u) + Math.floor(v)) & 1;
+      solid.add(x, 0.005, z, joint ? shade(stone, 0.32) : jit(shade(dark ? mixc(stone, accent, 0.25) : stone, dark ? 0.58 : 0.96), 10), 0);
+    } else if (F.ground === 'raked') { // gravel raked in rings round the stone, as in a dry garden
+      const g = 0.5 + 0.5 * Math.cos(r * 11);
+      solid.add(x, 0.005 + g * 0.025, z, jit(shade(gravel, 0.42 + 0.5 * g), 14), 0);
     } else {
       const g = R() < 0.82 ? gravel : mixc(gravel, ground, 0.6);
       solid.add(x, 0.005 + R() * 0.02, z, jit(shade(g, 0.62 + R() * 0.28), 24), 0);
@@ -86,7 +109,9 @@ export function buildCell(el, seed, pk = 'alley') {
 
   /* ---------- the walls, with a gate in each ---------- */
   const moon = F.walls === 'chinese', MR = 1.75, MY = 1.4; // beyond the firewall the gates are moon gates
-  const inOpening = moon ? (z, y) => Math.hypot(z, y - MY) < MR : (z, y) => Math.abs(z) < GATE && (y < GATE_SPRING || Math.hypot(z, y - GATE_SPRING) < GATE);
+  const WH = F.wallH || WALL_H, lowGate = WH < GATE_SPRING + GATE + 0.4; // a wall too low for an arch has a plain gap
+  const inOpening = moon ? (z, y) => Math.hypot(z, y - MY) < MR : lowGate ? (z) => Math.abs(z) < GATE
+    : (z, y) => Math.abs(z) < GATE && (y < GATE_SPRING || Math.hypot(z, y - GATE_SPRING) < GATE);
   const wallCol = (y, z) => {
     let c;
     if (el.key === 'earth') { // brick, in courses
@@ -97,7 +122,7 @@ export function buildCell(el, seed, pk = 'alley') {
       const b = 0.55 + 0.45 * Math.pow(Math.abs(Math.sin(y * 1.7 + 0.3)), 3);
       c = jit(shade(hedges[2], b), 12);
     } else if (el.key === 'water') {
-      c = jit(mixc(hedges[0], hedges[2], clamp(y / WALL_H, 0, 1)), 20);
+      c = jit(mixc(hedges[0], hedges[2], clamp(y / WH, 0, 1)), 20);
     } else c = hedgeCol();
     return shade(c, 0.5 + 0.5 * clamp(y / 1.8, 0, 1));
   };
@@ -107,9 +132,12 @@ export function buildCell(el, seed, pk = 'alley') {
   for (let k = 0; k < (F.walls === 'none' ? 0 : 4); k++) {
     const T = ROT[k]; ROTK = k;
     const put = (x, y, z, c, kind) => { const [a, b] = T(x, z); solid.add(a, y, b, c, kind); };
+    const putG = (x, y, z, c, kind) => { const [a, b] = T(x, z); glow.add(a, y, b, c, kind); };
+    if (F.walls === 'balustrade') { balustrade(put); continue; }
+    if (F.walls === 'quay') { quay(put, putG); continue; }
     // inner face
-    for (let i = 0; i < 4400; i++) {
-      const z = (R() * 2 - 1) * H, y = R() * WALL_H;
+    for (let i = 0; i < Math.round(4400 * WH / WALL_H); i++) {
+      const z = (R() * 2 - 1) * H, y = R() * WH;
       if (inOpening(z, y)) continue;
       const d = leafy ? (R() - 0.5) * 0.12 : 0;
       put(WALL_IN + d, y, z, wallCol(y, z), wallKind);
@@ -117,11 +145,12 @@ export function buildCell(el, seed, pk = 'alley') {
     // the top
     for (let i = 0; i < 700; i++) {
       const z = (R() * 2 - 1) * H, x = WALL_IN + R() * (H - WALL_IN);
-      put(x, WALL_H + (leafy ? R() * 0.08 : 0), z, shade(wallCol(WALL_H, z), 1.12), wallKind);
+      put(x, WH + (leafy ? R() * 0.08 : 0), z, shade(wallCol(WH, z), 1.12), wallKind);
     }
     if (moon) { firewall(put); continue; }
     // the reveal of the gate
-    for (let i = 0; i < 420; i++) {
+    if (lowGate) for (let i = 0; i < 240; i++) put(WALL_IN + R() * (H - WALL_IN), R() * WH, (R() < 0.5 ? -1 : 1) * GATE, shade(stone, 0.75 + R() * 0.2), 0);
+    else for (let i = 0; i < 420; i++) {
       const L1 = GATE_SPRING, L2 = Math.PI * GATE, t = R() * (2 * L1 + L2), x = WALL_IN + R() * (H - WALL_IN);
       let y, z;
       if (t < L1) { y = t; z = GATE; } else if (t < 2 * L1) { y = t - L1; z = -GATE; } else { const a = (t - 2 * L1) / GATE; z = GATE * Math.cos(a); y = GATE_SPRING + GATE * Math.sin(a); }
@@ -130,7 +159,7 @@ export function buildCell(el, seed, pk = 'alley') {
     // pilasters at the gate, in stone
     for (const s of [-1, 1]) {
       for (let i = 0; i < 520; i++) {
-        const y = R() * (WALL_H + 0.15), f = R();
+        const y = R() * (WH + 0.15), f = R();
         let x, z;
         if (f < 0.55) { x = WALL_IN - 0.16; z = s * (GATE + 0.05 + R() * 0.7); }
         else if (f < 0.78) { x = WALL_IN - 0.16 * R(); z = s * (GATE + 0.05); }
@@ -138,20 +167,62 @@ export function buildCell(el, seed, pk = 'alley') {
         put(x, y, z, jit(shade(stone, 0.6 + 0.4 * clamp(y / 2, 0, 1)), 16), 0);
       }
       // an urn on top of each pilaster
-      urn(put, WALL_IN + 0.15, WALL_H + 0.15, s * (GATE + 0.42), 0.5);
+      urn(put, WALL_IN + 0.15, WH + 0.15, s * (GATE + 0.42), 0.5);
     }
     // finials along the top
     for (let z = -10.5; z <= 10.6; z += 3) {
       if (Math.abs(z) < 2.8) continue;
       for (let i = 0; i < 70; i++) {
         const u = R() * 2 - 1, a = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u), r = 0.17;
-        put(WALL_IN + 0.22 + rr * Math.cos(a) * r, WALL_H + 0.3 + u * r, z + rr * Math.sin(a) * r, jit(stone, 20), 0);
+        put(WALL_IN + 0.22 + rr * Math.cos(a) * r, WH + 0.3 + u * r, z + rr * Math.sin(a) * r, jit(stone, 20), 0);
       }
-      for (let i = 0; i < 18; i++) put(WALL_IN + 0.22, WALL_H + R() * 0.15, z + (R() - 0.5) * 0.08, shade(stone, 0.7), 0);
+      for (let i = 0; i < 18; i++) put(WALL_IN + 0.22, WH + R() * 0.15, z + (R() - 0.5) * 0.08, shade(stone, 0.7), 0);
     }
     // mascarons, faces that the wall grows; and one over the gate
-    for (const z of [-6.6, 6.6]) mascaron(put, eyes, k, WALL_IN - 0.02, 2.2, z, 1);
-    mascaron(put, eyes, k, WALL_IN - 0.02, GATE_SPRING + GATE + 0.22, 0, 0.42);
+    if (WH > 3.4) for (const z of [-6.6, 6.6]) mascaron(put, eyes, k, WALL_IN - 0.02, 2.2, z, 1);
+    if (!lowGate) mascaron(put, eyes, k, WALL_IN - 0.02, GATE_SPRING + GATE + 0.22, 0, 0.42);
+    // the tall palissade of the alley has a second tier of faces, higher up, all watching
+    if (WH > 5.5) for (const z of [-9.4, -3.8, 3.8, 9.4]) mascaron(put, eyes, k, WALL_IN - 0.02, WH - 1.35, z, 0.68);
+  }
+
+  // the belvedere has no wall, only a balustrade: you see out over the garden
+  function balustrade(put) {
+    const top = WH;
+    for (let i = 0; i < 3400; i++) {
+      const z = (R() * 2 - 1) * H; if (Math.abs(z) < GATE) continue;
+      const f = R(), rail = f < 0.62, y0 = rail ? top - 0.13 : 0, d = R() * 0.32;
+      if (R() < 0.5) put(WALL_IN, y0 + R() * 0.13, z, jit(shade(stone, rail ? 0.82 : 0.55), 10), 0); // the faces
+      else put(WALL_IN + d, y0 + 0.13, z, jit(shade(stone, rail ? 1.05 : 0.7), 10), 0); // the tops
+    }
+    for (let z = -H + 0.17; z < H; z += 0.32) { // balusters, turned like vases
+      if (Math.abs(z) < GATE + 0.3) continue;
+      for (let i = 0; i < 80; i++) {
+        const h = R(), a = R() * Math.PI * 2, rr = 0.045 + 0.06 * Math.pow(Math.sin(Math.PI * clamp((h - 0.05) / 0.75, 0, 1)), 2) + (h > 0.86 ? 0.025 : 0);
+        put(WALL_IN + 0.16 + Math.cos(a) * rr, 0.13 + h * (top - 0.26), z + Math.sin(a) * rr, jit(shade(stone, 0.55 + 0.45 * h), 12), 0);
+      }
+    }
+    for (const s of [-1, 1]) { // a post on each side of the gap, with an urn on it
+      for (let i = 0; i < 420; i++) {
+        const f = R(), y = R() * (top + 0.12);
+        const x = f < 0.5 ? WALL_IN - 0.02 : WALL_IN - 0.02 + R() * 0.4, z = s * (f < 0.5 ? GATE + R() * 0.4 : f < 0.75 ? GATE : GATE + 0.4);
+        put(x, y, z, jit(shade(stone, 0.6 + 0.4 * y / top), 12), 0);
+      }
+      urn(put, WALL_IN + 0.18, top + 0.12, s * (GATE + 0.2), 0.62);
+    }
+  }
+
+  // the data lake is held only by a low quay of dark stone, its edge lit like a screen's
+  function quay(put, putG) {
+    for (let i = 0; i < 2600; i++) {
+      const z = (R() * 2 - 1) * H; if (Math.abs(z) < GATE) continue;
+      if (R() < 0.55) put(WALL_IN, R() * WH, z, jit(shade(stone, 0.28 + 0.2 * R()), 8), 0);
+      else put(WALL_IN + R() * (H - WALL_IN), WH, z, jit(shade(stone, 0.45), 8), 0);
+    }
+    for (let i = 0; i < 1300; i++) {
+      const z = (R() * 2 - 1) * H; if (Math.abs(z) < GATE) continue;
+      putG(WALL_IN - 0.01, WH + 0.01, z, jit(glowC, 20), 0);
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 260; i++) putG(WALL_IN + R() * (H - WALL_IN), WH + 0.01, s * GATE, glowC, 0);
   }
 
   // the wall beyond which the Chinese garden lies: vermilion, a moon gate, a roof of green tiles, and fire
@@ -237,8 +308,8 @@ export function buildCell(el, seed, pk = 'alley') {
       arch(put, putG, ax);
     }
   }
-  function arch(put, putG, x0) {
-    const W = 1.6, Y = 2.3, L1 = Y, L2 = Math.PI * W, Ltot = 2 * L1 + L2;
+  function arch(put, putG, x0, W = 1.6, Y = 2.3) {
+    const L1 = Y, L2 = Math.PI * W, Ltot = 2 * L1 + L2;
     const path = (t) => { // position and in-plane normal along the arch, t in [0, Ltot]
       if (t < L1) return [t, -W, 0, 1]; // y, z, normal (ny, nz)
       if (t > L1 + L2) return [Ltot - t, W, 0, -1];
@@ -373,8 +444,9 @@ export function buildCell(el, seed, pk = 'alley') {
 
   /* ---------- topiary ---------- */
   const spots = [];
-  if (!['datalake', 'chinese', 'holycloud'].includes(pk)) spots.push([10.6, 10.6, pk === 'labyrinth' ? 2.1 : 1.45]);
-  if (pk === 'alley' || pk === 'belvedere') spots.push([3.8, 3.8, 0.7]);
+  if (pk === 'alley') spots.push([5.3, 2, 1.8], [5.3, 6, 1.8], [5.3, 10, 1.8]); // tall trees behind the hedges
+  else if (!['datalake', 'chinese', 'holycloud'].includes(pk)) spots.push([10.6, 10.6, pk === 'labyrinth' ? 2.1 : 1.45]);
+  if (pk === 'belvedere') spots.push([3.8, 3.8, 0.7]);
   if (pk === 'belvedere' || pk === 'fountain') for (const x of [6.6, 8.5]) { spots.push([x, 2.35, 0.62]); spots.push([2.35, x, 0.62]); }
   for (const [fx, fz] of FLIP) for (const [x, z, s] of spots) topiary(fx * x, fz * z, s);
 
@@ -443,34 +515,40 @@ export function buildCell(el, seed, pk = 'alley') {
     ({ alley, cartouches, fountain, labyrinth, belvedere, datalake, chinese, holycloud })[pk]();
     return { segs, circ, rings };
 
-    // I. the alley: on both sides of each alley a palissade of clipped hedge with niches, and in front of
-    // each niche a mascaron on its plinth, a portrait gallery that watches you go by
+    // I. the alley: one straight walk along z, from one side of the cell to the other, so that cell after cell
+    // makes an alley without end: two clipped hedges with a niche every four metres, a mascaron on its plinth
+    // in each, and an arch of cloth between one pair of niches and the next. Nothing stands in the way.
     function alley() {
-      const L = 3.0, D0 = 6.3, D1 = 11.2, HT = 3.5, NICHES = [7.4, 9.6];
-      segs.push([D0, L, D1, L, 0.2], [L, D0, L, D1, 0.2]);
-      for (const d of NICHES) circ.push([d, 2.45, 0.42], [2.45, d, 0.42]);
-      const inNiche = (d, y) => NICHES.some((n) => { const u = (d - n) / 0.88; return Math.abs(u) < 1 && y < 2.25 + 0.88 * Math.sqrt(1 - u * u); });
-      for (let i = 0; i < 6200; i++) {
-        const d = D0 + R() * (D1 - D0), f = R();
-        let y, l, c;
-        if (f < 0.8) { y = R() * HT; const n = inNiche(d, y); l = L + (n ? 0.55 : 0) + (R() - 0.5) * 0.1; c = shade(hedgeCol(), (n ? 0.32 : 0.45) + 0.6 * clamp(y / HT, 0, 1)); }
-        else if (f < 0.93) { y = HT + R() * 0.06; l = L + R() * 0.55; c = shade(hedgeCol(), 1.1); }
-        else { y = R() * HT; l = L + R() * 0.55; c = shade(hedgeCol(), 0.5); if (R() < 0.5) { /* the end, cut square */ add8(D0, y, l, c, leafKind); continue; } }
-        add8(d, y, l, c, leafKind);
+      const L = 3.2, HT = 4.3, NZ = [2, 6, 10];
+      segs.push([L, 0, L, H, 0.2, 1]);
+      for (const z of NZ) circ.push([2.75, z, 0.42]);
+      const inNiche = (z, y) => NZ.some((n) => { const u = (z - n) / 0.95; return Math.abs(u) < 1 && y < 2.35 + 0.95 * Math.sqrt(1 - u * u); });
+      for (let i = 0; i < 9500; i++) {
+        const z = R() * H, f = R();
+        let y, x, c;
+        if (f < 0.88) { y = R() * HT; const n = inNiche(z, y); x = L + (n ? 0.6 : 0) + (R() - 0.5) * 0.1; c = shade(hedgeCol(), (n ? 0.3 : 0.45) + 0.6 * clamp(y / HT, 0, 1)); }
+        else { y = HT + R() * 0.06; x = L + R() * 0.6; c = shade(hedgeCol(), 1.1); }
+        add4(x, y, z, c, leafKind);
       }
-      for (let i = 0; i < 1400; i++) { // the sides of the niches, in shadow
-        const n = NICHES[(R() * 2) | 0], s2 = R() < 0.5 ? -1 : 1, y = R() * 2.25;
-        add8(n + s2 * 0.88, y, L + R() * 0.55, shade(hedgeCol(), 0.3), leafKind);
+      for (let i = 0; i < 1500; i++) { // the sides of the niches, in shadow
+        const n = NZ[(R() * 3) | 0], s2 = R() < 0.5 ? -1 : 1;
+        add4(L + R() * 0.6, R() * 2.35, n + s2 * 0.95, shade(hedgeCol(), 0.3), leafKind);
       }
-      // balls clipped on the palissade, between the niches
-      for (const d of [6.6, 8.5, 10.8]) for (let i = 0; i < 160; i++) {
-        const u = R() * 2 - 1, a = R() * Math.PI * 2, rr = Math.sqrt(1 - u * u), r = 0.3;
-        add8(d + rr * Math.cos(a) * r, HT + 0.32 + u * r, L + 0.27 + rr * Math.sin(a) * r, shade(hedgeCol(), 1.1), leafKind);
+      for (const z of NZ) {
+        pedestal(add4, 2.75, z, 0.95, 0.27, 520);
+        for (let i = 0; i < 24; i++) glow4(2.42 + R() * 0.04, 0.12 + R() * 0.06, z, accent, 0); // a votive light
+        for (const s of [-1, 1]) for (const k of [0, 2]) { // a small face over each niche, whose eyes follow you
+          mascaron((x, y, zz, c, kind) => { const [a, b] = ROT[k](x, zz); solid.add(a, y, b, c, kind); }, eyes, k, L - 0.05, 3.78, s * z, 0.5);
+        }
       }
-      for (const d of NICHES) {
-        pedestal(add8, d, 2.45, 0.95, 0.27, 520);
-        for (let i = 0; i < 24; i++) for (const [fx, fz] of FLIP) { glow.add(fx * d, 0.12 + R() * 0.06, fz * (2.12 + R() * 0.04), accent, 0); glow.add(fx * (2.12 + R() * 0.04), 0.12 + R() * 0.06, fz * d, accent, 0); } // a votive light
+      // the arches; put draws in the frame of an alley along x, so the axes change places
+      for (const z of [-12, -8, -4, 0, 4, 8, 12]) arch((x, y, zz, c, kind) => solid.add(zz, y, x, c, kind), (x, y, zz, c, kind) => glow.add(zz, y, x, c, kind), z, 2.25, 2.75);
+      // the walk: gravel, paler along its middle, and a border of clipped box at the foot of each hedge
+      for (let i = 0; i < 4200; i++) {
+        const x = R() * L, z = R() * H, mid = Math.exp(-x * x / 0.5);
+        add4(x, 0.005 + R() * 0.02, z, jit(shade(gravel, 0.42 + 0.4 * mid + R() * 0.2), 20), 0);
       }
+      for (let i = 0; i < 900; i++) add4(2.95 + R() * 0.25, R() * 0.32, R() * H, shade(hedgeCol(), 0.8), leafKind);
     }
 
     // II. the court of cartouches: a curved exedra in each quarter, facing the pool, and in it a great
@@ -551,7 +629,10 @@ export function buildCell(el, seed, pk = 'alley') {
       const RK = [2.55, 4.35, 6.15, 7.95, 9.75], T = 0.2;
       const rad = (k, a) => RK[k] + 0.3 * Math.cos(8 * a);
       const ht = (k, a) => 2.2 + 0.12 * k + 0.5 * Math.cos(12 * a) * (k % 2 ? 1 : -1);
-      const open = (k, a) => { const g = 0.75 / RK[k]; return k % 2 ? a > Math.PI / 2 - g : a < g; };
+      // the ways through: on the axis, then a little round from it, and so on by turns, so that the path to the
+      // heart winds between the hedges but never goes the whole way about (see path.js)
+      const way = (k) => { const m = Math.PI / 2 - (k % 2 ? MAZE_TURN : 0), g = 0.75 / RK[k]; return [m - g, m + g]; };
+      const open = (k, a) => { const [a0, a1] = way(k); return a > a0 && a < a1; };
       RK.forEach((_, k) => {
         // its path for the walker, one quadrant, as short walls
         let prev = null;
@@ -570,10 +651,10 @@ export function buildCell(el, seed, pk = 'alley') {
           if (R() < 0.015) c = jit(accent, 30);
           add4(Math.cos(a) * r, y, Math.sin(a) * r, c, leafKind);
         }
-        for (let i = 0; i < 260; i++) { // the ends at each way through, rounded
-          const g = 0.75 / RK[k], a = k % 2 ? Math.PI / 2 - g : g, h = ht(k, a), q = R() * Math.PI, y = R() * h;
-          const r0 = rad(k, a), x = Math.cos(a) * r0 + Math.cos(q) * T * (k % 2 ? 1 : 0), z = Math.sin(a) * r0 + Math.sin(q) * T;
-          add4(x + (k % 2 ? 0 : -Math.sin(a) * Math.sin(q) * T), y, z, shade(hedgeCol(), 0.6), leafKind);
+        for (let i = 0; i < 420; i++) { // the ends at each way through, rounded
+          const [a0, a1] = way(k), far = k % 2 && i % 2, a = far ? a1 : a0, q = R() * Math.PI, y = R() * ht(k, a);
+          const r = rad(k, a) + Math.cos(q) * T, b = a + (far ? -1 : 1) * Math.sin(q) * T / RK[k];
+          add4(Math.cos(b) * r, y, Math.sin(b) * r, shade(hedgeCol(), 0.6), leafKind);
         }
       });
       for (let i = 0; i < 1200; i++) { // the plinth at the heart
@@ -812,7 +893,8 @@ export function buildCell(el, seed, pk = 'alley') {
     const p = solid.pos, c = solid.col;
     solid.add(p[i * 3] + (R() - 0.5) * 0.05, p[i * 3 + 1] + (R() - 0.5) * 0.05, p[i * 3 + 2] + (R() - 0.5) * 0.05, [c[i * 4], c[i * 4 + 1], c[i * 4 + 2]], c[i * 4 + 3]);
   }
-  return { solid: solid.done(R), glow: glow.done(R), eyes: eyes.done(), obstacles };
+  if (pk === 'alley') solid.mirror(R);
+  return { solid: pk === 'alley' ? solid.pairs() : solid.done(R), glow: glow.done(R), eyes: eyes.done(), obstacles };
 }
 
 // what stands in the walker's way in a place, in one quadrant of the cell (every place is symmetric
