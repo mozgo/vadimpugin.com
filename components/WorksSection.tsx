@@ -2,6 +2,7 @@
 
 import { FeaturedEvent } from "@/components/FeaturedEvent";
 import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
+import { countView } from "@/lib/analytics";
 import { featuredWork, site, workHref, type Work } from "@/lib/site";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -85,6 +86,7 @@ export function WorksSection({
     const target = expandedId ? workHref(expandedId) : basePath.current;
     if (window.location.pathname !== target) {
       window.history.replaceState(window.history.state, "", target);
+      if (expandedId) countView();
     }
   }, [expandedId]);
 
