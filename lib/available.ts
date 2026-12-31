@@ -6,7 +6,6 @@ import { site, type Work } from "@/lib/site";
  * the homepage.
  */
 export type AvailableWork = Work & {
-  size: string;
   /** A horizontal panel takes two columns, so all four panels are seen at one scale. */
   wide?: boolean;
 };
@@ -14,10 +13,10 @@ export type AvailableWork = Work & {
 type Entry = {
   id: string;
   title: string;
-  /** The caption shows the year and the materials that are given. */
+  /** The caption shows the year, the materials and the size that are given. */
   year?: string;
   medium?: string;
-  size: string;
+  size?: string;
   /** What opens on a click; without it the card has nothing to open. */
   text: string[];
   /** The card's photo, when it is not public/works/available/<id>.jpg. */
@@ -128,6 +127,14 @@ export const panels: AvailableWork[] = [
     medium: "Porcelain",
     size: "15 × 15 × 6 cm (5.9 × 5.9 × 2.4 in)",
     text: ["Welcome. Make yourself at home."],
+  },
+  {
+    id: "rinaldo",
+    title: "Rinaldo",
+    year: "2026",
+    medium: "Glazed porcelain, crystal glass",
+    size: "15 × 25 × 14 cm (5.9 × 9.8 × 5.5 in)",
+    text: [],
   },
 ].map(toWork);
 
