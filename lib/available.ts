@@ -131,8 +131,9 @@ export const showWorks: AvailableWork[] = [
     medium: "Glazed stoneware, computer, four screens, sound system, steel, acrylic and wood",
     size: "185.4 × 213.4 × 119.4 cm (73 × 84 × 47 in)",
     text: siteText("the-pan-and-his-arms"),
-    // Vadim's rule: Pan is always shown by this photo, with the speaker columns under his arms.
+    // Vadim's rule: the whole Pan is shown only with the speaker columns under his arms.
     photo: "/works/the-pan-and-his-arms/11-pan-and-nymphs-hall.jpg",
+    photos: sitePhotos("the-pan-and-his-arms"),
   },
   {
     id: "the-gatekeeper",
