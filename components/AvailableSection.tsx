@@ -5,25 +5,30 @@ import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
 import type { AvailableWork } from "@/lib/available";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const PAGE = "/available";
-
 /** A work with a text opens; the others have nothing more to show. */
 const opens = (work: AvailableWork) => work.description !== "";
 
 export type AvailableGroup = {
   id: string;
   title: string;
-  label: string;
+  label?: string;
   hint?: string;
   works: AvailableWork[];
 };
 
 /**
- * The grids of /available. They look and open like the grid of the homepage (WorksSection), with
- * the same cards and stories. These works have no pages of their own, so an open one is kept in the
- * address as /available#lichen, and that address opens it again.
+ * The grids of /available and /in-progress. They look and open like the grid of the homepage
+ * (WorksSection), with the same cards and stories. These works have no pages of their own, so an
+ * open one is kept in the address as /available#lichen, and that address opens it again.
  */
-export function AvailableSection({ groups }: { groups: AvailableGroup[] }) {
+export function AvailableSection({
+  groups,
+  page = "/available",
+}: {
+  groups: AvailableGroup[];
+  /** The address of the page the grids are on. */
+  page?: string;
+}) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   // Going from one story to another moves the page at once, like a new page.
   const [switched, setSwitched] = useState(false);
@@ -34,16 +39,16 @@ export function AvailableSection({ groups }: { groups: AvailableGroup[] }) {
     (id: string) => {
       setSwitched(expandedId !== null);
       setExpandedId(id);
-      window.history.replaceState(window.history.state, "", `${PAGE}#${id}`);
+      window.history.replaceState(window.history.state, "", `${page}#${id}`);
     },
-    [expandedId],
+    [expandedId, page],
   );
 
   const closeWork = useCallback(() => {
     lastClosedId.current = expandedId;
     setExpandedId(null);
-    window.history.replaceState(window.history.state, "", PAGE);
-  }, [expandedId]);
+    window.history.replaceState(window.history.state, "", page);
+  }, [expandedId, page]);
 
   // An address with a work in it opens that work.
   useEffect(() => {
@@ -112,8 +117,10 @@ export function AvailableSection({ groups }: { groups: AvailableGroup[] }) {
               >
                 {group.title}
               </Heading>
-              <p className="label mt-3 text-muted">{group.label}</p>
-              {group.hint && <p className="mt-2 text-sm text-muted">{group.hint}</p>}
+              {group.label && <p className="label mt-3 text-muted">{group.label}</p>}
+              {group.hint && (
+                <p className={`${group.label ? "mt-2" : "mt-3"} text-sm text-muted`}>{group.hint}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 items-end gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3">
@@ -144,7 +151,7 @@ export function AvailableSection({ groups }: { groups: AvailableGroup[] }) {
                     next={neighbour(stories[place + 1])}
                     onClose={closeWork}
                     scrollOnOpen={switched ? "instant" : "smooth"}
-                    address={`${PAGE}#${work.id}`}
+                    address={`${page}#${work.id}`}
                   />
                 );
               })}
