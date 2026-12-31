@@ -156,7 +156,9 @@ export default function AvailablePage() {
             >
               {site.featuredEvent.title}
             </h2>
-            <p className="label mt-3 text-muted">{site.featuredEvent.subtitle}</p>
+            <p className="label mt-3 text-muted">
+              Works from the solo exhibition at Plato&nbsp;Gallery, New York, 2026
+            </p>
           </div>
 
           <div className="grid gap-x-6 gap-y-12 md:grid-cols-3 md:gap-y-16 lg:col-span-9">
