@@ -14,7 +14,7 @@ export type AvailableGroup = {
   id: string;
   title: string;
   label: string;
-  email?: string;
+  hint?: string;
   works: AvailableWork[];
 };
 
@@ -113,13 +113,7 @@ export function AvailableSection({ groups }: { groups: AvailableGroup[] }) {
                 {group.title}
               </Heading>
               <p className="label mt-3 text-muted">{group.label}</p>
-              {group.email && (
-                <p className="mt-6 text-base">
-                  <a href={`mailto:${group.email}`} className="text-link break-words">
-                    {group.email}
-                  </a>
-                </p>
-              )}
+              {group.hint && <p className="mt-2 text-sm text-muted">{group.hint}</p>}
             </div>
 
             <div className="grid grid-cols-1 items-end gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3">
