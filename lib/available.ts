@@ -80,9 +80,9 @@ function sitePhotos(id: string) {
 const panel = {
   year: "2026",
   medium: "Glazed porcelain",
-  size: "54.5 × 27.5 cm (21.5 × 10.8 in)",
+  size: "54.5 × 27.5 × 0.7 cm (21.5 × 10.8 × 0.3 in)",
 };
-const widePanel = { ...panel, size: "27.5 × 54.5 cm (10.8 × 21.5 in)", wide: true };
+const widePanel = { ...panel, size: "27.5 × 54.5 × 0.7 cm (10.8 × 21.5 × 0.3 in)", wide: true };
 
 export const panels: AvailableWork[] = [
   {
