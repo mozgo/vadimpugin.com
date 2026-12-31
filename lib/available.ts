@@ -80,9 +80,9 @@ function sitePhotos(id: string) {
 const panel = {
   year: "2026",
   medium: "Glazed porcelain",
-  size: "60 × 30 cm (23.6 × 11.8 in)",
+  size: "54.5 × 27.5 cm (21.5 × 10.8 in)",
 };
-const widePanel = { ...panel, size: "30 × 60 cm (11.8 × 23.6 in)", wide: true };
+const widePanel = { ...panel, size: "27.5 × 54.5 cm (10.8 × 21.5 in)", wide: true };
 
 export const panels: AvailableWork[] = [
   {
@@ -114,7 +114,7 @@ export const panels: AvailableWork[] = [
     id: "hydra",
     title: "Hydra",
     text: [
-      "Five yellow heads rise from a single body, each with an eye of its own. They behave like the agents of one system: every head seems to act for itself, yet all of them feed the same creature. Turn away from one, and another is already looking at you.",
+      "No one built this body. It grew in the gaps, where no one was looking.",
     ],
   },
 ].map(toWork);
