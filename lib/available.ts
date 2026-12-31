@@ -18,14 +18,25 @@ type Entry = {
   size: string;
   /** What opens on a click; without it the card has nothing to open. */
   text: string[];
+  /** The card's photo, when it is not public/works/available/<id>.jpg. */
+  photo?: string;
   /** Photos in the opened work. By default the card's own photo. */
   photos?: string[];
   wide?: boolean;
 };
 
-/** The card's photo is public/works/available/<id>.jpg. */
-function toWork({ id, title, year, medium, size, text, photos, wide }: Entry): AvailableWork {
-  const cardPhoto = `/works/available/${id}.jpg`;
+function toWork({
+  id,
+  title,
+  year,
+  medium,
+  size,
+  text,
+  photo,
+  photos,
+  wide,
+}: Entry): AvailableWork {
+  const cardPhoto = photo ?? `/works/available/${id}.jpg`;
   return {
     id,
     title,
@@ -120,7 +131,8 @@ export const showWorks: AvailableWork[] = [
     medium: "Glazed stoneware, computer, four screens, sound system, steel, acrylic and wood",
     size: "185.4 × 213.4 × 119.4 cm (73 × 84 × 47 in)",
     text: siteText("the-pan-and-his-arms"),
-    photos: sitePhotos("the-pan-and-his-arms"),
+    // Vadim's rule: Pan is always shown by this photo, with the speaker columns under his arms.
+    photo: "/works/the-pan-and-his-arms/11-pan-and-nymphs-hall.jpg",
   },
   {
     id: "the-gatekeeper",

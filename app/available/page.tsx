@@ -25,7 +25,7 @@ const groups: AvailableGroup[] = [
     id: "available",
     title: "Available",
     label: "Porcelain works from Jingdezhen",
-    hint: "Click for additional info",
+    hint: "Click on photo for additional info",
     works: panels,
   },
   {
