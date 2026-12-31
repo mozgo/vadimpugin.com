@@ -37,7 +37,7 @@ function AvailableCard({ work }: { work: AvailableWork }) {
     // a wide screen all the panels are seen at the same scale.
     <article
       aria-labelledby={`${work.id}-title`}
-      className={horizontal ? "md:col-span-3 md:grid md:grid-cols-subgrid" : ""}
+      className={horizontal ? "md:col-span-3 md:grid md:grid-cols-3 md:gap-x-6" : ""}
     >
       <Image
         src={work.image.src}
