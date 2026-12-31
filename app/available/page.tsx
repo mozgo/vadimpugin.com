@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import {
+  availableCaption,
+  availableSize,
+  availableWorks,
+  type AvailableWork,
+} from "@/lib/available";
+import { site } from "@/lib/site";
+
+const title = "Available · Vadim Pugin Art";
+const description =
+  "Available works by Vadim Pugin: four panels in glazed porcelain, made in Jingdezhen in 2026.";
+const preview = availableWorks.find((work) => work.id === "hydra")!.image;
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "/available" },
+  openGraph: {
+    title,
+    description,
+    url: "/available",
+    type: "website",
+    images: [{ url: preview.src, alt: preview.alt, width: preview.width, height: preview.height }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: [preview.src] },
+};
+
+function AvailableCard({ work }: { work: AvailableWork }) {
+  const horizontal = work.orientation === "horizontal";
+
+  return (
+    // The horizontal panel takes two columns with its text in the third, so on
+    // a wide screen all the panels are seen at the same scale.
+    <article
+      aria-labelledby={`${work.id}-title`}
+      className={horizontal ? "md:col-span-3 md:grid md:grid-cols-subgrid" : ""}
+    >
+      <Image
+        src={work.image.src}
+        alt={work.image.alt}
+        width={work.image.width}
+        height={work.image.height}
+        className={horizontal ? "md:col-span-2" : ""}
+        style={{ width: "100%", height: "auto" }}
+        sizes={
+          horizontal
+            ? "(max-width: 768px) 100vw, (max-width: 1024px) 66vw, 50vw"
+            : "(max-width: 768px) 100vw, (max-width: 1024px) 33vw, 25vw"
+        }
+        loading={horizontal ? "lazy" : "eager"}
+      />
+      <div className={horizontal ? "mt-3 md:mt-0" : "mt-3"}>
+        <h2
+          id={`${work.id}-title`}
+          className="text-[1.0625rem] font-medium leading-snug"
+        >
+          {work.title}
+        </h2>
+        <p className="mt-0.5 text-[0.875rem] leading-snug text-muted">{availableCaption}</p>
+        <p className="text-[0.875rem] leading-snug tabular-nums text-muted">
+          {availableSize(work)}
+        </p>
+        <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-black/75">
+          {work.text}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export default function AvailablePage() {
+  return (
+    <>
+      <Header />
+      <main className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 md:pt-6 lg:px-10">
+        <div className="grid gap-y-8 border-t border-black pb-20 pt-5 md:gap-y-12 md:pb-32 lg:grid-cols-12 lg:gap-x-6">
+          <div className="lg:col-span-3">
+            <h1 className="text-[1.75rem] font-medium leading-none tracking-[-0.02em] md:text-[2.5rem]">
+              Available
+            </h1>
+            <p className="label mt-3 text-muted">2026</p>
+            <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-black/75">
+              Four panels in glazed porcelain, made in Jingdezhen. To ask about a work, write to{" "}
+              <a href={`mailto:${site.contacts.email}`} className="text-link break-words text-black">
+                {site.contacts.email}
+              </a>
+              .
+            </p>
+          </div>
+
+          <div className="grid gap-x-6 gap-y-12 md:grid-cols-3 md:gap-y-16 lg:col-span-9">
+            {availableWorks.map((work) => (
+              <AvailableCard key={work.id} work={work} />
+            ))}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}
