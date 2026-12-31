@@ -8,6 +8,8 @@ import { site, type Work } from "@/lib/site";
 export type AvailableWork = Work & {
   /** A horizontal panel takes two columns, so all four panels are seen at one scale. */
   wide?: boolean;
+  /** A footnote in small type, on the card and in the opened work. */
+  note?: string;
 };
 
 type Entry = {

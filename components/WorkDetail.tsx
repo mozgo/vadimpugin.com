@@ -59,6 +59,7 @@ export function WorkDetail({
   closeHref,
   scrollOnOpen = "smooth",
   address = workHref(work.id),
+  note,
 }: {
   work: Work;
   /** Place in the grid ("05" of "08"), null for the exhibition. */
@@ -75,6 +76,8 @@ export function WorkDetail({
   scrollOnOpen?: "smooth" | "instant" | false;
   /** The address the Share button gives; the work's own page unless said otherwise. */
   address?: string;
+  /** A footnote in small type under the year, materials and size. */
+  note?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -177,6 +180,7 @@ export function WorkDetail({
                 ))}
               </dl>
             )}
+            {note && <p className="mt-3 text-xs text-muted">{note}</p>}
             {lead && (
               <p className="mt-8 whitespace-pre-line text-[1.25rem] leading-[1.4] tracking-[-0.01em] md:text-[1.375rem]">
                 {lead}

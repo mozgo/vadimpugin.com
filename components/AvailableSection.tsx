@@ -5,8 +5,9 @@ import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
 import type { AvailableWork } from "@/lib/available";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** A work with a text or several photos opens; the others have nothing more to show. */
-const opens = (work: AvailableWork) => work.description !== "" || work.images.length > 1;
+/** A work with a text, a footnote or several photos opens; the others have nothing more to show. */
+const opens = (work: AvailableWork) =>
+  work.description !== "" || Boolean(work.note) || work.images.length > 1;
 
 export type AvailableGroup = {
   id: string;
@@ -135,6 +136,7 @@ export function AvailableSection({
                       onSelect={opens(work) ? () => openWork(work.id) : undefined}
                       size={work.size}
                       wide={work.wide}
+                      note={work.note}
                     />
                   );
                 }
@@ -152,6 +154,7 @@ export function AvailableSection({
                     onClose={closeWork}
                     scrollOnOpen={switched ? "instant" : "smooth"}
                     address={`${page}#${work.id}`}
+                    note={work.note}
                   />
                 );
               })}

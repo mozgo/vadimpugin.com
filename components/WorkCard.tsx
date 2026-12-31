@@ -13,6 +13,7 @@ export function WorkCard({
   onSelect,
   size,
   wide = false,
+  note,
 }: {
   work: Work;
   index: number;
@@ -23,6 +24,8 @@ export function WorkCard({
   size?: string;
   /** Takes two columns of the grid. */
   wide?: boolean;
+  /** A footnote in small type under the caption. */
+  note?: string;
 }) {
   if (!work.featuredImage) return null;
   const caption = captionLine(work);
@@ -60,6 +63,7 @@ export function WorkCard({
       {size && (
         <span className="block text-[0.875rem] leading-snug tabular-nums text-muted">{size}</span>
       )}
+      {note && <span className="mt-1.5 block text-xs text-muted">{note}</span>}
     </>
   );
   const className = `work-card group block w-full min-w-0 text-left ${visible ? "is-visible" : ""}${

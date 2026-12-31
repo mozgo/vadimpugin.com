@@ -2,7 +2,8 @@ import type { AvailableWork } from "@/lib/available";
 
 /**
  * Works shown on /in-progress, laid out as on /available. A work may have no year, materials or
- * text yet: what is empty is not shown, and a card with no text and one photo has nothing to open.
+ * text yet: what is empty is not shown, and a card with no text or
+ * footnote and with one photo has nothing to open.
  */
 export const worksInProgress: AvailableWork[] = [
   {
@@ -42,6 +43,20 @@ export const worksInProgress: AvailableWork[] = [
     description: "",
     featuredImage: "/works/in-progress/young-chimera.jpg",
     images: ["/works/in-progress/young-chimera.jpg"],
+    videos: [],
+    section: "2026",
+  },
+  {
+    id: "cartouche",
+    // A no-break space keeps "(in progress)" on one line in the large title.
+    title: "Cartouche (in\u00a0progress)",
+    year: "2027",
+    medium: "Porcelain",
+    size: "36 × 46 × 6 cm (14.2 × 18.1 × 2.4 in)",
+    note: "Part 1 of 2. Frontal part is coming.",
+    description: "",
+    featuredImage: "/works/in-progress/cartouche.jpg",
+    images: ["/works/in-progress/cartouche.jpg"],
     videos: [],
     section: "2026",
   },
