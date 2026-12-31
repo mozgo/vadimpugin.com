@@ -6,14 +6,16 @@ import sharp from "sharp";
 
 const root = new URL("../", import.meta.url);
 const { works } = JSON.parse(readFileSync(new URL("data/site.json", root), "utf8"));
-// The photos of /available are not in site.json: all of their folder counts.
-const available = readdirSync(new URL("public/works/available/", root))
-  .filter((name) => name.endsWith(".jpg"))
-  .map((name) => `/works/available/${name}`);
+// The photos of these pages are not in site.json: all of their folders count.
+const pagePhotos = ["available", "in-progress"].flatMap((folder) =>
+  readdirSync(new URL(`public/works/${folder}/`, root))
+    .filter((name) => name.endsWith(".jpg"))
+    .map((name) => `/works/${folder}/${name}`),
+);
 const paths = [
   ...new Set([
     ...works.flatMap((work) => [work.featuredImage, ...work.images]).filter(Boolean),
-    ...available,
+    ...pagePhotos,
   ]),
 ].sort();
 
