@@ -63,10 +63,13 @@ export function WorkCard({
       {size && (
         <span className="block text-[0.875rem] leading-snug tabular-nums text-muted">{size}</span>
       )}
-      {note && <span className="mt-1.5 block text-xs text-muted">{note}</span>}
+      {/* Hangs under the card, so the photos and titles of a row stay level. */}
+      {note && (
+        <span className="absolute left-0 top-full mt-1.5 block text-xs text-muted">{note}</span>
+      )}
     </>
   );
-  const className = `work-card group block w-full min-w-0 text-left ${visible ? "is-visible" : ""}${
+  const className = `work-card group relative block w-full min-w-0 text-left ${visible ? "is-visible" : ""}${
     wide ? " sm:col-span-2" : ""
   }`;
   const style = { transitionDelay: `${(index % 3) * 80}ms` };

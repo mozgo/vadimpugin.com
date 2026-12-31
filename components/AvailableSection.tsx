@@ -5,8 +5,8 @@ import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
 import type { AvailableWork } from "@/lib/available";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** A work with a text, a footnote or several photos opens; the others have nothing more to show. */
-const opens = (work: AvailableWork) =>
+/** A work with a text, a footnote or several photos has more to show than its card. */
+const hasMore = (work: AvailableWork) =>
   work.description !== "" || Boolean(work.note) || work.images.length > 1;
 
 export type AvailableGroup = {
@@ -25,11 +25,15 @@ export type AvailableGroup = {
 export function AvailableSection({
   groups,
   page = "/available",
+  openAll = false,
 }: {
   groups: AvailableGroup[];
   /** The address of the page the grids are on. */
   page?: string;
+  /** Every work opens, also one whose card already shows all there is: its photo is then larger. */
+  openAll?: boolean;
 }) {
+  const opens = useCallback((work: AvailableWork) => openAll || hasMore(work), [openAll]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   // Going from one story to another moves the page at once, like a new page.
   const [switched, setSwitched] = useState(false);
@@ -66,7 +70,7 @@ export function AvailableSection({
       cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", openFromAddress);
     };
-  }, [groups]);
+  }, [groups, opens]);
 
   // Cards fade up as they scroll into view.
   useEffect(() => {

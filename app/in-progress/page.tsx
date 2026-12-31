@@ -25,7 +25,7 @@ export default function InProgressPage() {
     <>
       <Header />
       <main>
-        <AvailableSection groups={groups} page="/in-progress" />
+        <AvailableSection groups={groups} page="/in-progress" openAll />
       </main>
       <Footer />
     </>
