@@ -1,7 +1,7 @@
 import { site, type Work } from "@/lib/site";
 
 /**
- * Works shown on /available: four porcelain panels, then the works from the exhibition
+ * Works shown on /available: the porcelain from Jingdezhen, then the works from the exhibition
  * The Walled Garden that are still for sale. They are laid out as the works on the homepage.
  */
 export type AvailableWork = Work & {
@@ -116,6 +116,15 @@ export const panels: AvailableWork[] = [
     text: [
       "No one built this body. It grew in the gaps, where no one was looking.",
     ],
+  },
+  {
+    // The photo is cut to Hydra's height, so the two stand level in one row.
+    id: "onboarding",
+    title: "Onboarding",
+    year: "2026",
+    medium: "Porcelain",
+    size: "15 × 15 × 6 cm (5.9 × 5.9 × 2.4 in)",
+    text: ["Welcome. Make yourself at home."],
   },
 ].map(toWork);
 
