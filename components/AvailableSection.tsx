@@ -5,8 +5,8 @@ import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
 import type { AvailableWork } from "@/lib/available";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** A work with a text opens; the others have nothing more to show. */
-const opens = (work: AvailableWork) => work.description !== "";
+/** A work with a text or several photos opens; the others have nothing more to show. */
+const opens = (work: AvailableWork) => work.description !== "" || work.images.length > 1;
 
 export type AvailableGroup = {
   id: string;
