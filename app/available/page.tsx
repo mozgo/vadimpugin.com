@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AvailableSection, type AvailableGroup } from "@/components/AvailableSection";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { panels, showWorks } from "@/lib/available";
+import { otherWorks, panels, showWorks } from "@/lib/available";
 import { site } from "@/lib/site";
 
 const title = "Available · Vadim Pugin Art";
@@ -34,6 +34,7 @@ const groups: AvailableGroup[] = [
     label: "Works from the solo exhibition at Plato\u00a0Gallery, New York, 2026",
     works: showWorks,
   },
+  { id: "other", title: "Other", works: otherWorks },
 ];
 
 export default function AvailablePage() {

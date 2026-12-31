@@ -13,7 +13,7 @@ const opens = (work: AvailableWork) => work.description !== "";
 export type AvailableGroup = {
   id: string;
   title: string;
-  label: string;
+  label?: string;
   hint?: string;
   works: AvailableWork[];
 };
@@ -112,8 +112,10 @@ export function AvailableSection({ groups }: { groups: AvailableGroup[] }) {
               >
                 {group.title}
               </Heading>
-              <p className="label mt-3 text-muted">{group.label}</p>
-              {group.hint && <p className="mt-2 text-sm text-muted">{group.hint}</p>}
+              {group.label && <p className="label mt-3 text-muted">{group.label}</p>}
+              {group.hint && (
+                <p className={`${group.label ? "mt-2" : "mt-3"} text-sm text-muted`}>{group.hint}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 items-end gap-x-6 gap-y-12 sm:grid-cols-2 md:gap-y-16 lg:grid-cols-3">

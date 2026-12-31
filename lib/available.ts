@@ -2,7 +2,8 @@ import { site, type Work } from "@/lib/site";
 
 /**
  * Works shown on /available: the porcelain from Jingdezhen, then the works from the exhibition
- * The Walled Garden that are still for sale. They are laid out as the works on the homepage.
+ * The Walled Garden that are still for sale, then other works. They are laid out as the works on
+ * the homepage.
  */
 export type AvailableWork = Work & {
   size: string;
@@ -13,8 +14,9 @@ export type AvailableWork = Work & {
 type Entry = {
   id: string;
   title: string;
-  year: string;
-  medium: string;
+  /** The caption shows the year and the materials that are given. */
+  year?: string;
+  medium?: string;
   size: string;
   /** What opens on a click; without it the card has nothing to open. */
   text: string[];
@@ -36,6 +38,7 @@ function toWork({
   photos,
   wide,
 }: Entry): AvailableWork {
+  const caption = [year, medium, size].filter(Boolean).join(". ");
   const cardPhoto = photo ?? `/works/available/${id}.jpg`;
   return {
     id,
@@ -44,7 +47,7 @@ function toWork({
     medium,
     size,
     wide,
-    description: text.length ? [`${year}. ${medium}. ${size}`, ...text].join("\n\n") : "",
+    description: text.length ? [caption, ...text].join("\n\n") : "",
     featuredImage: cardPhoto,
     images: photos ?? [cardPhoto],
     videos: [],
@@ -261,6 +264,17 @@ export const showWorks: AvailableWork[] = [
     year: "2026",
     medium: "Glazed porcelain",
     size: headhunterSize,
+    text: [],
+  },
+].map(toWork);
+
+export const otherWorks: AvailableWork[] = [
+  {
+    id: "bossware",
+    title: "Bossware",
+    year: "2026",
+    medium: "Glazed porcelain",
+    size: "27.5 × 27.5 × 0.6 cm (10.8 × 10.8 × 0.2 in)",
     text: [],
   },
 ].map(toWork);
