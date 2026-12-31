@@ -32,6 +32,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: [preview.src] },
 };
 
+/** Where a column is narrow, the inches move to the next line as one piece. */
+function Size({ value }: { value: string }) {
+  const [cm, inches] = value.split(" (");
+  return (
+    <>
+      {cm} <span className="whitespace-nowrap">({inches}</span>
+    </>
+  );
+}
+
 function AvailableCard({ work }: { work: AvailableWork }) {
   const horizontal = work.orientation === "horizontal";
 
@@ -65,7 +75,7 @@ function AvailableCard({ work }: { work: AvailableWork }) {
         </h2>
         <p className="mt-0.5 text-[0.875rem] leading-snug text-muted">{availableCaption}</p>
         <p className="text-[0.875rem] leading-snug tabular-nums text-muted">
-          {availableSize(work)}
+          <Size value={availableSize(work)} />
         </p>
         <p className="mt-3 max-w-[46ch] text-[0.9375rem] leading-relaxed text-black/75">
           {work.text}
@@ -96,7 +106,9 @@ function ShowCard({ work, frame }: { work: ShowWork; frame: number }) {
       <p className="mt-0.5 text-[0.875rem] leading-snug text-muted">
         {work.year}, {work.medium}
       </p>
-      <p className="text-[0.875rem] leading-snug tabular-nums text-muted">{work.size}</p>
+      <p className="text-[0.875rem] leading-snug tabular-nums text-muted">
+        <Size value={work.size} />
+      </p>
       {work.text.length > 0 && (
         <div className="mt-3 max-w-[46ch] space-y-3 text-[0.9375rem] leading-relaxed text-black/75">
           {work.text.map((paragraph) => (

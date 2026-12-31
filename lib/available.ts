@@ -219,7 +219,7 @@ export const showRows: { frame: number; works: ShowWork[] }[] = [
     ],
   },
   {
-    frame: 1195 / 1545,
+    frame: 1195 / 1541,
     works: [
       {
         id: "chimera",
@@ -227,7 +227,7 @@ export const showRows: { frame: number; works: ShowWork[] }[] = [
         year: "2026",
         medium: "Glazed porcelain",
         size: "29.2 × 29.2 × 1.3 cm (11.5 × 11.5 × 0.5 in)",
-        image: { width: 1195, height: 1545 },
+        image: { width: 1195, height: 1541 },
         alt: "Chimera: a blue horned mask on a brown relief",
         text: [],
       },
@@ -247,7 +247,7 @@ export const showRows: { frame: number; works: ShowWork[] }[] = [
         year: "2026",
         medium: "Glazed porcelain",
         size: "25.4 × 21.6 × 1.3 cm (10 × 8.5 × 0.5 in)",
-        image: { width: 1195, height: 1545 },
+        image: { width: 1195, height: 1541 },
         alt: "Kepos: a relief of a white tree with a green crown among brown leaves",
         text: [],
       },
