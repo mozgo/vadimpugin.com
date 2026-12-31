@@ -1,13 +1,20 @@
 // Writes the real size of every work photo to data/image-sizes.json, so the
 // page keeps the right space for a photo before it loads and never shifts.
 // Runs by itself before "npm run dev" and "npm run build".
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 
 const root = new URL("../", import.meta.url);
 const { works } = JSON.parse(readFileSync(new URL("data/site.json", root), "utf8"));
+// The photos of /available are not in site.json: all of their folder counts.
+const available = readdirSync(new URL("public/works/available/", root))
+  .filter((name) => name.endsWith(".jpg"))
+  .map((name) => `/works/available/${name}`);
 const paths = [
-  ...new Set(works.flatMap((work) => [work.featuredImage, ...work.images]).filter(Boolean)),
+  ...new Set([
+    ...works.flatMap((work) => [work.featuredImage, ...work.images]).filter(Boolean),
+    ...available,
+  ]),
 ].sort();
 
 const sizes = {};

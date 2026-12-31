@@ -1,61 +1,11 @@
 "use client";
 
 import { FeaturedEvent } from "@/components/FeaturedEvent";
+import { WorkCard } from "@/components/WorkCard";
 import { WorkDetail, type Neighbour } from "@/components/WorkDetail";
 import { countView } from "@/lib/analytics";
-import { featuredWork, imageSize, site, workHref, type Work } from "@/lib/site";
-import Image from "next/image";
+import { featuredWork, site, workHref, type Work } from "@/lib/site";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-function captionLine(work: Work) {
-  return [work.year, work.medium].filter(Boolean).join(", ");
-}
-
-
-function WorkCard({
-  work,
-  index,
-  visible,
-  onSelect,
-}: {
-  work: Work;
-  index: number;
-  visible: boolean;
-  onSelect: () => void;
-}) {
-  if (!work.featuredImage) return null;
-  const caption = captionLine(work);
-
-  return (
-    <button
-      type="button"
-      data-work-id={work.id}
-      onClick={onSelect}
-      aria-expanded={false}
-      className={`work-card group block w-full min-w-0 text-left ${visible ? "is-visible" : ""}`}
-      style={{ transitionDelay: `${(index % 3) * 80}ms` }}
-    >
-      <span className="mb-3 block overflow-hidden">
-        <Image
-          src={work.featuredImage}
-          alt=""
-          {...imageSize(work.featuredImage)}
-          className="w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-          style={{ height: "auto" }}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        />
-      </span>
-      <span className="card-title block text-[1.0625rem] font-medium leading-snug">
-        {work.title}
-      </span>
-      {caption && (
-        <span className="mt-0.5 line-clamp-2 text-[0.875rem] leading-snug text-muted">
-          {caption}
-        </span>
-      )}
-    </button>
-  );
-}
 
 type WorksSectionProps = {
   /** Works shown as cards in the grid. */

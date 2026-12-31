@@ -58,6 +58,7 @@ export function WorkDetail({
   onClose,
   closeHref,
   scrollOnOpen = "smooth",
+  address = workHref(work.id),
 }: {
   work: Work;
   /** Place in the grid ("05" of "08"), null for the exhibition. */
@@ -72,6 +73,8 @@ export function WorkDetail({
    * another story, or not at all on the work's own page.
    */
   scrollOnOpen?: "smooth" | "instant" | false;
+  /** The address the Share button gives; the work's own page unless said otherwise. */
+  address?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -123,7 +126,7 @@ export function WorkDetail({
           )}
         </p>
         <div className="flex shrink-0 items-center gap-2">
-          <ShareButton work={work} />
+          <ShareButton title={work.title} address={address} />
           {closeHref ? (
             <Link
               href={closeHref}
@@ -300,14 +303,14 @@ function StoryLink({
  * Shares the work's own address: the phone's share sheet where there is one,
  * otherwise the address is copied.
  */
-function ShareButton({ work }: { work: Work }) {
+function ShareButton({ title, address }: { title: string; address: string }) {
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
-    const url = new URL(workHref(work.id), window.location.origin).toString();
+    const url = new URL(address, window.location.origin).toString();
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${work.title} · Vadim Pugin`, url });
+        await navigator.share({ title: `${title} · Vadim Pugin`, url });
         return;
       } catch (error) {
         if ((error as Error).name === "AbortError") return;
