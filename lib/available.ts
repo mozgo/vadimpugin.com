@@ -56,7 +56,7 @@ export const availableWorks: AvailableWork[] = [
       alt: "Incognito: a vertical porcelain panel, thin cream lines suggesting a lady in a wig and gown on dark brown glaze",
       ...vertical,
     },
-    text: "Thin cream lines draw a lady in a wig and a wide gown, almost dissolved into the dark glaze. She is a courtier who walks the garden unrecognised, and also the browser window that promises the same. The dark hides her face, but the outline remains.",
+    text: "Thin cream lines draw a lady in a wig and a wide gown, almost dissolved into the dark glaze. She is a courtier who walks the garden unrecognized, and also the browser window that promises the same. The dark hides her face, but the outline remains.",
   },
   {
     id: "hydra",
