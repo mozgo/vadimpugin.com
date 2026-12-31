@@ -39,16 +39,16 @@
       "layout": "pair",
       "images": [
         {
-          "src": "/works/the-gatekeeper/00-the-gatekeeper.jpg",
+          "src": "/works/essay/the-gatekeeper-side.jpg",
           "caption": "The Gatekeeper, 2026",
-          "width": 1132,
-          "height": 1600
+          "width": 1195,
+          "height": 1545
         },
         {
-          "src": "/works/the-pan-and-his-arms/07-nymph-plato.jpg",
-          "caption": "A nymph of The Pan and his Arms at Plato, 2026",
-          "width": 1500,
-          "height": 2000
+          "src": "/works/essay/kepos.jpg",
+          "caption": "Kepos, 2026",
+          "width": 1195,
+          "height": 1545
         }
       ]
     },
@@ -89,10 +89,10 @@
       "layout": "single",
       "images": [
         {
-          "src": "/works/fold/00-fold.jpg",
+          "src": "/works/essay/fold-side.jpg",
           "caption": "Fold, 2025",
-          "width": 960,
-          "height": 1280
+          "width": 1195,
+          "height": 1545
         }
       ]
     },
@@ -173,16 +173,16 @@
       "layout": "pair",
       "images": [
         {
-          "src": "/works/watch-bird/00-watch-bird.jpg",
+          "src": "/works/essay/watch-bird-side.jpg",
           "caption": "Watch Bird, 2026",
-          "width": 989,
-          "height": 1600
+          "width": 1193,
+          "height": 1545
         },
         {
-          "src": "/works/supreme-misleader/00-supreme-misleader.jpg",
+          "src": "/works/essay/supreme-misleader-front.jpg",
           "caption": "Supreme Misleader, 2026",
-          "width": 1685,
-          "height": 1600
+          "width": 1195,
+          "height": 1545
         }
       ]
     },
@@ -211,16 +211,16 @@
       "layout": "pair",
       "images": [
         {
-          "src": "/works/profiling/00-profiling.jpg",
+          "src": "/works/essay/profiling-side.jpg",
           "caption": "Profiling, 2026",
-          "width": 1176,
-          "height": 1280
+          "width": 1195,
+          "height": 1545
         },
         {
-          "src": "/works/engagement/00-engagement.jpg",
-          "caption": "Engagement, 2026",
-          "width": 1059,
-          "height": 1280
+          "src": "/works/essay/act-1-emulation.jpg",
+          "caption": "Act 1: Emulation, 2026",
+          "width": 1195,
+          "height": 1545
         }
       ]
     },
