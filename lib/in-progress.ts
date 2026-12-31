@@ -33,4 +33,16 @@ export const worksInProgress: AvailableWork[] = [
     videos: [],
     section: "2026",
   },
+  {
+    id: "young-chimera",
+    title: "Young Chimera",
+    year: "2027",
+    medium: "Porcelain and painted polymer",
+    size: "14.5 × 12 × 18 cm (5.7 × 4.7 × 7.1 in)",
+    description: "",
+    featuredImage: "/works/in-progress/young-chimera.jpg",
+    images: ["/works/in-progress/young-chimera.jpg"],
+    videos: [],
+    section: "2026",
+  },
 ];
