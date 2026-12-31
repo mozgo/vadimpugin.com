@@ -8,7 +8,9 @@ export const worksInProgress: AvailableWork[] = [
   {
     id: "sniffer",
     title: "Sniffer",
-    size: "41.5 × 24.5 cm (16.3 × 9.6 in)",
+    year: "2027",
+    medium: "Glazed porcelain and stoneware",
+    size: "41.5 × 24.5 × 7 cm (16.3 × 9.6 × 2.8 in)",
     description: "",
     featuredImage: "/works/in-progress/sniffer.jpg",
     images: ["/works/in-progress/sniffer.jpg"],
