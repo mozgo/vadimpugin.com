@@ -28,6 +28,7 @@ function workSpecs(work: Work, details: string | null) {
   if (!details) {
     if (work.year) specs.push({ label: "Year", value: work.year });
     if (work.medium) specs.push({ label: "Materials", value: work.medium });
+    if (work.size) specs.push({ label: "Size", value: work.size.replace(" (", "\n(") });
     return specs;
   }
   const prefix = [work.year, work.medium].filter(Boolean).join(". ") + ". ";

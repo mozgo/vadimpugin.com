@@ -8,6 +8,8 @@ export type Work = {
   year?: string;
   /** Medium (materials) shown in the caption under the image. */
   medium?: string;
+  /** Size, for a work whose description has no label line to read it from. */
+  size?: string;
   description: string;
   featuredImage: string | null;
   images: string[];
