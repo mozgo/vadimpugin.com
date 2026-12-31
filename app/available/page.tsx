@@ -15,7 +15,7 @@ import { site } from "@/lib/site";
 
 const title = "Available · Vadim Pugin Art";
 const description =
-  "Available works by Vadim Pugin: porcelain panels made in Jingdezhen and works from the exhibition The Walled Garden.";
+  "Available works by Vadim Pugin: porcelain works from Jingdezhen and works from the exhibition The Walled Garden.";
 const preview = availableWorks.find((work) => work.id === "hydra")!.image;
 
 export const metadata: Metadata = {
@@ -130,13 +130,11 @@ export default function AvailablePage() {
             <h1 className="text-[1.75rem] font-medium leading-none tracking-[-0.02em] md:text-[2.5rem]">
               Available
             </h1>
-            <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-black/75">
-              Four panels in glazed porcelain, made in Jingdezhen, and works from the exhibition{" "}
-              {site.featuredEvent.title}. To ask about a work, write to{" "}
-              <a href={`mailto:${site.contacts.email}`} className="text-link break-words text-black">
+            <p className="label mt-3 text-muted">Porcelain works from Jingdezhen</p>
+            <p className="mt-6 text-base">
+              <a href={`mailto:${site.contacts.email}`} className="text-link break-words">
                 {site.contacts.email}
               </a>
-              .
             </p>
           </div>
 
