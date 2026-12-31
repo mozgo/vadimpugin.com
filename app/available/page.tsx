@@ -44,7 +44,7 @@ function AvailableCard({ work }: { work: AvailableWork }) {
         alt={work.image.alt}
         width={work.image.width}
         height={work.image.height}
-        className={horizontal ? "md:col-span-2" : ""}
+        className={horizontal ? "md:col-span-2 md:self-start" : ""}
         style={{ width: "100%", height: "auto" }}
         sizes={
           horizontal
