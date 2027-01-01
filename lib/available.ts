@@ -296,4 +296,14 @@ export const otherWorks: AvailableWork[] = [
     size: "27.5 × 27.5 × 0.6 cm (10.8 × 10.8 × 0.2 in)",
     text: [],
   },
+  {
+    id: "sea-heart-cradle",
+    title: "Sea Heart Cradle",
+    year: "2025",
+    medium: "Glazed earthenware, sea urchin test, aluminum, LED matrix, microcontroller",
+    size: "71 × 60 × 30.5 cm (28 × 24 × 12 in)",
+    text: siteText("sea-heart-cradle"),
+    photo: "/works/sea-heart-cradle/00-sea-heart-cradle.jpg",
+    photos: sitePhotos("sea-heart-cradle"),
+  },
 ].map(toWork);

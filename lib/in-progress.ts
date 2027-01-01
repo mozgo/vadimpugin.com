@@ -22,7 +22,7 @@ export const worksInProgress: AvailableWork[] = [
     // A no-break space keeps "(in progress)" on one line in the large title.
     title: "Cartouche (in\u00a0progress)",
     year: "2027",
-    medium: "Porcelain",
+    medium: "Porcelain, transparent glaze",
     size: "36 × 46 × 6 cm (14.2 × 18.1 × 2.4 in)",
     // The largest of these works: its card takes two columns.
     wide: true,
@@ -37,7 +37,7 @@ export const worksInProgress: AvailableWork[] = [
     id: "pink-noise",
     title: "Pink Noise",
     year: "2027",
-    medium: "Porcelain and earthenware",
+    medium: "Porcelain and earthenware, glazes",
     size: "22 × 22.5 × 12.5 cm (8.7 × 8.9 × 4.9 in)",
     description: "",
     featuredImage: "/works/in-progress/pink-noise.jpg",
