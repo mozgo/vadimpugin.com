@@ -24,7 +24,7 @@ export const worksInProgress: AvailableWork[] = [
     year: "2027",
     medium: "Porcelain",
     size: "36 × 46 × 6 cm (14.2 × 18.1 × 2.4 in)",
-    // The largest of the four: its card takes two columns.
+    // The largest of these works: its card takes two columns.
     wide: true,
     note: "Part 1 of 2. Frontal part is coming.",
     description: "",
@@ -46,6 +46,18 @@ export const worksInProgress: AvailableWork[] = [
       "/works/in-progress/pink-noise-top.jpg",
       "/works/in-progress/pink-noise-side.jpg",
     ],
+    videos: [],
+    section: "2026",
+  },
+  {
+    id: "armida",
+    title: "Armida",
+    year: "2027",
+    medium: "Porcelain and polished steel",
+    size: "30 × 32 × 19 cm (11.8 × 12.6 × 7.5 in)",
+    description: "",
+    featuredImage: "/works/in-progress/armida.jpg",
+    images: ["/works/in-progress/armida.jpg"],
     videos: [],
     section: "2026",
   },

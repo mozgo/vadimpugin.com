@@ -138,6 +138,16 @@ export const panels: AvailableWork[] = [
     size: "15 × 25 × 14 cm (5.9 × 9.8 × 5.5 in)",
     text: [],
   },
+  {
+    id: "clearance",
+    title: "Clearance",
+    year: "2026",
+    medium: "Porcelain, optical glass",
+    size: "28 × 74 × 9 cm (11 × 29.1 × 3.5 in)",
+    // A wide work, in a row with Rinaldo.
+    wide: true,
+    text: [],
+  },
 ].map(toWork);
 
 const operaMedium = "Painted polymer, glass, mirror, glazed ceramic";
