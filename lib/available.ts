@@ -90,36 +90,22 @@ const widePanel = { ...panel, size: "27.5 × 54.5 × 0.7 cm (10.8 × 21.5 × 0.3
 
 export const panels: AvailableWork[] = [
   {
-    ...panel,
-    id: "lichen",
-    title: "Lichen",
-    text: [
-      "A mauve crust creeps across green glaze, the way lichen takes over a garden wall. No one planted it, and no one saw it arrive. The digital garden is overgrown in the same way, slowly and by itself, until the growth and the wall become one surface.",
-    ],
+    id: "clearance",
+    title: "Clearance",
+    year: "2026",
+    medium: "Porcelain, optical glass",
+    size: "28 × 74 × 9 cm (11 × 29.1 × 3.5 in)",
+    // A wide work: Rinaldo's photo is cut to its height, so the two stand level in one row.
+    wide: true,
+    text: [],
   },
   {
-    ...panel,
-    id: "terms-of-service",
-    title: "Terms of Service",
-    text: [
-      "Cream marks are scattered over a reddish-brown ground like letters of an unknown script. Every walled garden has its small print, and no one reads it. Here the clauses have come loose from the page: they still look like law, but no one can say what they agreed to.",
-    ],
-  },
-  {
-    ...panel,
-    id: "incognito",
-    title: "Incognito",
-    text: [
-      "Thin cream lines draw a lady in a wig and a wide gown, almost dissolved into the dark glaze. She is a courtier who walks the garden unrecognized, and also the browser window that promises the same. The dark hides her face, but the outline remains.",
-    ],
-  },
-  {
-    ...widePanel,
-    id: "hydra",
-    title: "Hydra",
-    text: [
-      "No one built this body. It grew in the gaps, where no one was looking.",
-    ],
+    id: "rinaldo",
+    title: "Rinaldo",
+    year: "2026",
+    medium: "Glazed porcelain, optical glass",
+    size: "15 × 25 × 14 cm (5.9 × 9.8 × 5.5 in)",
+    text: [],
   },
   {
     // The photo is cut to Hydra's height, so the two stand level in one row.
@@ -131,22 +117,36 @@ export const panels: AvailableWork[] = [
     text: ["Welcome. Make yourself at home."],
   },
   {
-    id: "rinaldo",
-    title: "Rinaldo",
-    year: "2026",
-    medium: "Glazed porcelain, optical glass",
-    size: "15 × 25 × 14 cm (5.9 × 9.8 × 5.5 in)",
-    text: [],
+    ...widePanel,
+    id: "hydra",
+    title: "Hydra",
+    text: [
+      "No one built this body. It grew in the gaps, where no one was looking.",
+    ],
   },
   {
-    id: "clearance",
-    title: "Clearance",
-    year: "2026",
-    medium: "Porcelain, optical glass",
-    size: "28 × 74 × 9 cm (11 × 29.1 × 3.5 in)",
-    // A wide work, in a row with Rinaldo.
-    wide: true,
-    text: [],
+    ...panel,
+    id: "lichen",
+    title: "Lichen",
+    text: [
+      "A mauve crust creeps across green glaze, the way lichen takes over a garden wall. No one planted it, and no one saw it arrive. The digital garden is overgrown in the same way, slowly and by itself, until the growth and the wall become one surface.",
+    ],
+  },
+  {
+    ...panel,
+    id: "incognito",
+    title: "Incognito",
+    text: [
+      "Thin cream lines draw a lady in a wig and a wide gown, almost dissolved into the dark glaze. She is a courtier who walks the garden unrecognized, and also the browser window that promises the same. The dark hides her face, but the outline remains.",
+    ],
+  },
+  {
+    ...panel,
+    id: "terms-of-service",
+    title: "Terms of Service",
+    text: [
+      "Cream marks are scattered over a reddish-brown ground like letters of an unknown script. Every walled garden has its small print, and no one reads it. Here the clauses have come loose from the page: they still look like law, but no one can say what they agreed to.",
+    ],
   },
 ].map(toWork);
 
